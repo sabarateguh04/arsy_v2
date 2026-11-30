@@ -118,15 +118,26 @@ async function fillRegisterAreas() {
   fillRegisterKota();
 }
 function showAuth(mode) {
+  if (mode !== "register" && mode !== "forgot" && mode !== "reset") mode = "login";
   showPage("loginPage");
-  const isRegister = mode === "register";
-  document.getElementById("loginPanel").classList.toggle("hidden-section", isRegister);
-  document.getElementById("registerPanel").classList.toggle("hidden-section", !isRegister);
-  document.title = isRegister ? "Daftar · ARSY" : "Masuk · ARSY";
-  if (isRegister) {
+  const panels = { login: "loginPanel", register: "registerPanel", forgot: "forgotPanel", reset: "resetPanel" };
+  Object.keys(panels).forEach((key) => {
+    const panel = document.getElementById(panels[key]);
+    if (panel) panel.classList.toggle("hidden-section", key !== mode);
+  });
+  const titles = { register: "Daftar · ARSY", forgot: "Lupa kata sandi · ARSY", reset: "Atur kata sandi · ARSY", login: "Masuk · ARSY" };
+  document.title = titles[mode] || titles.login;
+  if (mode === "register") {
     const note = document.getElementById("loginNote");
     if (note) note.classList.add("hidden");
     fillRegisterAreas();
+  }
+  if (mode === "forgot") {
+    const fromLogin = document.getElementById("loginEmail").value;
+    const forgotEmail = document.getElementById("forgotEmail");
+    if (fromLogin && forgotEmail && !forgotEmail.value) forgotEmail.value = fromLogin;
+    const err = document.getElementById("forgotError");
+    if (err) err.classList.add("hidden");
   }
 }
 
@@ -197,6 +208,101 @@ document.getElementById("registerForm").addEventListener("submit", async (event)
     const note = document.getElementById("loginNote");
     if (note) {
       note.textContent = data.message || "Pendaftaran diterima. Tunggu persetujuan admin sebelum masuk.";
+      note.classList.remove("hidden");
+    }
+    document.getElementById("loginError").classList.add("hidden");
+  } catch (err) {
+    error.textContent = "Layanan akun belum siap. Coba lagi.";
+    error.classList.remove("hidden");
+  }
+});
+document.getElementById("forgotForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = document.getElementById("forgotError");
+  error.classList.add("hidden", "bg-red-50", "text-red-700");
+  error.classList.remove("bg-emerald-50", "text-emerald-800");
+  try {
+    const response = await fetch("/api/password/forgot", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: document.getElementById("forgotEmail").value })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      error.textContent = data.error || "Kode verifikasi belum bisa dikirim.";
+      error.classList.remove("hidden");
+      return;
+    }
+    document.getElementById("resetEmail").value = document.getElementById("forgotEmail").value.trim();
+    document.getElementById("resetCode").value = "";
+    document.getElementById("resetPassword").value = "";
+    document.getElementById("resetConfirm").value = "";
+    const box = document.getElementById("resetCodeBox");
+    const value = document.getElementById("resetCodeValue");
+    const mailed = document.getElementById("resetMailNote");
+    if (data.code) {
+      value.textContent = data.code;
+      box.classList.remove("hidden");
+      if (mailed) mailed.classList.add("hidden");
+    } else if (data.mailed) {
+      value.textContent = "";
+      box.classList.add("hidden");
+      if (mailed) mailed.classList.remove("hidden");
+    } else {
+      value.textContent = "";
+      box.classList.add("hidden");
+      if (mailed) mailed.classList.add("hidden");
+      error.textContent = data.message || "Jika email terdaftar dan aktif, kode verifikasi dikirim ke email itu.";
+      error.classList.remove("hidden");
+      error.classList.remove("bg-red-50", "text-red-700");
+      error.classList.add("bg-emerald-50", "text-emerald-800");
+      return;
+    }
+    document.getElementById("resetError").classList.add("hidden");
+    showAuth("reset");
+  } catch (err) {
+    error.textContent = "Layanan akun belum siap. Coba lagi.";
+    error.classList.remove("hidden");
+    error.classList.add("bg-red-50", "text-red-700");
+    error.classList.remove("bg-emerald-50", "text-emerald-800");
+  }
+});
+document.getElementById("resetForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const error = document.getElementById("resetError");
+  const password = document.getElementById("resetPassword").value;
+  const confirm = document.getElementById("resetConfirm").value;
+  if (password !== confirm) {
+    error.textContent = "Konfirmasi kata sandi tidak sama.";
+    error.classList.remove("hidden");
+    return;
+  }
+  error.classList.add("hidden");
+  try {
+    const response = await fetch("/api/password/reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: document.getElementById("resetEmail").value,
+        code: document.getElementById("resetCode").value,
+        password,
+        confirm
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      error.textContent = data.error || "Kata sandi belum bisa diubah.";
+      error.classList.remove("hidden");
+      return;
+    }
+    document.getElementById("resetForm").reset();
+    document.getElementById("resetCodeBox").classList.add("hidden");
+    const mailedNote = document.getElementById("resetMailNote");
+    if (mailedNote) mailedNote.classList.add("hidden");
+    showAuth("login");
+    const note = document.getElementById("loginNote");
+    if (note) {
+      note.textContent = data.message || "Kata sandi berhasil diubah. Silakan masuk.";
       note.classList.remove("hidden");
     }
     document.getElementById("loginError").classList.add("hidden");

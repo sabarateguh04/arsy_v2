@@ -2,6 +2,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const { query } = require("./db");
 const master = require("./master");
+const mail = require("./mail");
 
 const sessions = new Map();
 
@@ -231,6 +232,70 @@ async function registerAreas() {
   return areas;
 }
 
+const RESET_TTL_MS = 15 * 60 * 1000;
+
+function sha256(value) {
+  return crypto.createHash("sha256").update(String(value)).digest("hex");
+}
+
+function randomResetCode() {
+  return String(crypto.randomInt(100000, 1000000));
+}
+
+async function requestPasswordReset(email) {
+  const normalized = String(email || "").trim().toLowerCase().slice(0, 190);
+  const mailedCopy = "Jika email terdaftar dan aktif, kode verifikasi dikirim ke email itu. Kode berlaku 15 menit.";
+  const localCopy = "Jika email terdaftar dan aktif, kode verifikasi akan tampil. Kode berlaku 15 menit.";
+  if (!normalized || !normalized.includes("@")) return { error: "Email tidak valid." };
+  const user = await findByEmail(normalized);
+  if (!user || user.status !== "Aktif") {
+    return { ok: true, message: mail.mailEnabled() ? mailedCopy : localCopy };
+  }
+  await query("UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL", [user.id]);
+  const code = randomResetCode();
+  const token = crypto.randomBytes(24).toString("hex");
+  await query(
+    "INSERT INTO password_resets (user_id, email, token_hash, code_hash, expires_at) VALUES (?, ?, ?, ?, ?)",
+    [user.id, user.email, sha256(token), bcrypt.hashSync(code, 10), new Date(Date.now() + RESET_TTL_MS)]
+  );
+  if (mail.mailEnabled()) {
+    try {
+      await mail.sendResetCode(user.email, code);
+    } catch (error) {
+      return { error: "Email belum bisa dikirim. Coba lagi beberapa saat.", status: 503 };
+    }
+    return { ok: true, mailed: true, message: mailedCopy };
+  }
+  return { ok: true, code, message: localCopy };
+}
+
+async function resetPassword(body) {
+  const email = String((body && body.email) || "").trim().toLowerCase().slice(0, 190);
+  const code = String((body && body.code) || "").trim();
+  const password = String((body && body.password) || "").trim();
+  const confirm = String((body && body.confirm) || "").trim();
+  if (!email || !email.includes("@")) return { error: "Email tidak valid." };
+  if (!/^\d{6}$/.test(code)) return { error: "Kode verifikasi tidak valid." };
+  if (password.length < 4) return { error: "Kata sandi terlalu pendek." };
+  if (confirm && confirm !== password) return { error: "Konfirmasi kata sandi tidak sama." };
+  const rows = await query(
+    "SELECT * FROM password_resets WHERE email = ? AND used_at IS NULL AND expires_at > NOW() ORDER BY id DESC LIMIT 1",
+    [email]
+  );
+  const row = rows[0];
+  if (!row || !bcrypt.compareSync(code, row.code_hash)) {
+    return { error: "Kode verifikasi salah atau sudah kedaluwarsa." };
+  }
+  const user = await findById(row.user_id);
+  if (!user || user.status !== "Aktif") return { error: "Akun tidak bisa mengatur ulang kata sandi." };
+  await query("UPDATE users SET password_hash = ? WHERE id = ?", [bcrypt.hashSync(password, 10), row.user_id]);
+  await query("UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL", [row.user_id]);
+  sessions.forEach((session, token) => {
+    if (session.id === row.user_id) sessions.delete(token);
+  });
+  return { ok: true, message: "Kata sandi berhasil diubah. Silakan masuk." };
+}
+
 async function register(body) {
   const name = String((body && body.name) || "").trim().slice(0, 160);
   const email = String((body && body.email) || "").trim().toLowerCase().slice(0, 190);
@@ -275,5 +340,7 @@ module.exports = {
   login,
   register,
   registerAreas,
+  requestPasswordReset,
+  resetPassword,
   reportVisible
 };

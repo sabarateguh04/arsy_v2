@@ -12,7 +12,12 @@ const ENV_DEFAULTS = {
   DB_PASSWORD: "db_arsy",
   DB_NAME: "db_arsy",
   DB_POOL: "20",
-  ALESHA_API_URL: "https://alesha-be.djalu.co.id"
+  ALESHA_API_URL: "https://alesha-be.djalu.co.id",
+  SMTP_HOST: "",
+  SMTP_PORT: "587",
+  SMTP_USER: "",
+  SMTP_PASS: "",
+  SMTP_FROM: ""
 };
 
 const MYSQL_ALIASES = {

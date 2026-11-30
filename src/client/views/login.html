@@ -50,7 +50,7 @@
               <input type="checkbox" class="h-4 w-4 rounded accent-brand-orange" checked>
               Ingat sesi ini
             </label>
-            <span class="font-medium text-brand-blue">Simulasi lokal</span>
+            <button type="button" onclick="showAuth('forgot')" class="font-semibold text-brand-blue hover:underline">Lupa kata sandi?</button>
           </div>
           <p id="loginNote" class="hidden rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800"></p>
           <p id="loginError" class="hidden rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700"></p>
@@ -102,6 +102,59 @@
             </button>
           </form>
           <p class="mt-4 text-center text-sm text-slate-500">Sudah punya akun? <button type="button" onclick="showAuth('login')" class="font-semibold text-brand-blue hover:underline">Masuk</button></p>
+        </div>
+        <div id="forgotPanel" class="hidden-section">
+          <h2 class="text-3xl font-bold tracking-tight text-slate-900">Lupa kata sandi</h2>
+          <p class="mt-2 text-sm text-slate-500">Masukkan email akun. Jika terdaftar dan aktif, kode verifikasi 6 digit dikirim ke email itu (berlaku 15 menit).</p>
+          <form id="forgotForm" class="mt-8 space-y-5 rounded-[1.5rem] border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+            <label class="block text-sm font-medium text-slate-700">
+              Email
+              <span class="relative mt-1.5 block">
+                <i class="fa-solid fa-envelope pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input id="forgotEmail" type="email" required autocomplete="email" placeholder="nama@email.com" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 outline-none transition focus:border-brand-blue focus:bg-white focus:ring-2 focus:ring-brand-blue/20">
+              </span>
+            </label>
+            <p id="forgotError" class="hidden rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700"></p>
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-orange px-5 py-3.5 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg">
+              <i class="fa-solid fa-key"></i>
+              Kirim kode verifikasi
+            </button>
+          </form>
+          <p class="mt-6 text-center text-sm text-slate-500">Ingat kata sandinya? <button type="button" onclick="showAuth('login')" class="font-semibold text-brand-blue hover:underline">Masuk</button></p>
+        </div>
+        <div id="resetPanel" class="hidden-section">
+          <h2 class="text-3xl font-bold tracking-tight text-slate-900">Atur kata sandi baru</h2>
+          <p class="mt-2 text-sm text-slate-500">Masukkan kode verifikasi dan kata sandi baru untuk akun ini.</p>
+          <form id="resetForm" class="mt-8 space-y-4 rounded-[1.5rem] border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+            <p id="resetMailNote" class="hidden rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Kode verifikasi sudah dikirim ke email Anda. Cek inbox atau folder spam. Berlaku 15 menit.</p>
+            <div id="resetCodeBox" class="hidden rounded-xl bg-sky-50 px-4 py-3 text-sky-950">
+              <p class="text-xs font-semibold uppercase tracking-wide text-sky-700">Kode verifikasi</p>
+              <p id="resetCodeValue" class="mt-1 text-2xl font-bold tracking-[0.28em] text-brand-blue"></p>
+              <p class="mt-1 text-xs text-sky-800/80">Berlaku 15 menit. Ketik kode ini di kolom di bawah.</p>
+            </div>
+            <label class="block text-sm font-medium text-slate-700">
+              Email
+              <input id="resetEmail" type="email" required autocomplete="email" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-brand-blue focus:bg-white focus:ring-2 focus:ring-brand-blue/20" placeholder="nama@email.com">
+            </label>
+            <label class="block text-sm font-medium text-slate-700">
+              Kode verifikasi
+              <input id="resetCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 tracking-[0.4em] outline-none transition focus:border-brand-blue focus:bg-white focus:ring-2 focus:ring-brand-blue/20" placeholder="000000">
+            </label>
+            <label class="block text-sm font-medium text-slate-700">
+              Kata sandi baru
+              <input id="resetPassword" type="password" required minlength="4" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-brand-blue focus:bg-white focus:ring-2 focus:ring-brand-blue/20" placeholder="Minimal 4 karakter">
+            </label>
+            <label class="block text-sm font-medium text-slate-700">
+              Konfirmasi kata sandi
+              <input id="resetConfirm" type="password" required minlength="4" autocomplete="new-password" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-brand-blue focus:bg-white focus:ring-2 focus:ring-brand-blue/20" placeholder="Ulangi kata sandi">
+            </label>
+            <p id="resetError" class="hidden rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700"></p>
+            <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-orange px-5 py-3.5 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg">
+              <i class="fa-solid fa-lock"></i>
+              Simpan kata sandi baru
+            </button>
+          </form>
+          <p class="mt-4 text-center text-sm text-slate-500">Belum dapat kode? <button type="button" onclick="showAuth('forgot')" class="font-semibold text-brand-blue hover:underline">Kirim ulang</button></p>
         </div>
       </div>
     </div>

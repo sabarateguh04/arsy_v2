@@ -159,6 +159,32 @@ router.post("/register", async (req, res) => {
   }
 });
 
+router.post("/password/forgot", async (req, res) => {
+  try {
+    const result = await users.requestPasswordReset(text(req.body && req.body.email, 190));
+    if (result.error) {
+      res.status(result.status || 400).json({ error: result.error });
+      return;
+    }
+    res.json(result);
+  } catch (error) {
+    res.status(503).json({ error: "Layanan akun belum siap. Coba lagi." });
+  }
+});
+
+router.post("/password/reset", async (req, res) => {
+  try {
+    const result = await users.resetPassword(req.body || {});
+    if (result.error) {
+      res.status(result.status || 400).json({ error: result.error });
+      return;
+    }
+    res.json(result);
+  } catch (error) {
+    res.status(503).json({ error: "Kata sandi belum bisa diubah. Coba lagi." });
+  }
+});
+
 router.get("/users", async (req, res) => {
   if (!requireAdmin(req, res)) return;
   try {

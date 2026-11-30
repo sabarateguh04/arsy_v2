@@ -21,12 +21,10 @@
       document.title = titles[pageId] || titles.publicPortal;
       if (typeof syncAleshaVisibility === "function") syncAleshaVisibility(pageId === "operatorDashboard" && !!session);
       if (pageId === "loginPage") {
-        const loginPanel = document.getElementById("loginPanel");
-        const registerPanel = document.getElementById("registerPanel");
-        if (loginPanel && registerPanel) {
-          loginPanel.classList.remove("hidden-section");
-          registerPanel.classList.add("hidden-section");
-        }
+        ["loginPanel", "registerPanel", "forgotPanel", "resetPanel"].forEach((id) => {
+          const panel = document.getElementById(id);
+          if (panel) panel.classList.toggle("hidden-section", id !== "loginPanel");
+        });
       }
       if (pageId === "publicPortal") loadPublicPage();
       if (pageId === "operatorDashboard") {
