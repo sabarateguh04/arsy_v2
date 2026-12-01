@@ -30,17 +30,59 @@ document.querySelectorAll("[data-account]").forEach((button) => {
     setAccountMenu(false);
   });
 });
+function rememberSession(user, token) {
+  try {
+    if (token) localStorage.setItem("arsy_sid", token);
+    if (user && user.id) localStorage.setItem("arsy_user", JSON.stringify(user));
+    if (token || (user && user.id)) document.documentElement.classList.add("arsy-in");
+  } catch (error) {
+    /* ignore storage access */
+  }
+}
+
+function forgetSession() {
+  try {
+    localStorage.removeItem("arsy_sid");
+    localStorage.removeItem("arsy_user");
+    document.documentElement.classList.remove("arsy-in");
+  } catch (error) {
+    /* ignore storage access */
+  }
+}
+
+function cachedSessionUser() {
+  try {
+    const row = JSON.parse(localStorage.getItem("arsy_user") || "null");
+    if (row && row.id && localStorage.getItem("arsy_sid")) return row;
+  } catch (error) {
+    return null;
+  }
+  return null;
+}
+
+function stripAuthToken(found) {
+  if (!found || typeof found !== "object") return found;
+  if (!Object.prototype.hasOwnProperty.call(found, "token")) return found;
+  const copy = Object.assign({}, found);
+  delete copy.token;
+  return copy;
+}
+
 document.getElementById("accountLogout").addEventListener("click", () => {
   session = null;
   users = [];
   mapFitToken = "";
   surveyReports = [];
+  forgetSession();
   fetch("/api/logout", { method: "POST" }).catch(() => undefined);
   setAccountMenu(false);
   showPage("publicPortal");
 });
 
 async function enterSession(found) {
+  const token = found && found.token;
+  found = stripAuthToken(found);
+  rememberSession(found, token);
   if (!menuGrants) menuGrants = buildDefaultGrants();
   session = found;
   mapFitToken = "";
@@ -161,11 +203,18 @@ async function renderMenuAdmin() {
 }
 
 menuGrants = buildDefaultGrants();
-const stateReady = fetch("/api/state").then(async (response) => {
+let bootUser = cachedSessionUser();
+if (bootUser) {
+  session = bootUser;
+  showPage("operatorDashboard");
+}
+const stateReady = fetch("/api/state", { credentials: "same-origin" }).then(async (response) => {
   if (!response.ok) return;
   const data = await response.json();
   if (Array.isArray(data.reports)) surveyReports = data.reports;
   if (data.grants && typeof data.grants === "object") applySavedGrants(data.grants);
+  if (data.user && data.user.id) bootUser = data.user;
+  else bootUser = null;
 }).catch(() => undefined);
 document.getElementById("loginForm").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -497,4 +546,16 @@ renderUsers();
 paintSafePanel();
 tickClock();
 setInterval(tickClock, 1000);
-showPage("publicPortal");
+stateReady.then(async () => {
+  if (bootUser) {
+    try {
+      await enterSession(bootUser);
+      return;
+    } catch (error) {
+      /* fall through to public portal */
+    }
+  }
+  forgetSession();
+  session = null;
+  showPage("publicPortal");
+});

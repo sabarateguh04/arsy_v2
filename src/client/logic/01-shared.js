@@ -1,3 +1,22 @@
+    (function attachApiAuth() {
+      const original = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        const url = typeof input === "string" ? input : (input && input.url) || "";
+        if (String(url).indexOf("/api/") === -1) return original(input, init);
+        init = Object.assign({}, init || {});
+        init.credentials = init.credentials || "same-origin";
+        const headers = new Headers(init.headers || (typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined));
+        try {
+          const sid = localStorage.getItem("arsy_sid");
+          if (sid && !headers.has("X-ARSY-SID")) headers.set("X-ARSY-SID", sid);
+        } catch (error) {
+          /* ignore storage access */
+        }
+        init.headers = headers;
+        return original(input, init);
+      };
+    })();
+
     const PAGES = ["publicPortal", "loginPage", "operatorDashboard"];
     const PILL_BASE = "inline-flex h-12 shrink-0 items-center border-b-2 px-5 text-sm font-medium transition sm:px-7 ";
     const SIDE_BASE = "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[13px] transition ";

@@ -9,6 +9,15 @@ const publicContent = require("../publicContent");
 const router = express.Router();
 const TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp", "image/gif": "gif" };
 
+router.use(async (req, res, next) => {
+  try {
+    await users.hydrateRequest(req);
+  } catch (error) {
+    /* continue without a hydrated session */
+  }
+  next();
+});
+
 function text(value, max) {
   return String(value || "").trim().slice(0, max);
 }
@@ -53,8 +62,9 @@ router.post("/login", async (req, res) => {
       res.status(result.status || 401).json({ error: result.error });
       return;
     }
-    users.setSessionCookie(res, users.createSession(result.user));
-    res.json(result.user);
+    const token = await users.createSession(result.user);
+    users.setSessionCookie(res, token, req);
+    res.json(Object.assign({}, result.user, { token }));
   } catch (error) {
     res.status(503).json({ error: "Layanan akun belum siap. Coba lagi." });
   }
@@ -62,7 +72,7 @@ router.post("/login", async (req, res) => {
 
 router.post("/logout", (req, res) => {
   users.destroySession(req);
-  users.clearSessionCookie(res);
+  users.clearSessionCookie(res, req);
   res.json({ ok: true });
 });
 
@@ -336,13 +346,14 @@ router.get("/state", async (req, res) => {
     grants = data.grants;
   }
   let reports = Array.isArray(data.reports) ? data.reports : [];
+  let user = null;
   try {
-    const user = await users.currentPublicUser(req);
+    user = await users.currentPublicUser(req);
     reports = user ? reports.filter((row) => users.reportVisible(user, row)) : [];
   } catch (error) {
     reports = [];
   }
-  res.json({ reports, grants });
+  res.json({ reports, grants, user });
 });
 
 router.put("/grants", async (req, res) => {

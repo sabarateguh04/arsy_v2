@@ -62,22 +62,53 @@ function parseCookies(req) {
   return out;
 }
 
-function setSessionCookie(res, token) {
-  res.setHeader("Set-Cookie", "arsy_sid=" + token + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400");
+function cookieFlags(req) {
+  const proto = String((req && req.headers && req.headers["x-forwarded-proto"]) || "").split(",")[0].trim().toLowerCase();
+  const secure = proto === "https" || !!(req && req.secure);
+  return "Path=/; SameSite=Lax; Max-Age=86400" + (secure ? "; Secure" : "");
 }
 
-function clearSessionCookie(res) {
-  res.setHeader("Set-Cookie", "arsy_sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
+function sessionTokenFromReq(req) {
+  const cookie = parseCookies(req).arsy_sid;
+  if (cookie) return String(cookie).trim();
+  const header = req.headers["x-arsy-sid"];
+  if (header) return String(header).trim();
+  const auth = String(req.headers.authorization || "");
+  if (/^bearer\s+/i.test(auth)) return auth.replace(/^bearer\s+/i, "").trim();
+  return "";
 }
 
-function createSession(user) {
+function setSessionCookie(res, token, req) {
+  const flags = cookieFlags(req);
+  res.setHeader("Set-Cookie", [
+    "arsy_sid=" + token + "; HttpOnly; " + flags,
+    "arsy_on=1; " + flags
+  ]);
+}
+
+function clearSessionCookie(res, req) {
+  const proto = String((req && req.headers && req.headers["x-forwarded-proto"]) || "").split(",")[0].trim().toLowerCase();
+  const secure = proto === "https" || !!(req && req.secure);
+  const flags = "Path=/; SameSite=Lax; Max-Age=0" + (secure ? "; Secure" : "");
+  res.setHeader("Set-Cookie", [
+    "arsy_sid=; HttpOnly; " + flags,
+    "arsy_on=; " + flags
+  ]);
+}
+
+async function createSession(user) {
   const token = crypto.randomBytes(24).toString("hex");
   sessions.set(token, { id: user.id, role: user.role, at: Date.now() });
+  try {
+    await query("INSERT INTO sessions (token, user_id) VALUES (?, ?)", [token, user.id]);
+  } catch (error) {
+    /* keep in-memory session if table is not ready */
+  }
   return token;
 }
 
 function readSession(req) {
-  const token = parseCookies(req).arsy_sid;
+  const token = sessionTokenFromReq(req);
   if (!token) return null;
   const session = sessions.get(token);
   if (!session) return null;
@@ -85,9 +116,50 @@ function readSession(req) {
   return session;
 }
 
+async function loadSessionByToken(token) {
+  const key = String(token || "").trim();
+  if (!key) return null;
+  if (sessions.has(key)) return sessions.get(key);
+  try {
+    const rows = await query(
+      "SELECT TRIM(s.token) AS token, s.user_id, u.role, UNIX_TIMESTAMP(s.created_at) * 1000 AS at FROM sessions s JOIN users u ON u.id = s.user_id WHERE TRIM(s.token) = ? AND u.status = 'Aktif' AND s.created_at > DATE_SUB(NOW(), INTERVAL 1 DAY) LIMIT 1",
+      [key]
+    );
+    const row = rows[0];
+    if (!row) return null;
+    const session = { id: row.user_id, role: row.role, at: Number(row.at) || Date.now() };
+    sessions.set(key, session);
+    return session;
+  } catch (error) {
+    return null;
+  }
+}
+
+async function hydrateRequest(req) {
+  const token = sessionTokenFromReq(req);
+  if (!token || sessions.has(token)) return;
+  await loadSessionByToken(token);
+}
+
 function destroySession(req) {
-  const token = parseCookies(req).arsy_sid;
-  if (token) sessions.delete(token);
+  const token = sessionTokenFromReq(req);
+  if (!token) return;
+  sessions.delete(token);
+  query("DELETE FROM sessions WHERE token = ? OR TRIM(token) = ?", [token, token]).catch(() => undefined);
+}
+
+async function loadSessions() {
+  try {
+    await query("DELETE FROM sessions WHERE created_at < DATE_SUB(NOW(), INTERVAL 1 DAY)");
+    const rows = await query(
+      "SELECT TRIM(s.token) AS token, s.user_id, u.role, UNIX_TIMESTAMP(s.created_at) * 1000 AS at FROM sessions s JOIN users u ON u.id = s.user_id WHERE u.status = 'Aktif' AND s.created_at > DATE_SUB(NOW(), INTERVAL 1 DAY)"
+    );
+    rows.forEach((row) => {
+      sessions.set(String(row.token).trim(), { id: row.user_id, role: row.role, at: Number(row.at) || Date.now() });
+    });
+  } catch (error) {
+    /* keep empty in-memory sessions if table is not ready */
+  }
 }
 
 const USER_SELECT = "SELECT u.*, r.cakupan FROM users u LEFT JOIN roles r ON r.name = u.role ";
@@ -195,6 +267,7 @@ async function deleteUser(id, actorId) {
 }
 
 async function currentPublicUser(req) {
+  await hydrateRequest(req);
   const session = readSession(req);
   if (!session) return null;
   const row = await findById(session.id);
@@ -329,7 +402,9 @@ module.exports = {
   publicUser,
   createSession,
   readSession,
+  hydrateRequest,
   destroySession,
+  loadSessions,
   setSessionCookie,
   clearSessionCookie,
   listUsers,
