@@ -14,7 +14,7 @@
       return new Date().toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
     }
 
-    function paintSurvey() {
+    function fillSurveySession() {
       if (!session) return;
       const level = roleLevel(session);
       const poldaName = (session.polda || poldaKey(session.provinsi)) === "Jakarta Raya"
@@ -31,6 +31,38 @@
       document.getElementById("surveyOfficer").value = session.name + " · " + session.id;
       document.getElementById("surveyPolda").value = poldaName;
       document.getElementById("surveyPolres").value = polresName;
+    }
+
+    function resetSurveyForm() {
+      const form = document.getElementById("surveyForm");
+      if (form) form.reset();
+      fillSurveyCause();
+      const files = document.getElementById("surveyFiles");
+      if (files) {
+        files.classList.add("hidden");
+        files.textContent = "";
+      }
+      const gps = document.getElementById("surveyGpsMsg");
+      if (gps) gps.textContent = "GPS mengisi koordinat perangkat. Pilih di peta untuk menandai titik, lat/lng, dan nama jalan.";
+      fillSurveySession();
+    }
+
+    function openSurveyForm() {
+      if (!session) return;
+      const done = document.getElementById("surveyDone");
+      if (done) done.classList.add("hidden");
+      resetSurveyForm();
+      document.getElementById("surveyFormModal").classList.remove("hidden-section");
+    }
+
+    function closeSurveyForm() {
+      const modal = document.getElementById("surveyFormModal");
+      if (modal) modal.classList.add("hidden-section");
+    }
+
+    function paintSurvey() {
+      if (!session) return;
+      fillSurveySession();
       renderSurveyTable();
     }
 
@@ -372,6 +404,11 @@
       document.getElementById("surveyPhotoFull").src = "";
     }
 
+    document.getElementById("surveyAddBtn").addEventListener("click", openSurveyForm);
+    document.getElementById("surveyAddEmpty").addEventListener("click", openSurveyForm);
+    document.querySelectorAll("[data-close-survey-form]").forEach((el) => {
+      el.addEventListener("click", closeSurveyForm);
+    });
     document.getElementById("surveyMapBtn").addEventListener("click", openSurveyMap);
     document.getElementById("surveyMapApply").addEventListener("click", applySurveyMap);
     document.querySelectorAll("[data-close-survey-map]").forEach((el) => {

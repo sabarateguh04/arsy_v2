@@ -502,6 +502,10 @@ document.addEventListener("keydown", (event) => {
     closeSurveyMap();
     return;
   }
+  if (!document.getElementById("surveyFormModal").classList.contains("hidden-section")) {
+    closeSurveyForm();
+    return;
+  }
   if (document.getElementById("safeTableCard") && document.getElementById("safeTableCard").classList.contains("is-table-full")) {
     setSafeTableFull(false);
     return;

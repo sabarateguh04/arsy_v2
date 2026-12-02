@@ -1469,13 +1469,12 @@
         return;
       }
       surveyReports.unshift(saved);
+      closeSurveyForm();
+      resetSurveyForm();
       const done = document.getElementById("surveyDone");
       done.classList.remove("hidden");
-      document.getElementById("surveyForm").reset();
-      fillSurveyCause();
-      paintSurvey();
       note.classList.add("hidden");
-      document.getElementById("surveyResult").scrollIntoView({ block: "nearest" });
+      paintSurvey();
     });
     document.getElementById("surveyRows").addEventListener("click", (event) => {
       const photo = event.target.closest("[data-survey-photo]");
