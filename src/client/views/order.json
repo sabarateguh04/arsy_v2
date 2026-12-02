@@ -6,6 +6,8 @@
   "map.html",
   "survey.html",
   "construction.html",
+  "kompulir.html",
+  "dokumen.html",
   "primer.html",
   "keamanan.html",
   "keselamatan.html",
@@ -23,6 +25,7 @@
   "survey-modal.html",
   "user-modal.html",
   "master-modal.html",
+  "dokumen-modal.html",
   "alesha-chat.html",
   "alesha-kiosk.html"
 ]

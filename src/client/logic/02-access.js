@@ -25,7 +25,7 @@
     }
 
     function menuCatalog() {
-      const names = { dashboard: "Dashboard", primer: "Data Primer", sdc: "Data Primer", tmc: "Data Primer", ssc: "Data Primer", media: "Data Primer", sekunder: "Data Sekunder", master: "Data Master", mimport: "Data Master", minput: "Data Master" };
+      const names = { dashboard: "Dashboard", primer: "Data Primer", sdc: "Data Primer", tmc: "Data Primer", ssc: "Data Primer", media: "Data Primer", sekunder: "Data Sekunder", master: "Data Master", mimport: "Data Master", minput: "Data Master", mreport: "Data Master" };
       const items = [];
       document.querySelectorAll("#sidebar [data-side], #sidebar [data-leaf]").forEach((button) => {
         const key = button.dataset.side || button.dataset.leaf;
@@ -46,10 +46,10 @@
       accessRoles().forEach((role) => { grants[role] = {}; });
       menuCatalog().forEach((item) => {
         accessRoles().forEach((role) => {
-          if (role === "Eksekutif 1") grants[role][item.key] = (item.group !== "Data Master" && item.key !== "aktifitas") || item.key === "mobile";
-          else if (role === "Eksekutif 2") grants[role][item.key] = ["viewMap", "viewKeselamatan", "viewKetertiban", "viewKelancaran", "mobile"].includes(item.key) || item.group === "Data Sekunder";
-          else if (role === "Eksekutif 3") grants[role][item.key] = ["viewMap", "viewKeselamatan", "viewKeamanan", "mobile"].includes(item.key);
-          else if (role === "Operator") grants[role][item.key] = item.key === "viewMap" || item.key === "viewKeselamatan" || item.key === "mobile";
+          if (role === "Eksekutif 1") grants[role][item.key] = (item.group !== "Data Master" && item.key !== "aktifitas") || item.key === "mobile" || item.key === "dokumen";
+          else if (role === "Eksekutif 2") grants[role][item.key] = ["viewMap", "viewKeselamatan", "viewKetertiban", "viewKelancaran", "mobile", "dokumen"].includes(item.key) || item.group === "Data Sekunder";
+          else if (role === "Eksekutif 3") grants[role][item.key] = ["viewMap", "viewKeselamatan", "viewKeamanan", "mobile", "dokumen"].includes(item.key);
+          else if (role === "Operator") grants[role][item.key] = item.key === "viewMap" || item.key === "viewKeselamatan" || item.key === "mobile" || item.key === "dokumen";
           else grants[role][item.key] = false;
         });
       });
@@ -73,6 +73,8 @@
       if (key === "profile") return true;
       if (key === "viewUsers" || key === "viewMenuAdmin" || key === "viewPublicAdmin" || key === "users" || key === "mrole" || key === "mjabatan" || key === "mprovinsi" || key === "mkota") return session.role === "Admin";
       if (key === "viewSurvey") key = "mobile";
+      if (key === "viewKompulir") key = "kompulir";
+      if (key === "viewDokumen") key = "dokumen";
       if (session.role === "Admin") return true;
       return !!(menuGrants && menuGrants[session.role] && menuGrants[session.role][key]);
     }

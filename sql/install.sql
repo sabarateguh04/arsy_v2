@@ -153,6 +153,8 @@ INSERT IGNORE INTO menus (menu_key, label, grup, status) VALUES
 ('edit', 'Edit Data', 'Data Master', 'Aktif'),
 ('log', 'Log Import', 'Data Master', 'Aktif'),
 ('mobile', 'Input Gangguan', 'Data Master', 'Aktif'),
+('kompulir', 'Kompulir Data', 'Data Master', 'Aktif'),
+('dokumen', 'Dokumen manajemen', 'Data Master', 'Aktif'),
 ('mrole', 'Role', 'Administrasi', 'Aktif'),
 ('mjabatan', 'Jabatan', 'Administrasi', 'Aktif'),
 ('mprovinsi', 'Provinsi', 'Administrasi', 'Aktif'),

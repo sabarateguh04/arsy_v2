@@ -170,6 +170,12 @@
         paintMenu(id, "crud");
         return;
       }
+      const blankLeaves = { kompulir: "viewKompulir", dokumen: "viewDokumen" };
+      if (blankLeaves[id]) {
+        switchOperatorView(blankLeaves[id]);
+        paintMenu(id, "crud");
+        return;
+      }
       if (typeof MASTER_PAGES !== "undefined" && MASTER_PAGES[id]) {
         switchOperatorView("viewMaster");
         paintMaster(id);
@@ -196,8 +202,8 @@
     }
 
     function switchOperatorView(viewId) {
-      if (session && viewId !== "viewProfile" && viewId !== "viewConstruction" && viewId !== "viewMaster" && !canOpen(viewId)) return;
-      const live = viewId === "viewMap" || viewId === "viewKeselamatan" || viewId === "viewProfile" || viewId === "viewUsers" || viewId === "viewMenuAdmin" || viewId === "viewPublicAdmin" || viewId === "viewSurvey" || viewId === "viewMaster";
+      if (session && viewId !== "viewProfile" && viewId !== "viewConstruction" && viewId !== "viewMaster" && viewId !== "viewKompulir" && viewId !== "viewDokumen" && !canOpen(viewId)) return;
+      const live = viewId === "viewMap" || viewId === "viewKeselamatan" || viewId === "viewProfile" || viewId === "viewUsers" || viewId === "viewMenuAdmin" || viewId === "viewPublicAdmin" || viewId === "viewSurvey" || viewId === "viewMaster" || viewId === "viewKompulir" || viewId === "viewDokumen";
       const shown = live ? viewId : "viewConstruction";
       activeView = viewId;
       document.querySelectorAll("[data-view]").forEach((section) => {
@@ -210,6 +216,7 @@
       if (shown === "viewMenuAdmin") renderMenuAdmin();
       if (shown === "viewPublicAdmin") openPublicAdmin();
       if (shown === "viewSurvey") paintSurvey();
+      if (shown === "viewDokumen") paintDokumen();
 
       document.querySelectorAll("[data-pill]").forEach((btn) => {
         const on = btn.dataset.pill === viewId;

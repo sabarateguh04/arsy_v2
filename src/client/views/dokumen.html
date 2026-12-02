@@ -1,0 +1,39 @@
+<section id="viewDokumen" data-view class="absolute inset-0 hidden-section overflow-auto bg-slate-100 p-4 md:p-6">
+          <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p class="text-sm font-semibold text-brand-orange">Reporting</p>
+              <h2 class="text-2xl font-semibold text-slate-900">Dokumen manajemen</h2>
+              <p id="dokumenLead" class="mt-1 max-w-2xl text-sm text-slate-500">Undang-undang, peraturan, dan dokumen kerja yang diunggah admin.</p>
+            </div>
+            <button type="button" id="dokumenUploadBtn" class="hidden inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg">
+              <i class="fa-solid fa-upload"></i> Unggah dokumen
+            </button>
+          </div>
+          <div class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+            <div class="border-b border-slate-100 p-4">
+              <div class="relative max-w-md">
+                <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input id="dokumenSearch" type="search" placeholder="Cari judul atau nama berkas" class="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20">
+              </div>
+            </div>
+            <p id="dokumenNote" class="hidden-section mx-4 mt-4 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700"></p>
+            <div class="overflow-x-auto">
+              <table class="min-w-[720px] w-full text-left text-sm">
+                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Berkas</th>
+                    <th class="px-4 py-3 font-semibold">Jenis</th>
+                    <th class="px-4 py-3 font-semibold">Ukuran</th>
+                    <th class="px-4 py-3 font-semibold">Tanggal</th>
+                    <th class="px-4 py-3 font-semibold">Pengunggah</th>
+                    <th class="px-4 py-3 font-semibold">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dokumenBody"></tbody>
+              </table>
+            </div>
+            <div class="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+              <p id="dokumenCount">0 dokumen</p>
+            </div>
+          </div>
+        </section>

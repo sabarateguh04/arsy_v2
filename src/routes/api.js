@@ -5,6 +5,7 @@ const store = require("../store");
 const users = require("../users");
 const master = require("../master");
 const publicContent = require("../publicContent");
+const documents = require("../documents");
 
 const router = express.Router();
 const TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp", "image/gif": "gif" };
@@ -51,6 +52,20 @@ function requireAdmin(req, res) {
     return null;
   }
   return session;
+}
+
+function requireUser(req, res) {
+  const session = users.readSession(req);
+  if (!session) {
+    res.status(401).json({ error: "Masuk dulu." });
+    return null;
+  }
+  return session;
+}
+
+function contentDisposition(kind, name) {
+  const safe = String(name || "dokumen").replace(/[\r\n"]/g, "_");
+  return kind + "; filename=\"" + safe + "\"; filename*=UTF-8''" + encodeURIComponent(safe);
 }
 
 router.post("/login", async (req, res) => {
@@ -520,6 +535,84 @@ router.post("/ai-chat/send", async (req, res) => {
     });
   } catch (error) {
     res.status(502).json({ error: "Alesha belum terhubung." });
+  }
+});
+
+router.get("/documents", async (req, res) => {
+  if (!requireUser(req, res)) return;
+  try {
+    res.json(await documents.list());
+  } catch (error) {
+    res.status(500).json({ error: "Daftar dokumen belum bisa dibuka." });
+  }
+});
+
+router.post("/documents", (req, res) => {
+  const session = requireUser(req, res);
+  if (!session) return;
+  if (session.role !== "Admin") {
+    res.status(403).json({ error: "Hanya admin yang bisa mengunggah dokumen." });
+    return;
+  }
+  documents.uploadMiddleware()(req, res, async (err) => {
+    if (err) {
+      const tooBig = err.code === "LIMIT_FILE_SIZE";
+      res.status(400).json({ error: tooBig ? "Berkas paling besar 20 MB." : (err.message || "Berkas tidak bisa diunggah.") });
+      return;
+    }
+    try {
+      const result = await documents.create(req.file, text(req.body && req.body.title, 180), session.id);
+      if (result.error) {
+        if (req.file && req.file.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+        res.status(400).json({ error: result.error });
+        return;
+      }
+      res.json(result.row);
+    } catch (error) {
+      if (req.file && req.file.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+      res.status(500).json({ error: "Dokumen belum tersimpan." });
+    }
+  });
+});
+
+router.get("/documents/:id/file", async (req, res) => {
+  if (!requireUser(req, res)) return;
+  try {
+    const row = await documents.findById(Number(req.params.id));
+    if (!row) {
+      res.status(404).json({ error: "Dokumen tidak ditemukan." });
+      return;
+    }
+    const file = documents.filePath(row);
+    if (!file || !fs.existsSync(file)) {
+      res.status(404).json({ error: "Berkas tidak ada di server." });
+      return;
+    }
+    const download = String(req.query.download || "") === "1";
+    res.setHeader("Content-Type", row.mime || "application/octet-stream");
+    res.setHeader("Content-Disposition", contentDisposition(download ? "attachment" : "inline", row.original_name || row.title || "dokumen"));
+    res.sendFile(path.resolve(file));
+  } catch (error) {
+    res.status(500).json({ error: "Berkas belum bisa dibuka." });
+  }
+});
+
+router.delete("/documents/:id", async (req, res) => {
+  const session = requireUser(req, res);
+  if (!session) return;
+  if (session.role !== "Admin") {
+    res.status(403).json({ error: "Hanya admin yang bisa menghapus dokumen." });
+    return;
+  }
+  try {
+    const result = await documents.remove(Number(req.params.id));
+    if (result.error) {
+      res.status(result.status || 400).json({ error: result.error });
+      return;
+    }
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(500).json({ error: "Dokumen belum terhapus." });
   }
 });
 
