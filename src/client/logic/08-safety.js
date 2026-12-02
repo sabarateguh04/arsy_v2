@@ -1405,11 +1405,15 @@
         note.className = "mt-3 text-sm text-red-600";
         note.textContent = "Paling banyak 3 foto. Pilihan tadi dibatalkan.";
         input.value = "";
+        clearSurveyPhotoPreview();
+        refreshSurveyFormPaint();
         return;
       }
+      paintSurveyPhotoPreview(input.files);
       note.className = "mt-3 text-sm text-emerald-700";
       note.textContent = input.files.length ? input.files.length + " foto dipilih." : "";
       if (!input.files.length) note.classList.add("hidden");
+      refreshSurveyFormPaint();
     });
     document.getElementById("surveyGps").addEventListener("click", () => {
       const note = document.getElementById("surveyGpsMsg");
@@ -1443,8 +1447,10 @@
       const cause = document.getElementById("surveyCause").value;
       const other = document.getElementById("surveyOther").value.trim();
       let saved;
+      setSurveyFormBusy(true, "Menyiapkan foto...");
       try {
         const encoded = await Promise.all([...photos.files].map(readPhoto));
+        setSurveyFormBusy(true, "Menyimpan laporan...");
         const response = await fetch("/api/reports", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1470,13 +1476,14 @@
         if (!response.ok) throw new Error("save");
         saved = await response.json();
       } catch (error) {
+        setSurveyFormBusy(false);
         note.className = "mt-3 text-sm text-red-600";
         note.classList.remove("hidden");
         note.textContent = "Laporan belum tersimpan. Coba lagi.";
         return;
       }
       surveyReports.unshift(saved);
-      closeSurveyForm();
+      closeSurveyForm(true);
       resetSurveyForm();
       const done = document.getElementById("surveyDone");
       done.classList.remove("hidden");

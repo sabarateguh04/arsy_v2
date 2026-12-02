@@ -87,11 +87,68 @@
       return value.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
     }
 
+    let surveyPhotoBusy = false;
+    let surveyPhotoBusyTimer = 0;
+
+    function markSurveyPhotoBusy() {
+      surveyPhotoBusy = true;
+      window.clearTimeout(surveyPhotoBusyTimer);
+    }
+
+    function clearSurveyPhotoBusy() {
+      window.clearTimeout(surveyPhotoBusyTimer);
+      surveyPhotoBusyTimer = window.setTimeout(() => {
+        surveyPhotoBusy = false;
+      }, 600);
+    }
+
+    function setSurveyFormBusy(on, label) {
+      const node = document.getElementById("surveyFormBusy");
+      const text = document.getElementById("surveyFormBusyText");
+      if (text && label) text.textContent = label;
+      if (node) node.classList.toggle("hidden-section", !on);
+    }
+
+    function clearSurveyPhotoPreview() {
+      const wrap = document.getElementById("surveyPhotoPreview");
+      if (!wrap) return;
+      wrap.querySelectorAll("img").forEach((img) => {
+        if (img.src && img.src.indexOf("blob:") === 0) URL.revokeObjectURL(img.src);
+      });
+      wrap.innerHTML = "";
+      wrap.classList.add("hidden");
+    }
+
+    function paintSurveyPhotoPreview(files) {
+      clearSurveyPhotoPreview();
+      const wrap = document.getElementById("surveyPhotoPreview");
+      if (!wrap) return;
+      const list = [...(files || [])].slice(0, 3);
+      if (!list.length) return;
+      wrap.classList.remove("hidden");
+      wrap.innerHTML = list.map((file) => {
+        const url = URL.createObjectURL(file);
+        return `<img src="${url}" alt="" class="h-20 w-full rounded-lg object-cover">`;
+      }).join("");
+    }
+
+    function refreshSurveyFormPaint() {
+      const form = document.getElementById("surveyForm");
+      if (!form) return;
+      void form.offsetWidth;
+      form.style.transform = "translateZ(0)";
+      window.requestAnimationFrame(() => {
+        form.style.transform = "";
+      });
+    }
+
     function resetSurveyForm() {
       const form = document.getElementById("surveyForm");
       if (form) form.reset();
       fillSurveyCause();
       syncSurveyGiatDate();
+      clearSurveyPhotoPreview();
+      setSurveyFormBusy(false);
       const files = document.getElementById("surveyFiles");
       if (files) {
         files.classList.add("hidden");
@@ -110,7 +167,10 @@
       document.getElementById("surveyFormModal").classList.remove("hidden-section");
     }
 
-    function closeSurveyForm() {
+    function closeSurveyForm(force) {
+      if (surveyPhotoBusy && !force) return;
+      surveyPhotoBusy = false;
+      setSurveyFormBusy(false);
       const modal = document.getElementById("surveyFormModal");
       if (modal) modal.classList.add("hidden-section");
     }
@@ -163,13 +223,71 @@
       };
     }
 
-    function readPhoto(file) {
+    function readPhotoRaw(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve({ name: file.name, data: reader.result });
         reader.onerror = () => reject(reader.error);
         reader.readAsDataURL(file);
       });
+    }
+
+    function loadSurveyImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const image = new Image();
+        image.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(image);
+        };
+        image.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("photo"));
+        };
+        image.src = url;
+      });
+    }
+
+    function canvasToBlob(canvas, type, quality) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("blob"));
+        }, type, quality);
+      });
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function readPhoto(file) {
+      try {
+        const image = await loadSurveyImage(file);
+        const max = 1600;
+        let width = image.naturalWidth || image.width;
+        let height = image.naturalHeight || image.height;
+        if (!width || !height) throw new Error("size");
+        const scale = Math.min(1, max / Math.max(width, height));
+        width = Math.max(1, Math.round(width * scale));
+        height = Math.max(1, Math.round(height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(image, 0, 0, width, height);
+        const blob = await canvasToBlob(canvas, "image/jpeg", 0.82);
+        const data = await blobToDataUrl(blob);
+        const base = String(file.name || "foto").replace(/\.[^.]+$/, "");
+        return { name: base + ".jpg", data };
+      } catch (error) {
+        return readPhotoRaw(file);
+      }
     }
 
     async function persistGrants() {
@@ -466,6 +584,14 @@
       el.addEventListener("click", closeSurveyForm);
     });
     document.getElementById("surveyGiat").addEventListener("change", syncSurveyGiatDate);
+    const surveyPhotoInput = document.getElementById("surveyPhoto");
+    const surveyPhotoDrop = document.getElementById("surveyPhotoDrop");
+    if (surveyPhotoInput && surveyPhotoInput.parentElement !== document.body) {
+      document.body.appendChild(surveyPhotoInput);
+    }
+    if (surveyPhotoDrop) surveyPhotoDrop.addEventListener("click", markSurveyPhotoBusy);
+    if (surveyPhotoInput) surveyPhotoInput.addEventListener("click", markSurveyPhotoBusy);
+    window.addEventListener("focus", clearSurveyPhotoBusy);
     document.getElementById("surveyMapBtn").addEventListener("click", openSurveyMap);
     document.getElementById("surveyMapApply").addEventListener("click", applySurveyMap);
     document.querySelectorAll("[data-close-survey-map]").forEach((el) => {

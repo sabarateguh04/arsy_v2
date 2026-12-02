@@ -1,6 +1,9 @@
   <div id="surveyFormModal" class="hidden-section fixed inset-0 z-[85] flex items-end justify-center p-4 sm:items-center">
     <div class="absolute inset-0 bg-slate-900/50" data-close-survey-form></div>
     <form id="surveyForm" class="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div id="surveyFormBusy" class="hidden-section absolute inset-0 z-30 grid place-items-center bg-white/90">
+        <p id="surveyFormBusyText" class="px-6 text-center text-sm font-semibold text-slate-700">Menyimpan laporan...</p>
+      </div>
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div>
           <p class="text-xs font-semibold uppercase tracking-wide text-brand-orange">Input gangguan</p>
@@ -115,12 +118,12 @@
         </div>
         <div>
           <h4 class="text-sm font-semibold text-slate-900">Foto</h4>
-          <label class="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center hover:border-brand-blue">
+          <label id="surveyPhotoDrop" for="surveyPhoto" class="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center hover:border-brand-blue">
             <i class="fa-solid fa-image text-lg text-slate-400"></i>
             <span class="mt-2 text-sm font-medium text-slate-700">Pilih foto dokumentasi</span>
             <span class="mt-1 text-xs text-slate-500">PNG atau JPG, paling banyak 3 foto</span>
-            <input id="surveyPhoto" type="file" accept="image/*" multiple required class="sr-only">
           </label>
+          <div id="surveyPhotoPreview" class="mt-3 hidden grid grid-cols-3 gap-2"></div>
           <p id="surveyFiles" class="mt-3 hidden text-sm"></p>
         </div>
       </div>
@@ -130,6 +133,7 @@
       </div>
     </form>
   </div>
+  <input id="surveyPhoto" type="file" form="surveyForm" accept="image/*" multiple required class="pointer-events-none fixed left-0 top-0 h-px w-px opacity-0" tabindex="-1">
   <div id="surveyMapModal" class="hidden-section fixed inset-0 z-[90] flex items-end justify-center p-4 sm:items-center">
     <div class="absolute inset-0 bg-slate-900/50" data-close-survey-map></div>
     <div class="relative flex h-[min(92vh,42rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
