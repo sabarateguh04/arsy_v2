@@ -6,6 +6,7 @@ const users = require("../users");
 const master = require("../master");
 const publicContent = require("../publicContent");
 const documents = require("../documents");
+const reportStore = require("../reports");
 
 const router = express.Router();
 const TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp", "image/gif": "gif" };
@@ -21,6 +22,25 @@ router.use(async (req, res, next) => {
 
 function text(value, max) {
   return String(value || "").trim().slice(0, max);
+}
+
+function todayYmd() {
+  const now = new Date();
+  const pad = (value) => String(value).padStart(2, "0");
+  return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+}
+
+function dateYmd(value) {
+  const raw = String(value || "").trim();
+  const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return "";
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const parsed = new Date(year, month - 1, day);
+  if (parsed.getFullYear() !== year || parsed.getMonth() !== month - 1 || parsed.getDate() !== day) return "";
+  if (raw > todayYmd()) return "";
+  return raw;
 }
 
 function savePhoto(photo) {
@@ -360,11 +380,12 @@ router.get("/state", async (req, res) => {
   } catch (error) {
     grants = data.grants;
   }
-  let reports = Array.isArray(data.reports) ? data.reports : [];
+  let reports = [];
   let user = null;
   try {
     user = await users.currentPublicUser(req);
-    reports = user ? reports.filter((row) => users.reportVisible(user, row)) : [];
+    const rows = await reportStore.list();
+    reports = user ? rows.filter((row) => users.reportVisible(user, row)) : [];
   } catch (error) {
     reports = [];
   }
@@ -393,6 +414,10 @@ router.post("/reports", async (req, res) => {
     return;
   }
   const body = req.body || {};
+  if (!text(body.giat, 80) || !dateYmd(body.kegiatanDate)) {
+    res.status(400).json({ error: "Pilih jenis giat dan tanggal kegiatan." });
+    return;
+  }
   const photos = Array.isArray(body.photos) ? body.photos.slice(0, 3) : [];
   if (!photos.length) {
     res.status(400).json({ error: "Lampirkan 1 sampai 3 foto." });
@@ -404,31 +429,28 @@ router.post("/reports", async (req, res) => {
     res.status(400).json({ error: "Foto tidak bisa disimpan." });
     return;
   }
-  const report = {
-    id: Date.now(),
-    at: new Date().toISOString(),
-    userId: user.id,
-    officer: user.name,
-    polda: text(body.polda, 120),
-    polres: text(body.polres, 120),
-    poldaKey: user.polda || text(body.poldaKey, 80),
-    kota: user.kota || text(body.kota, 80),
-    giat: text(body.giat, 80),
-    tingkat: text(body.tingkat, 8),
-    rawan: text(body.rawan, 80),
-    faktor: text(body.faktor, 80),
-    penyebab: text(body.penyebab, 160),
-    road: text(body.road, 180),
-    coord: text(body.coord, 80),
-    detail: text(body.detail, 2000),
-    photos: saved
-  };
+  let report;
   try {
-    await store.update((data) => {
-      data.reports.unshift(report);
+    report = await reportStore.create({
+      userId: user.id,
+      officer: user.name,
+      polda: text(body.polda, 120),
+      polres: text(body.polres, 120),
+      poldaKey: user.polda || text(body.poldaKey, 80),
+      kota: user.kota || text(body.kota, 80),
+      giat: text(body.giat, 80),
+      kegiatanDate: dateYmd(body.kegiatanDate),
+      tingkat: text(body.tingkat, 8),
+      rawan: text(body.rawan, 80),
+      faktor: text(body.faktor, 80),
+      penyebab: text(body.penyebab, 160),
+      road: text(body.road, 180),
+      coord: text(body.coord, 80),
+      detail: text(body.detail, 2000),
+      photos: saved
     });
   } catch (error) {
-    saved.forEach((photo) => removePhoto(photo.url));
+    saved.forEach((photo) => photo && removePhoto(photo.url));
     res.status(500).json({ error: "Laporan belum tersimpan." });
     return;
   }
@@ -444,12 +466,10 @@ router.delete("/reports/:id", async (req, res) => {
   const id = Number(req.params.id);
   let removed = null;
   try {
-    await store.update((data) => {
-      const found = data.reports.find((item) => item.id === id) || null;
-      if (!found || !users.reportVisible(user, found)) return;
-      removed = found;
-      data.reports = data.reports.filter((item) => item.id !== id);
-    });
+    const found = await reportStore.findById(id);
+    if (found && users.reportVisible(user, found)) {
+      removed = await reportStore.remove(id);
+    }
   } catch (error) {
     res.status(500).json({ error: "Laporan belum terhapus." });
     return;
@@ -458,7 +478,7 @@ router.delete("/reports/:id", async (req, res) => {
     res.status(404).json({ error: "Laporan tidak ditemukan." });
     return;
   }
-  removed.photos.forEach((photo) => removePhoto(photo.url));
+  (removed.photos || []).forEach((photo) => removePhoto(photo.url));
   res.json({ ok: true });
 });
 

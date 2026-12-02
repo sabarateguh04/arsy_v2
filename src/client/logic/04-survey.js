@@ -33,10 +33,65 @@
       document.getElementById("surveyPolres").value = polresName;
     }
 
+    function surveyTodayYmd() {
+      const now = new Date();
+      const pad = (value) => String(value).padStart(2, "0");
+      return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+    }
+
+    function surveyPastYmd(years) {
+      const now = new Date();
+      now.setFullYear(now.getFullYear() - (years || 2));
+      const pad = (value) => String(value).padStart(2, "0");
+      return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+    }
+
+    function syncSurveyGiatDate() {
+      const giat = document.getElementById("surveyGiat").value;
+      const input = document.getElementById("surveyGiatDate");
+      const hint = document.getElementById("surveyGiatDateHint");
+      if (!input) return;
+      const hints = {
+        "Update Data": "Pilih tanggal data yang diperbarui.",
+        "Survei": "Pilih tanggal pelaksanaan survei.",
+        "Inspeksi": "Pilih tanggal pelaksanaan inspeksi."
+      };
+      input.min = surveyPastYmd(2);
+      input.max = surveyTodayYmd();
+      if (!giat) {
+        input.value = "";
+        input.disabled = true;
+        input.required = false;
+        if (hint) hint.textContent = "Pilih jenis giat dulu, lalu pilih tanggal kegiatannya.";
+        return;
+      }
+      input.disabled = false;
+      input.required = true;
+      if (!input.value) input.value = surveyTodayYmd();
+      if (hint) hint.textContent = hints[giat] || "Pilih tanggal pelaksanaan giat.";
+    }
+
+    function surveyKegiatanLabel(ymd) {
+      const match = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) return "";
+      const value = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      if (Number.isNaN(value.getTime())) return "";
+      return value.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function surveyKegiatanShort(ymd) {
+      const match = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) return "";
+      const value = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      if (Number.isNaN(value.getTime())) return "";
+      return value.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+    }
+
     function resetSurveyForm() {
       const form = document.getElementById("surveyForm");
       if (form) form.reset();
       fillSurveyCause();
+      syncSurveyGiatDate();
       const files = document.getElementById("surveyFiles");
       if (files) {
         files.classList.add("hidden");
@@ -173,6 +228,7 @@
                 </div>
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3">
                   ${surveyField("Jenis giat", row.giat)}
+                  ${surveyField("Tanggal kegiatan", surveyKegiatanLabel(row.kegiatanDate) || "—")}
                   ${surveyField("Status kerawanan", row.rawan)}
                   ${surveyField("Faktor / penyebab", (row.faktor || "") + (row.penyebab ? " · " + row.penyebab : ""))}
                   ${surveyField("Polda", row.polda)}
@@ -190,8 +246,8 @@
         return `
           <tr class="border-b border-[#eef3f8] align-top ${open ? "bg-[#f7f9fc]" : "hover:bg-slate-50/80"}">
             <td class="whitespace-nowrap px-4 py-3">
-              <p class="font-semibold text-[#0b1f4a]">${esc(when.day)}</p>
-              <p class="text-xs text-slate-500">${esc(when.time)}</p>
+              <p class="font-semibold text-[#0b1f4a]">${esc(surveyKegiatanShort(row.kegiatanDate) || when.day)}</p>
+              <p class="text-xs text-slate-500">${esc(row.giat || "Lapor")} · ${esc(when.time)}</p>
             </td>
             <td class="px-4 py-3"><span class="${SURVEY_BADGE[row.tingkat] || "survey-pg"} rounded-full px-2.5 py-1 text-xs font-semibold" title="${esc(SURVEY_LEVEL[row.tingkat] || row.tingkat)}">${esc(row.tingkat)}</span></td>
             <td class="px-4 py-3">
@@ -409,6 +465,7 @@
     document.querySelectorAll("[data-close-survey-form]").forEach((el) => {
       el.addEventListener("click", closeSurveyForm);
     });
+    document.getElementById("surveyGiat").addEventListener("change", syncSurveyGiatDate);
     document.getElementById("surveyMapBtn").addEventListener("click", openSurveyMap);
     document.getElementById("surveyMapApply").addEventListener("click", applySurveyMap);
     document.querySelectorAll("[data-close-survey-map]").forEach((el) => {

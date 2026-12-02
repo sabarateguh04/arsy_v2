@@ -1434,6 +1434,12 @@
         note.textContent = "Lampirkan 1 sampai 3 foto.";
         return;
       }
+      if (!document.getElementById("surveyGiat").value || !document.getElementById("surveyGiatDate").value) {
+        note.className = "mt-3 text-sm text-red-600";
+        note.classList.remove("hidden");
+        note.textContent = "Pilih jenis giat dan tanggal kegiatan.";
+        return;
+      }
       const cause = document.getElementById("surveyCause").value;
       const other = document.getElementById("surveyOther").value.trim();
       let saved;
@@ -1450,6 +1456,7 @@
             poldaKey: session ? (session.polda || poldaKey(session.provinsi) || "") : "",
             kota: session && session.kota ? session.kota : "",
             giat: document.getElementById("surveyGiat").value,
+            kegiatanDate: document.getElementById("surveyGiatDate").value,
             tingkat: document.getElementById("surveyTingkat").value,
             rawan: document.getElementById("surveyRawan").value,
             faktor: document.getElementById("surveyFaktor").value,

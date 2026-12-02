@@ -8,6 +8,9 @@ const port = Number(process.env.PORT) || 3005;
 
 migrate()
   .then(() => require("./users").loadSessions())
+  .then(() => require("./reports").importFromStore().catch((error) => {
+    console.error("Impor laporan JSON dilewati: " + error.message);
+  }))
   .then(() => {
     app.listen(port, () => {
       console.log("ARSY berjalan di http://localhost:" + port);

@@ -66,6 +66,12 @@
   font-weight: 500;
   cursor: default;
 }
+.survey-input:disabled {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
 .survey-pg { background: #fff4e8; color: #c2410c; }
 .survey-ag { background: #fef9c3; color: #a16207; }
 .survey-gn { background: #fee2e2; color: #b91c1c; }
