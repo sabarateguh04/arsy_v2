@@ -170,9 +170,10 @@
         paintMenu(id, "crud");
         return;
       }
-      const blankLeaves = { kompulir: "viewKompulir", dokumen: "viewDokumen" };
-      if (blankLeaves[id]) {
-        switchOperatorView(blankLeaves[id]);
+      const liveLeaves = { kompulir: "viewKompulir", dokumen: "viewDokumen" };
+      if (liveLeaves[id]) {
+        switchOperatorView(liveLeaves[id]);
+        if (id === "kompulir") paintKompulir();
         paintMenu(id, "crud");
         return;
       }
@@ -217,6 +218,7 @@
       if (shown === "viewPublicAdmin") openPublicAdmin();
       if (shown === "viewSurvey") paintSurvey();
       if (shown === "viewDokumen") paintDokumen();
+      if (shown === "viewKompulir") paintKompulir();
 
       document.querySelectorAll("[data-pill]").forEach((btn) => {
         const on = btn.dataset.pill === viewId;

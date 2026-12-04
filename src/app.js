@@ -3,6 +3,7 @@ const pages = require("./routes/pages");
 const api = require("./routes/api");
 const maps = require("./routes/maps");
 const store = require("./store");
+const kompulirHttp = require("./kompulir/http");
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use((req, res, next) => {
 app.use("/maps", maps);
 app.use(express.json({ limit: "25mb" }));
 app.use("/uploads", express.static(store.uploadsDir, { index: false, fallthrough: false }));
+app.use(kompulirHttp);
 app.use("/api", api);
 app.use(pages);
 

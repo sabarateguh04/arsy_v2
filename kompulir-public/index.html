@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KOMPULIR DATA</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/kompulir/css/app.css?v=47">
+  <link rel="stylesheet" href="/kompulir/css/report.css?v=14">
+</head>
+<body>
+  <header class="page-head ui">
+    <div class="page-copy">
+      <p class="eyebrow">Reporting</p>
+      <h1>Kompulir Data</h1>
+      <p class="lede">Monitoring kelengkapan data per kategori, harian sampai tahunan, pada level Polda sampai Polres.</p>
+    </div>
+    <p class="mast-date" id="mast-date">Memeriksa tanggal database…</p>
+  </header>
+
+  <main class="ui">
+    <form id="filters" class="panel filters">
+      <div class="filter-bar">
+        <div class="field period-field">
+          <span>Periode</span>
+          <div class="segment period-segment is-slide" role="group" aria-label="Periode laporan">
+            <i class="seg-indicator" aria-hidden="true"></i>
+            <button type="button" data-periode="harian" aria-pressed="true">Harian</button>
+            <button type="button" data-periode="bulanan" aria-pressed="false">Bulanan</button>
+            <button type="button" data-periode="semester" aria-pressed="false">Semester</button>
+            <button type="button" data-periode="tahunan" aria-pressed="false">Tahunan</button>
+          </div>
+        </div>
+        <label class="field anchor-field" id="anchor-field">
+          <span id="anchor-label">Tanggal</span>
+          <input id="tanggal" name="tanggal" type="date" required>
+          <input id="bulan" type="month" hidden>
+          <span class="anchor-pair" id="semester-wrap" hidden>
+            <select id="semester-half" aria-label="Paruh semester">
+              <option value="1">Semester I</option>
+              <option value="2">Semester II</option>
+            </select>
+            <select id="semester-year" aria-label="Tahun semester"></select>
+          </span>
+          <select id="tahun" aria-label="Tahun" hidden></select>
+        </label>
+        <label class="field kategori-field">
+          <span>Kategori</span>
+          <select id="kategori" name="kategori">
+            <option value="">Semua Kategori</option>
+          </select>
+        </label>
+        <div class="field level-field">
+          <span>Level</span>
+          <div class="segment is-slide" role="group" aria-label="Level wilayah">
+            <i class="seg-indicator" aria-hidden="true"></i>
+            <button type="button" data-level="polres" aria-pressed="true">Polres</button>
+            <button type="button" data-level="polda" aria-pressed="false">Polda</button>
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button class="primary" id="submit-btn" type="submit">Tampilkan</button>
+          <button type="button" class="export" id="report-btn" disabled title="Laporan harian seluruh kategori pada level Polda, untuk tanggal yang dipilih.">Unduh laporan</button>
+        </div>
+      </div>
+      <p id="anchor-hint" class="anchor-hint"></p>
+    </form>
+
+    <div id="loadbar" class="loadbar" hidden></div>
+    <div id="alert" class="alert" role="alert" hidden></div>
+
+    <div class="result-row">
+      <p class="result-line" id="result-line" aria-live="polite"></p>
+      <button type="button" id="entitas-help" class="help-btn" hidden aria-expanded="false" aria-controls="entitas-pop">?</button>
+      <div id="entitas-pop" class="help-pop" hidden role="note"></div>
+    </div>
+    <section class="kpis" aria-label="Ringkasan">
+      <article class="kpi total">
+        <p>Total baris data</p>
+        <b id="kpi-total">—</b>
+        <span id="kpi-total-note">SUM(total_rows)</span>
+        <div id="compare-line" class="compare-line" hidden>
+          <span id="compare-label">Dibanding</span>
+          <span class="compare-figures">
+            <b id="compare-value">—</b>
+            <em id="compare-trend">—</em>
+          </span>
+        </div>
+        <div class="meter" aria-hidden="true"><i></i></div>
+      </article>
+      <article class="kpi sudah">
+        <p>Sudah kompulir</p>
+        <b id="kpi-sudah">—</b>
+        <span id="kpi-sudah-note">entitas berstatus sudah</span>
+        <div id="compare-sudah" class="compare-line" hidden>
+          <span id="compare-sudah-label">Dibanding</span>
+          <span class="compare-figures">
+            <b id="compare-sudah-value">—</b>
+            <em id="compare-sudah-trend">—</em>
+          </span>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="meter-sudah"></i></div>
+      </article>
+      <article class="kpi belum">
+        <p id="kpi-belum-label">Belum kompulir</p>
+        <b id="kpi-belum">—</b>
+        <span id="kpi-belum-note">entitas berstatus belum</span>
+        <div id="compare-belum" class="compare-line" hidden>
+          <span id="compare-belum-label">Dibanding</span>
+          <span class="compare-figures">
+            <b id="compare-belum-value">—</b>
+            <em id="compare-belum-trend">—</em>
+          </span>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="meter-belum"></i></div>
+      </article>
+    </section>
+
+    <section class="charts" aria-label="Grafik">
+      <article class="panel chart-card">
+        <header class="card-head">
+          <div class="head-line">
+            <div class="title-help">
+              <h2 id="chart-title">Total baris</h2>
+              <button type="button" id="baris-help" class="section-help" hidden aria-expanded="false" aria-controls="baris-pop" aria-label="Penjelasan total baris per kategori">?</button>
+              <div id="baris-pop" class="help-pop section-pop" hidden role="note">Total rows / baris data yang sudah terinput.</div>
+            </div>
+            <ul id="cat-legend" class="group-legend" hidden></ul>
+          </div>
+          <p id="chart-sub">Perbandingan total_rows</p>
+        </header>
+        <div class="chart-box" id="bar-box">
+          <div id="cat-board" class="cat-board" hidden></div>
+          <canvas id="chart-bar" aria-label="Grafik total baris"></canvas>
+        </div>
+        <p id="chart-empty" class="empty" hidden>Belum ada data untuk digambar.</p>
+      </article>
+
+      <article class="panel chart-card">
+        <header class="card-head">
+          <h2 id="status-title">Status kompulir</h2>
+          <p id="status-sub">Klik irisan atau daftar untuk menyaring tabel</p>
+        </header>
+        <div class="donut-layout" id="donut-layout">
+          <div class="donut-wrap">
+            <canvas id="chart-status" aria-label="Grafik komposisi status"></canvas>
+            <div class="donut-center">
+              <strong id="status-rate">—</strong>
+              <span id="status-caption">sudah</span>
+            </div>
+          </div>
+          <ul class="status-key">
+            <li>
+              <button type="button" class="status-pick" data-status="sudah">
+                <span id="legend-sudah-label"><i class="swatch sudah"></i> Sudah</span>
+                <strong id="legend-sudah">—</strong>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="status-pick" data-status="belum">
+                <span id="legend-belum-label"><i class="swatch belum"></i> Belum</span>
+                <strong id="legend-belum">—</strong>
+              </button>
+            </li>
+            <li class="status-total">
+              <span>Total</span>
+              <strong id="legend-total">—</strong>
+            </li>
+          </ul>
+        </div>
+        <p id="status-empty" class="empty" hidden>Tidak ada entitas pada filter ini.</p>
+      </article>
+    </section>
+
+    <section class="panel jumlah-panel" aria-label="Total jumlah per kategori">
+      <header class="card-head">
+        <div class="head-line">
+          <div class="title-help">
+            <h2>Total jumlah per kategori</h2>
+            <button type="button" id="jumlah-section-help" class="section-help" aria-expanded="false" aria-controls="jumlah-section-pop" aria-label="Penjelasan total jumlah per kategori">?</button>
+            <div id="jumlah-section-pop" class="help-pop section-pop" hidden role="note">Jumlah data yang sudah terinput.</div>
+          </div>
+          <ul id="jumlah-legend" class="group-legend" hidden></ul>
+        </div>
+        <p id="jumlah-sub">Nilai Jumlah pada unduh laporan</p>
+      </header>
+      <div id="jumlah-board"></div>
+    </section>
+
+    <section class="panel table-panel" aria-label="Tabel data">
+      <div class="section-head">
+        <h2>Rincian data</h2>
+        <p id="range-label">Menunggu data.</p>
+      </div>
+
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Cari Polda, Polres, atau kategori" autocomplete="off">
+        <div class="segment" role="group" aria-label="Filter status tabel">
+          <button type="button" data-status="all" aria-pressed="true">Semua <em id="count-all">0</em></button>
+          <button type="button" data-status="sudah" aria-pressed="false">Sudah <em id="count-sudah">0</em></button>
+          <button type="button" data-status="belum" aria-pressed="false">Belum <em id="count-belum">0</em></button>
+        </div>
+        <label class="page-size">
+          <span>Baris</span>
+          <select id="page-size">
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </label>
+        <button type="button" class="export" id="export-btn" disabled>Ekspor CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="tanggal">Tanggal <span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="ascending"><button type="button" data-sort="polda">Polda <span class="arrow">↑</span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="polres">Polres <span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="kategori">Kategori <span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="total_rows">Total baris <span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" data-sort="status_kompulir">Status <span class="arrow"></span></button></th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td class="empty-row" colspan="6">Data belum dimuat.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager" id="pager"></div>
+    </section>
+
+    <section class="panel source-panel" id="source-panel" aria-label="Rincian sumber kategori">
+      <div class="section-head">
+        <h2>Rincian sumber kategori</h2>
+        <p id="source-note">Menunggu data.</p>
+      </div>
+      <div id="source-nav" class="source-nav" role="tablist" aria-label="Kategori sumber"></div>
+      <div class="toolbar source-toolbar">
+        <input id="source-search" type="search" placeholder="Cari Polda, Polres, atau isi kolom" autocomplete="off">
+        <label class="page-size">
+          <span>Baris</span>
+          <select id="source-page-size">
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </label>
+        <button type="button" class="export" id="source-export-btn" disabled>Ekspor CSV</button>
+      </div>
+      <div id="source-detail"></div>
+    </section>
+  </main>
+
+  <div id="jumlah-pop" class="jumlah-pop" role="dialog" aria-modal="false" hidden></div>
+  <div id="report-stage" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      const original = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        init = Object.assign({}, init || {});
+        init.credentials = init.credentials || "same-origin";
+        const headers = new Headers(init.headers || {});
+        try {
+          const sid = localStorage.getItem("arsy_sid");
+          if (sid && !headers.has("X-ARSY-SID")) headers.set("X-ARSY-SID", sid);
+        } catch (error) { /* ignore */ }
+        init.headers = headers;
+        return original(input, init);
+      };
+    })();
+  </script>
+  <script src="/kompulir/vendor/chart.umd.js"></script>
+  <script src="/kompulir/vendor/html2canvas.min.js"></script>
+  <script src="/kompulir/vendor/gsap.min.js"></script>
+  <script src="/kompulir/vendor/countUp.umd.js"></script>
+  <script src="/kompulir/js/report.js?v=19"></script>
+  <script src="/kompulir/js/category-help.js?v=1"></script>
+  <script src="/kompulir/js/category-groups.js?v=1"></script>
+  <script src="/kompulir/js/app.js?v=37"></script>
+  <script type="module" src="/kompulir/js/motion.js?v=1"></script>
+</body>
+</html>

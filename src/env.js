@@ -17,7 +17,13 @@ const ENV_DEFAULTS = {
   SMTP_PORT: "587",
   SMTP_USER: "",
   SMTP_PASS: "",
-  SMTP_FROM: ""
+  SMTP_FROM: "",
+  KOMPULIR_PG_HOST: "10.50.10.73",
+  KOMPULIR_PG_PORT: "5234",
+  KOMPULIR_PG_USER: "postgres",
+  KOMPULIR_PG_PASSWORD: "",
+  KOMPULIR_PG_NAME: "sm_master_data",
+  KOMPULIR_PG_SCHEMA: "sm_master_data"
 };
 
 const MYSQL_ALIASES = {
