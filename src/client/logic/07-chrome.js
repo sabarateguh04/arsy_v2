@@ -1,4 +1,4 @@
-    let sidebarOpen = window.innerWidth >= 768;
+    let sidebarOpen = false;
 
     function renderSidebar() {
       const aside = document.getElementById("sidebar");

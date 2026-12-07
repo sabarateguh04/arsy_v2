@@ -5,7 +5,7 @@
         <div class="pointer-events-none absolute inset-0 bg-[linear-gradient(105deg,#071433_0%,#0c2860_52%,#163a86_100%)]"></div>
         <div class="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-[#f97316]/25 blur-3xl"></div>
         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-[#1e3a8a] via-[#f97316] to-[#1e3a8a]"></div>
-        <button type="button" id="toggleSidebar" class="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/90 hover:bg-white/10" aria-label="Tampilkan atau sembunyikan menu" aria-expanded="true">
+        <button type="button" id="toggleSidebar" class="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/90 hover:bg-white/10" aria-label="Tampilkan atau sembunyikan menu" aria-expanded="false">
           <i class="fa-solid fa-bars"></i>
         </button>
         <img src="https://algoritma.or.id/logo_putih.png" alt="ARSY Algoritma Road Safety" class="relative h-9 w-auto">
@@ -73,7 +73,7 @@
 
     <div class="relative flex min-h-0 flex-1 overflow-hidden">
       <div id="sidebarBackdrop" class="hidden fixed inset-0 z-40 bg-slate-900/40 md:hidden"></div>
-      <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex w-80 shrink-0 -translate-x-full flex-col border-r border-slate-200 bg-white text-slate-700 transition-all duration-200 md:static md:z-auto md:ml-0 md:translate-x-0">
+      <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex w-80 shrink-0 -translate-x-full flex-col border-r border-slate-200 bg-white text-slate-700 transition-all duration-200 md:static md:z-auto md:-ml-80 md:translate-x-0">
         <button type="button" id="closeSidebar" class="absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center text-slate-400 hover:text-slate-900 md:hidden" aria-label="Tutup menu">
           <i class="fa-solid fa-xmark"></i>
         </button>

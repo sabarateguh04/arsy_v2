@@ -28,6 +28,8 @@
       }
       if (pageId === "publicPortal") loadPublicPage();
       if (pageId === "operatorDashboard") {
+        sidebarOpen = false;
+        renderSidebar();
         paintSession();
         applyMenuAccess();
         applyDataScope();
