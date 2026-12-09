@@ -4006,10 +4006,9 @@
       text-transform: uppercase;
       line-height: 1.1;
     }
-    .irsmm-chip.is-motor { background: rgba(249, 115, 22, 0.24); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.5); }
-    .irsmm-chip.is-mobil { background: rgba(14, 165, 233, 0.24); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.5); }
-    .irsmm-chip.is-odol { background: rgba(244, 63, 94, 0.24); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.5); }
-    .irsmm-chip.is-pejalan { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5); }
+    .irsmm-chip.is-zero { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.52); }
+    .irsmm-chip.is-edukasi { background: rgba(14, 165, 233, 0.24); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.52); }
+    .irsmm-chip.is-kampanye { background: rgba(249, 115, 22, 0.24); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.52); }
     .irsmm-fmt {
       display: inline-flex;
       align-items: center;
