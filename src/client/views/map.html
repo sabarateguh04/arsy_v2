@@ -739,5 +739,45 @@
                 </div>
               </div>
             </aside>
+
+            <div id="irsmmPopover" class="irsmm-popover hidden-section" role="dialog" aria-label="Ringkasan Materi IRSMM Insight">
+              <div class="irsmm-pop-head">
+                <div class="irsmm-pop-badges">
+                  <span id="irsmmPopCat" class="irsmm-chip is-motor">Motor</span>
+                  <span id="irsmmPopFmt" class="irsmm-pop-fmt"><i class="fa-solid fa-clapperboard"></i> Reels</span>
+                </div>
+                <button type="button" id="irsmmPopClose" class="irsmm-pop-close" aria-label="Tutup ringkasan IRSMM">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+              <h4 id="irsmmPopTitle">—</h4>
+              <p id="irsmmPopSummary">—</p>
+              <div class="irsmm-pop-foot">
+                <span id="irsmmPopRef"><i class="fa-solid fa-circle-info"></i> Sumber: IRSMM Insight</span>
+                <span id="irsmmPopTag" class="irsmm-pop-tag">Safety Riding</span>
+              </div>
+            </div>
+
+            <div id="irsmmTicker" class="irsmm-ticker" role="region" aria-label="IRSMM Insight: Edukasi Visual &amp; Aturan Lalu Lintas">
+              <div class="irsmm-ticker-brand" title="IRSMM Insight · Edukasi Visual &amp; Aturan Lalu Lintas">
+                <span class="irsmm-live-dot" aria-hidden="true"></span>
+                <span class="irsmm-brand-text">IRSMM</span>
+                <span class="irsmm-brand-sub">INSIGHT</span>
+              </div>
+              <div class="irsmm-ticker-cats" role="group" aria-label="Filter kategori pengguna jalan IRSMM">
+                <button type="button" data-irsmm-cat="all" class="is-on">Semua</button>
+                <button type="button" data-irsmm-cat="motor">Motor</button>
+                <button type="button" data-irsmm-cat="mobil">Mobil</button>
+                <button type="button" data-irsmm-cat="odol">ODOL</button>
+                <button type="button" data-irsmm-cat="pejalan">Pejalan Kaki</button>
+              </div>
+              <div class="irsmm-ticker-viewport" id="irsmmViewport">
+                <div class="irsmm-ticker-track" id="irsmmTrack"></div>
+              </div>
+              <button type="button" id="irsmmPauseBtn" class="irsmm-ticker-ctrl" aria-label="Jeda atau lanjutkan berita IRSMM" title="Jeda / Lanjutkan">
+                <i class="fa-solid fa-pause"></i>
+              </button>
+            </div>
           </div>
         </section>
+        

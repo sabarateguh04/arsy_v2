@@ -5167,3 +5167,201 @@
         plugins: [vcrLabelPlugin("lancarLblHarian", false)]
       });
     }
+
+    const IRSMM_INSIGHTS = [
+      {
+        id: "irsmm-1",
+        cat: "motor",
+        catLabel: "Pengendara Motor",
+        chip: "Motor",
+        icon: "fa-motorcycle",
+        format: "Reels · 45 dtk",
+        fmtIcon: "fa-clapperboard",
+        tag: "Safety Riding · Blind Spot",
+        title: "Waspada Blind Spot Truk & Bus di Persimpangan: Jaga Jarak Aman Minimal 3 Meter dari Sisi Kiri Kendaraan Besar",
+        summary: "Pengemudi truk & bus tidak dapat melihat pengendara motor yang berada tepat di samping kabin atau belakang bodi kendaraan. Hindari menyalip dari sisi kiri saat kendaraan besar berbelok di persimpangan.",
+        ref: "IRSMM Insight · Edukasi Visual Safety Riding"
+      },
+      {
+        id: "irsmm-2",
+        cat: "mobil",
+        catLabel: "Pengendara Mobil",
+        chip: "Mobil",
+        icon: "fa-car",
+        format: "Infografis",
+        fmtIcon: "fa-image",
+        tag: "Safety Driving · Etika Tol",
+        title: "Etika Berkendara di Jalan Tol: Lajur Kanan Khusus Mendahului, Nyalakan Sein 30 Meter Sebelum Pindah Lajur",
+        summary: "Mengemudi lambat di lajur kanan (lane hogging) memicu antrean dan manuver menyalip berisiko dari kiri. Selalu cek spion, pastikan area blind spot kosong, dan kembali ke lajur tengah setelah mendahului.",
+        ref: "IRSMM Insight · UU No. 22/2009 Pasal 108"
+      },
+      {
+        id: "irsmm-3",
+        cat: "odol",
+        catLabel: "Angkutan Barang / ODOL",
+        chip: "ODOL",
+        icon: "fa-truck",
+        format: "Infografis",
+        fmtIcon: "fa-image",
+        tag: "Zero ODOL · Keselamatan",
+        title: "Zero ODOL: Kelebihan Muatan Perpanjang Jarak Pengereman Hingga 2,4× dan Picu Risiko Rem Blong di Turunan",
+        summary: "Kendaraan angkutan barang berlebih muatan membebani sistem pengereman dan mempercepat keausan ban. Pastikan muatan sesuai daya angkut JBI, gunakan gigi rendah di turunan, dan cek sistem angin rem berkala.",
+        ref: "IRSMM Insight · Panduan Angkutan Barang"
+      },
+      {
+        id: "irsmm-4",
+        cat: "pejalan",
+        catLabel: "Pejalan Kaki",
+        chip: "Pejalan Kaki",
+        icon: "fa-person-walking",
+        format: "Reels · 30 dtk",
+        fmtIcon: "fa-clapperboard",
+        tag: "Prioritas Persimpangan",
+        title: "Hak Prioritas di Zebra Cross & Persimpangan: Pengendara Wajib Melambat dan Berhenti Saat Pejalan Kaki Menyeberang",
+        summary: "Pejalan kaki memegang prioritas utama saat menyeberang di zebra cross atau pelican crossing. Pengendara motor dan mobil wajib menurunkan kecepatan sebelum garis henti dan memberi jalan hingga penyeberang aman.",
+        ref: "IRSMM Insight · UU No. 22/2009 Pasal 106 ayat (2)"
+      },
+      {
+        id: "irsmm-5",
+        cat: "motor",
+        catLabel: "Pengendara Motor",
+        chip: "Motor",
+        icon: "fa-motorcycle",
+        format: "Infografis",
+        fmtIcon: "fa-image",
+        tag: "Safety Riding · Kelengkapan",
+        title: "Cek Kelengkapan Wajib Roda Dua: Helm SNI Terkunci Klik, Spion Ganda, Rem Pakem & Lampu Utama Menyala Siang Hari",
+        summary: "Lebih dari separuh cedera fatal kecelakaan roda dua disebabkan helm tidak terpasang atau tali pengait belum terkunci. Lakukan pemeriksaan 1 menit (ban, rem, lampu, spion, surat kendaraan) sebelum berangkat.",
+        ref: "IRSMM Insight · Checklist Safety Riding"
+      },
+      {
+        id: "irsmm-6",
+        cat: "mobil",
+        catLabel: "Pengendara Mobil",
+        chip: "Mobil",
+        icon: "fa-car",
+        format: "Reels · 50 dtk",
+        fmtIcon: "fa-clapperboard",
+        tag: "Prioritas di Persimpangan",
+        title: "Aturan Prioritas Persimpangan Tanpa APILL: Dahulukan Kendaraan dari Jalan Utama & Arah Kiri Sesuai Aturan Lalin",
+        summary: "Saat melintasi simpang tak bersinyal, wajib berhenti sejenak, lihat kanan–kiri–kanan, dan dahulukan kendaraan dari jalan utama atau yang datang dari arah kiri. Hindari memaksakan masuk ketika arus padat.",
+        ref: "IRSMM Insight · UU No. 22/2009 Pasal 113"
+      },
+      {
+        id: "irsmm-7",
+        cat: "odol",
+        catLabel: "Angkutan Barang / ODOL",
+        chip: "ODOL",
+        icon: "fa-truck",
+        format: "Panduan Visual",
+        fmtIcon: "fa-layer-group",
+        tag: "Kelengkapan Angkutan",
+        title: "Standar Kelengkapan Angkutan Barang: Wajib Terpal Pengaman, Reflektor Samping & Dimensi Sesuai Buku Uji KIR",
+        summary: "Stiker pemantul cahaya (APC) di sisi samping dan belakang truk membantu pengendara lain membaca dimensi kendaraan pada malam hari dan hujan deras, mencegah tabrak belakang di jalan tol maupun arteri.",
+        ref: "IRSMM Insight · Edukasi Visual Angkutan Barang"
+      },
+      {
+        id: "irsmm-8",
+        cat: "pejalan",
+        catLabel: "Pejalan Kaki",
+        chip: "Pejalan Kaki",
+        icon: "fa-person-walking",
+        format: "Infografis",
+        fmtIcon: "fa-image",
+        tag: "Visibilitas & Etika Jalan",
+        title: "Panduan Aman Pejalan Kaki Malam Hari: Gunakan Trotoar, Hindari Ponsel Saat Menyeberang & Pilih Pakaian Kontras",
+        summary: "Visibilitas pengendara turun drastis saat malam atau hujan. Gunakan fasilitas trotoar dan JPO, buat kontak mata dengan pengemudi sebelum melangkah, dan hindari menggunakan earphone/ponsel ketika menyeberang.",
+        ref: "IRSMM Insight · Panduan Pejalan Kaki"
+      }
+    ];
+
+    let irsmmCat = "all";
+    let irsmmPaused = false;
+
+    function renderIrsmmTicker() {
+      const track = document.getElementById("irsmmTrack");
+      if (!track) return;
+      const list = irsmmCat === "all" ? IRSMM_INSIGHTS : IRSMM_INSIGHTS.filter((item) => item.cat === irsmmCat);
+      const items = list.length ? list : IRSMM_INSIGHTS;
+      const buildChunk = () => items.map((item) => (
+        "<button type=\"button\" class=\"irsmm-item\" data-irsmm-id=\"" + esc(item.id) + "\" title=\"Klik untuk baca ringkasan materi IRSMM\">"
+        + "<span class=\"irsmm-chip is-" + esc(item.cat) + "\"><i class=\"fa-solid " + esc(item.icon) + "\"></i>" + esc(item.chip) + "</span>"
+        + "<span class=\"irsmm-fmt\"><i class=\"fa-solid " + esc(item.fmtIcon) + "\"></i>" + esc(item.format) + "</span>"
+        + "<span class=\"irsmm-headline\">" + esc(item.title) + "</span>"
+        + "</button><span class=\"irsmm-sep\" aria-hidden=\"true\"></span>"
+      )).join("");
+      // Duplicate chunk for seamless infinite loop without any jump
+      const chunk = buildChunk();
+      const repeat = items.length <= 2 ? chunk + chunk : chunk;
+      track.innerHTML = repeat + repeat;
+      const dur = Math.max(28, items.length * 11);
+      track.style.setProperty("--irsmm-dur", dur + "s");
+    }
+
+    function openIrsmmPopover(id) {
+      const item = IRSMM_INSIGHTS.find((row) => row.id === id);
+      const pop = document.getElementById("irsmmPopover");
+      if (!item || !pop) return;
+      const catEl = document.getElementById("irsmmPopCat");
+      if (catEl) {
+        catEl.className = "irsmm-chip is-" + item.cat;
+        catEl.innerHTML = "<i class=\"fa-solid " + esc(item.icon) + "\"></i>" + esc(item.catLabel);
+      }
+      const fmtEl = document.getElementById("irsmmPopFmt");
+      if (fmtEl) fmtEl.innerHTML = "<i class=\"fa-solid " + esc(item.fmtIcon) + "\"></i> " + esc(item.format);
+      const titleEl = document.getElementById("irsmmPopTitle");
+      if (titleEl) titleEl.textContent = item.title;
+      const sumEl = document.getElementById("irsmmPopSummary");
+      if (sumEl) sumEl.textContent = item.summary;
+      const refEl = document.getElementById("irsmmPopRef");
+      if (refEl) refEl.innerHTML = "<i class=\"fa-solid fa-scale-balanced\"></i> " + esc(item.ref);
+      const tagEl = document.getElementById("irsmmPopTag");
+      if (tagEl) tagEl.textContent = item.tag;
+      pop.classList.remove("hidden-section");
+    }
+
+    function closeIrsmmPopover() {
+      const pop = document.getElementById("irsmmPopover");
+      if (pop) pop.classList.add("hidden-section");
+    }
+
+    function initIrsmmTicker() {
+      const ticker = document.getElementById("irsmmTicker");
+      if (!ticker || ticker.dataset.bound === "1") return;
+      ticker.dataset.bound = "1";
+      renderIrsmmTicker();
+      ticker.addEventListener("click", (event) => {
+        const catBtn = event.target.closest("[data-irsmm-cat]");
+        if (catBtn) {
+          irsmmCat = catBtn.getAttribute("data-irsmm-cat") || "all";
+          ticker.querySelectorAll("[data-irsmm-cat]").forEach((b) => b.classList.toggle("is-on", b === catBtn));
+          renderIrsmmTicker();
+          return;
+        }
+        const pauseBtn = event.target.closest("#irsmmPauseBtn");
+        if (pauseBtn) {
+          irsmmPaused = !irsmmPaused;
+          ticker.classList.toggle("is-paused", irsmmPaused);
+          pauseBtn.innerHTML = irsmmPaused ? "<i class=\"fa-solid fa-play\"></i>" : "<i class=\"fa-solid fa-pause\"></i>";
+          pauseBtn.title = irsmmPaused ? "Lanjutkan running text" : "Jeda running text";
+          return;
+        }
+        const itemBtn = event.target.closest("[data-irsmm-id]");
+        if (itemBtn) {
+          event.stopPropagation();
+          openIrsmmPopover(itemBtn.getAttribute("data-irsmm-id"));
+        }
+      });
+      const closeBtn = document.getElementById("irsmmPopClose");
+      if (closeBtn) closeBtn.addEventListener("click", closeIrsmmPopover);
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest("#irsmmPopover") && !event.target.closest("[data-irsmm-id]")) {
+          closeIrsmmPopover();
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeIrsmmPopover();
+      });
+    }
+    initIrsmmTicker();
+
