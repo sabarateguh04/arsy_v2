@@ -5294,8 +5294,17 @@
       const chunk = buildChunk();
       const repeat = items.length <= 2 ? chunk + chunk : chunk;
       track.innerHTML = repeat + repeat;
-      const dur = Math.max(28, items.length * 11);
-      track.style.setProperty("--irsmm-dur", dur + "s");
+      // Measure actual rendered half-track width so reading speed stays calm & constant (~46 px/s) across all filters
+      const applySpeed = () => {
+        const halfPx = track.scrollWidth / 2;
+        const speedPxPerSec = 46;
+        const dur = halfPx > 0
+          ? Math.max(48, Math.round(halfPx / speedPxPerSec))
+          : Math.max(60, items.length * 18);
+        track.style.setProperty("--irsmm-dur", dur + "s");
+      };
+      applySpeed();
+      requestAnimationFrame(applySpeed);
     }
 
     function openIrsmmPopover(id) {

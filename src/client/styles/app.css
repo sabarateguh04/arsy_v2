@@ -3965,7 +3965,7 @@
       align-items: center;
       white-space: nowrap;
       will-change: transform;
-      animation: irsmmMarquee var(--irsmm-dur, 48s) linear infinite;
+      animation: irsmmMarquee var(--irsmm-dur, 130s) linear infinite;
     }
     .irsmm-ticker:hover .irsmm-ticker-track,
     .irsmm-ticker.is-paused .irsmm-ticker-track {
