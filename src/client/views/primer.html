@@ -1,8 +1,20 @@
-<section id="viewPrimer" data-view class="absolute inset-0 hidden-section overflow-auto bg-slate-100 p-4 md:p-6">
-          <p id="primerKicker" class="text-sm font-semibold text-brand-blue">Data Primer</p>
-          <h2 id="primerTitle" class="mt-1 text-2xl font-semibold text-slate-900">Safety Driving Center</h2>
-          <p id="primerLead" class="mt-1 max-w-2xl text-sm text-slate-500"></p>
-          <div id="primerCrud" class="mt-6 hidden">
+<section id="viewPrimer" data-view class="absolute inset-0 hidden-section overflow-y-auto bg-[#eef3f8] text-slate-900">
+          <div class="sticky top-0 z-40 bg-[#071433] text-white">
+            <div class="relative flex h-14 items-center gap-2 px-3">
+              <button type="button" data-back-map class="relative z-10 inline-flex shrink-0 items-center gap-2 rounded-full bg-[#f97316] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-orange-500">
+                <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                Kembali ke peta
+              </button>
+              <div class="min-w-0 flex-1 pl-2">
+                <p id="primerKicker" class="truncate text-[10px] font-bold uppercase tracking-[0.16em] text-sky-300/80">Data Primary</p>
+                <h2 id="primerTitle" class="truncate text-base font-extrabold tracking-wide sm:text-lg">Safety Driving Center</h2>
+              </div>
+              <p id="primerScope" class="hidden shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white/80 sm:block">2026 · Nasional</p>
+            </div>
+          </div>
+          <div class="mx-auto w-full max-w-[90rem] px-4 py-5 md:px-6">
+          <p id="primerLead" class="max-w-3xl text-sm text-slate-500"></p>
+          <div id="primerCrud" class="mt-5 hidden">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <p class="text-sm text-slate-500">Tambah, ubah, atau hapus baris. Perubahan berlaku sampai halaman dimuat ulang.</p>
               <button type="button" id="primerAdd" class="rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white hover:bg-blue-900">Tambah</button>
@@ -15,8 +27,9 @@
               </div>
             </form>
           </div>
-          <div id="primerStats" class="mt-6 grid gap-3 sm:grid-cols-3"></div>
-          <div id="primerTable" class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white"></div>
+          <div id="primerStats" class="mt-5 grid gap-3 sm:grid-cols-3"></div>
+          <div id="primerTable" class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"></div>
+          </div>
         </section>
 
         

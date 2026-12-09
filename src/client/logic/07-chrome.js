@@ -3,6 +3,16 @@
     function renderSidebar() {
       const aside = document.getElementById("sidebar");
       const backdrop = document.getElementById("sidebarBackdrop");
+      const admin = typeof isAdminUser === "function" ? isAdminUser() : !!(session && session.role === "Admin");
+      if (!admin) {
+        sidebarOpen = false;
+        if (aside) aside.style.display = "none";
+        if (backdrop) backdrop.classList.add("hidden");
+        const toggle = document.getElementById("toggleSidebar");
+        if (toggle) toggle.setAttribute("aria-expanded", "false");
+        return;
+      }
+      if (aside) aside.style.display = "";
       const desktop = window.innerWidth >= 768;
       aside.classList.toggle("-translate-x-full", !desktop && !sidebarOpen);
       aside.classList.toggle("md:-ml-80", desktop && !sidebarOpen);
@@ -12,22 +22,26 @@
       if (toggle) toggle.setAttribute("aria-expanded", sidebarOpen ? "true" : "false");
       clearTimeout(renderSidebar.timer);
       renderSidebar.timer = setTimeout(() => {
-        if (map && window.google && google.maps) google.maps.event.trigger(map, "resize");
+        if (map) {
+          if (typeof map.resize === "function") map.resize();
+          else if (window.google && google.maps) google.maps.event.trigger(map, "resize");
+        }
       }, 220);
     }
 
     function openSidebar() {
+      if (typeof isAdminUser === "function" && !isAdminUser()) return;
       sidebarOpen = true;
       renderSidebar();
     }
 
     function closeSidebar() {
-      if (window.innerWidth >= 768) return;
       sidebarOpen = false;
       renderSidebar();
     }
 
     function toggleSidebar() {
+      if (typeof isAdminUser === "function" && !isAdminUser()) return;
       sidebarOpen = !sidebarOpen;
       renderSidebar();
     }

@@ -5,6 +5,30 @@ const HOST = /^(?:maps\.googleapis\.com|maps\.gstatic\.com|maps\.google\.com|www
 const TEXT = /javascript|ecmascript|text\/css|svg|html|text\/plain|\/json(?!\+)/;
 
 let scriptCache = { at: 0, body: "" };
+let routeSession = { at: 0, token: "", failed: false };
+
+async function getGoogleRouteSession(key) {
+  if (!key) return "";
+  const now = Date.now();
+  if (routeSession.token && now - routeSession.at < 60 * 60 * 1000) return routeSession.token;
+  if (routeSession.failed && now - routeSession.at < 10 * 60 * 1000) return "";
+  try {
+    const res = await fetch("https://tile.googleapis.com/v1/createSession?key=" + encodeURIComponent(key), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mapType: "roadmap", language: "id", region: "ID" })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.session) {
+        routeSession = { at: now, token: data.session, failed: false };
+        return data.session;
+      }
+    }
+  } catch (_) {}
+  routeSession = { at: now, token: "", failed: true };
+  return "";
+}
 
 function mapKey() {
   return process.env.GOOGLE_MAPS_API_KEY || "";
@@ -95,6 +119,42 @@ router.get("/js", async (req, res) => {
   res.set("Cache-Control", "private, no-store");
   res.set("X-Content-Type-Options", "nosniff");
   res.type("js").send(rewrite(scriptCache.body));
+});
+
+router.get("/route-tile/:z/:x/:y", async (req, res) => {
+  const z = Number(req.params.z);
+  const x = Number(req.params.x);
+  const y = Number(req.params.y);
+  if (!Number.isInteger(z) || !Number.isInteger(x) || !Number.isInteger(y)) {
+    res.status(400).end();
+    return;
+  }
+  const key = mapKey();
+  const session = await getGoogleRouteSession(key);
+  const url = session
+    ? `https://tile.googleapis.com/v1/2dtiles/${z}/${x}/${y}?session=${encodeURIComponent(session)}&key=${encodeURIComponent(key)}`
+    : `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
+  try {
+    const upstream = await fetch(url, { headers: { "user-agent": "ARSY-CommandCenter/2.0" } });
+    if (!upstream.ok) {
+      if (session) {
+        routeSession = { at: Date.now(), token: "", failed: true };
+        const fb = await fetch(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`);
+        const fbBuf = Buffer.from(await fb.arrayBuffer());
+        res.status(fb.status).type(fb.headers.get("content-type") || "image/jpeg").set("Cache-Control", "public, max-age=3600").send(fbBuf);
+        return;
+      }
+      res.status(upstream.status).end();
+      return;
+    }
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    res.status(200)
+      .type(upstream.headers.get("content-type") || "image/png")
+      .set("Cache-Control", "public, max-age=3600")
+      .send(buf);
+  } catch (_) {
+    res.status(502).end();
+  }
 });
 
 router.use("/p/:host", (req, res) => {

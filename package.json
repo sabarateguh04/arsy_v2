@@ -20,6 +20,7 @@
     "html-to-image": "^1.11.13",
     "html2canvas": "^1.4.1",
     "jspdf": "^4.2.1",
+    "maplibre-gl": "^6.21.0",
     "mermaid": "^12.3.0",
     "multer": "^2.5.0",
     "mysql2": "^3.24.6",

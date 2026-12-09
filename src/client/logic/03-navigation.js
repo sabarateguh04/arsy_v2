@@ -40,7 +40,7 @@
 
     const LEAF_BASE = "block w-full rounded-lg px-3 py-1.5 text-left text-[13px] leading-snug transition ";
     const LEAF_PARENT_BASE = "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[13px] transition ";
-    const LEAF_VIEW = { laka: "viewAccident", users: "viewUsers", profile: "viewProfile" };
+    const LEAF_VIEW = { users: "viewUsers", profile: "viewProfile" };
 
     function sheet(group, title, lead, stats, columns, rows) {
       return {
@@ -120,7 +120,7 @@
       const crud = leafMode === "crud";
       const rows = leafRows(leafKey);
       const sekunder = ["populasi", "laporan", "irms", "langgarharian", "kendaraan"].includes(leafKey);
-      document.getElementById("primerKicker").textContent = crud ? "Data Master" : (sekunder ? "Data Sekunder" : "Data Primer");
+      document.getElementById("primerKicker").textContent = crud ? "Data Master · " + item.group : (item.group || (sekunder ? "Data Sekunder" : "Data Primary"));
       document.getElementById("primerTitle").textContent = item.title;
       document.getElementById("primerLead").textContent = item.lead;
       document.getElementById("primerCrud").classList.toggle("hidden", !crud);
@@ -186,8 +186,21 @@
         return;
       }
       const item = LEAVES[id];
+      if (item) {
+        leafKey = id;
+        leafMode = crud ? "crud" : "show";
+        hideLeafForm();
+        renderLeaf();
+        const scopeEl = document.getElementById("primerScope");
+        if (scopeEl && typeof mapHudScopeLabel === "function" && typeof mapHudScope === "function") {
+          scopeEl.textContent = mapHudScopeLabel(mapHudScope());
+        }
+        switchOperatorView("viewPrimer");
+        paintMenu(id, crud ? "crud" : "show");
+        return;
+      }
       const button = document.querySelector(`[data-leaf="${id}"]`);
-      const title = item ? item.title : (button ? button.textContent.trim() : "Halaman ini");
+      const title = button ? button.textContent.trim() : "Halaman ini";
       document.getElementById("constructTitle").textContent = title;
       switchOperatorView("viewConstruction");
       paintMenu(id, crud ? "crud" : "show");
@@ -205,8 +218,8 @@
     }
 
     function switchOperatorView(viewId) {
-      if (session && viewId !== "viewProfile" && viewId !== "viewConstruction" && viewId !== "viewMaster" && viewId !== "viewKompulir" && viewId !== "viewDokumen" && !canOpen(viewId)) return;
-      const live = viewId === "viewMap" || viewId === "viewKeselamatan" || viewId === "viewProfile" || viewId === "viewUsers" || viewId === "viewMenuAdmin" || viewId === "viewPublicAdmin" || viewId === "viewSurvey" || viewId === "viewMaster" || viewId === "viewKompulir" || viewId === "viewDokumen";
+      if (session && viewId !== "viewProfile" && viewId !== "viewConstruction" && viewId !== "viewMaster" && viewId !== "viewKompulir" && viewId !== "viewDokumen" && viewId !== "viewPrimer" && !canOpen(viewId)) return;
+      const live = viewId === "viewMap" || viewId === "viewKeselamatan" || viewId === "viewKeamanan" || viewId === "viewKetertiban" || viewId === "viewKelancaran" || viewId === "viewProfile" || viewId === "viewUsers" || viewId === "viewMenuAdmin" || viewId === "viewPublicAdmin" || viewId === "viewSurvey" || viewId === "viewMaster" || viewId === "viewKompulir" || viewId === "viewDokumen" || viewId === "viewPrimer";
       const shown = live ? viewId : "viewConstruction";
       activeView = viewId;
       document.querySelectorAll("[data-view]").forEach((section) => {
@@ -249,15 +262,28 @@
       if (viewId === "viewMap") {
         setTimeout(() => {
           initMap();
-          if (map && window.google && google.maps) google.maps.event.trigger(map, "resize");
+          if (map) {
+            if (typeof map.resize === "function") map.resize();
+            else if (window.google && google.maps) google.maps.event.trigger(map, "resize");
+            if (typeof fitIndonesiaHome === "function" && (!session || roleLevel(session) === "nasional")) {
+              const poldaVal = (document.getElementById("mapPolda") || {}).value || "all";
+              if (poldaVal === "all") fitIndonesiaHome(false);
+            }
+          }
         }, 200);
       }
 
       if (viewId !== "viewKeselamatan") setSafeTableFull(false);
-      if (viewId === "viewKeamanan") mountChart("keamanan", "chartKeamanan", keamananConfig);
+      if (typeof hudAnimVals !== "undefined") {
+        if (viewId === "viewKeamanan") delete hudAnimVals.amanPageRiskHero;
+        if (viewId === "viewKetertiban") delete hudAnimVals.tertibHeroValue;
+        if (viewId === "viewKelancaran") delete hudAnimVals.lancarHeroValue;
+        if (viewId === "viewKeselamatan") delete hudAnimVals.safePanelValue;
+      }
+      if (viewId === "viewKeamanan" && typeof paintKeamanan === "function") paintKeamanan();
       if (viewId === "viewKeselamatan") renderSafeMap();
-      if (viewId === "viewKetertiban") mountChart("ketertiban", "chartKetertiban", ketertibanConfig);
-      if (viewId === "viewKelancaran") mountChart("kelancaran", "chartKelancaran", kelancaranConfig);
+      if (viewId === "viewKetertiban" && typeof paintKetertiban === "function") paintKetertiban();
+      if (viewId === "viewKelancaran" && typeof paintKelancaran === "function") paintKelancaran();
       paintMenu("");
 
       closeSidebar();

@@ -83,7 +83,22 @@
       if (element) element.style.display = on ? "" : "none";
     }
 
+    function isAdminUser() {
+      return !!(session && session.role === "Admin");
+    }
+
     function applyMenuAccess() {
+      const admin = isAdminUser();
+      setShown(document.getElementById("toggleSidebar"), admin);
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      if (!admin) {
+        if (typeof sidebarOpen !== "undefined") sidebarOpen = false;
+        if (sidebar) sidebar.style.display = "none";
+        if (backdrop) backdrop.classList.add("hidden");
+      } else if (sidebar) {
+        sidebar.style.display = "";
+      }
       document.querySelectorAll("#sidebar [data-side], #sidebar [data-leaf]").forEach((button) => {
         const key = button.dataset.side || button.dataset.leaf;
         const on = canOpen(key);
@@ -99,7 +114,11 @@
         setShown(panel, visible);
         if (toggle.parentElement && toggle.parentElement.tagName === "LI") setShown(toggle.parentElement, visible);
       });
-      setShown(document.getElementById("accountUsers"), session && session.role === "Admin");
+      document.querySelectorAll("[data-primary-detail]").forEach((btn) => {
+        const key = btn.getAttribute("data-primary-detail");
+        setShown(btn, canOpen(key));
+      });
+      setShown(document.getElementById("accountUsers"), admin);
     }
 
     function paintSession() {
@@ -173,28 +192,5 @@
     }
 
     function applyMapScope() {
-      if (!map) return;
-      const counts = { AG: 0, PG: 0, GN: 0, KA: 0 };
-      const level = roleLevel(session);
-      Object.entries(layerGroups).forEach(([type, items]) => {
-        items.forEach((item) => {
-          const scoped = item.get && item.get("scoped");
-          const allowed = scoped ? kotaAllowed(item.get("kota")) : level === "nasional";
-          const layerOn = document.getElementById("layer" + type).checked;
-          item.setMap(allowed && layerOn ? map : null);
-          if (scoped && allowed) counts[type] += 1;
-        });
-      });
-      Object.entries(counts).forEach(([type, count]) => {
-        const node = document.getElementById("count" + type);
-        if (node) node.textContent = String(count);
-      });
-      const where = roleLevel(session) === "nasional" ? "seluruh wilayah" : scopeLabel(session);
-      const hintText = "Cakupan " + where + ". Garis biru adalah jalur kereta. Gunakan layer GIS untuk CCTV, lapgiat, macet, dan JPL.";
-      const hint = document.getElementById("mapHint");
-      if (hint) hint.textContent = hintText;
-      const lead = document.getElementById("mapInfoLead");
-      if (lead) lead.textContent = hintText;
-      applyGisScope();
-      fitMapToScope();
+      if (typeof flyMapToFilter === "function") flyMapToFilter();
     }

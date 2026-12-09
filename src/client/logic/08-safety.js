@@ -133,19 +133,41 @@
       return "rgb(" + rgb.join(",") + ")";
     }
 
+    function copySelectValue(fromId, toId) {
+      const from = document.getElementById(fromId);
+      const to = document.getElementById(toId);
+      if (!from || !to) return;
+      const value = from.value;
+      if (![...to.options].some((option) => option.value === value)) return;
+      to.value = value;
+    }
+
+    function syncSafeFiltersFromMap() {
+      ensurePoldaOptions();
+      copySelectValue("mapYear", "safeYear");
+      copySelectValue("mapMonth", "safeMonth");
+      copySelectValue("mapPolda", "safePolda");
+      fillSafePolres();
+      copySelectValue("mapPolres", "safePolres");
+    }
+
     function safeScope() {
-      const year = Number(document.getElementById("safeYear").value);
-      const month = document.getElementById("safeMonth").value;
-      const polda = document.getElementById("safePolda").value;
-      const polres = document.getElementById("safePolres").value;
-      const yearFactor = year === 2026 ? 1 : year === 2025 ? 1.12 : 1.2;
-      const monthFactor = month === "all" ? 1 : Number(month) / 12;
-      let share = 1;
-      if (polda !== "all") {
-        const seed = [...polda].reduce((sum, char) => sum + char.charCodeAt(0), 0);
-        share = 0.025 + (seed % 40) / 1000;
+      const hud = typeof mapHudScope === "function" ? mapHudScope() : null;
+      const year = hud ? hud.year : Number((document.getElementById("mapYear") || document.getElementById("safeYear") || {}).value || 2026);
+      const month = hud ? hud.month : ((document.getElementById("mapMonth") || document.getElementById("safeMonth") || {}).value || "all");
+      const polda = hud ? hud.polda : ((document.getElementById("mapPolda") || document.getElementById("safePolda") || {}).value || "all");
+      const polres = hud ? hud.polres : ((document.getElementById("mapPolres") || document.getElementById("safePolres") || {}).value || "all");
+      const yearFactor = hud ? hud.yearFactor : (year === 2026 ? 1 : year === 2025 ? 1.12 : 1.2);
+      const monthFactor = hud ? hud.monthFactor : (month === "all" ? 1 : Number(month) / 12);
+      let share = hud ? hud.share : 1;
+      if (!hud) {
+        if (polda !== "all") {
+          const row = SAFE_POLDA.find((item) => item.provinces.includes(polda));
+          share = row && SAFE_NATIONAL.people ? row.people / SAFE_NATIONAL.people : 0.025;
+        }
+        if (polres !== "all") share *= 0.34;
       }
-      if (polres !== "all") share *= 0.34;
+      const safety = typeof mapHudSafety === "function" ? mapHudSafety({ year, month, polda, polres, yearFactor, monthFactor, share }) : null;
       return {
         year,
         month,
@@ -154,8 +176,8 @@
         share,
         yearFactor,
         monthFactor,
-        deaths: SAFE_NATIONAL.deaths * yearFactor * monthFactor * share,
-        crashes: SAFE_NATIONAL.crashes * yearFactor * monthFactor * share
+        deaths: safety ? safety.md : SAFE_NATIONAL.deaths * yearFactor * monthFactor * share,
+        crashes: safety ? safety.laka : SAFE_NATIONAL.crashes * yearFactor * monthFactor * share
       };
     }
 
@@ -215,8 +237,9 @@
         if (!hit || !host.contains(hit)) return;
         const year = hit.getAttribute("data-safe-year");
         const month = hit.getAttribute("data-safe-month");
-        const yearSelect = document.getElementById("safeYear");
-        const monthSelect = document.getElementById("safeMonth");
+        const yearSelect = document.getElementById("mapYear") || document.getElementById("safeYear");
+        const monthSelect = document.getElementById("mapMonth") || document.getElementById("safeMonth");
+        if (!yearSelect || !monthSelect) return;
         let changed = false;
         if (year && yearSelect.value !== year) {
           yearSelect.value = year;
@@ -226,7 +249,7 @@
           monthSelect.value = month;
           changed = true;
         }
-        if (changed) document.getElementById("safeFilters").dispatchEvent(new Event("change", { bubbles: true }));
+        if (changed) yearSelect.dispatchEvent(new Event("change", { bubbles: true }));
       });
     }
 
@@ -379,8 +402,9 @@
       const seed = row.name.length;
       const waveMd = 0.74 + 0.42 * (0.5 + 0.5 * Math.sin((month + seed) * 0.62));
       const waveLaka = 0.8 + 0.34 * (0.5 + 0.5 * Math.sin((month + seed) * 0.47 + 1.1));
-      const polda = document.getElementById("safePolda").value;
-      const polres = document.getElementById("safePolres").value;
+      const scopeNow = typeof mapHudScope === "function" ? mapHudScope() : safeScope();
+      const polda = scopeNow.polda;
+      const polres = scopeNow.polres;
       const polresFactor = !ignorePolres && polres !== "all" && polda !== "all" && row.provinces.includes(polda) ? 0.34 : 1;
       return {
         md: row.md * yearFactor * (waveMd / 12) * polresFactor,
@@ -410,23 +434,17 @@
         };
       }
       const rows = SAFE_POLDA.filter(safePoldaInScope).filter((row) => scope.polda === "all" || row.provinces.includes(scope.polda));
-      let md = 0;
-      let laka = 0;
       let people = 0;
       rows.forEach((row) => {
-        const slice = scope.month === "all" ? safePoldaYearSlice(row, scope.year) : safePoldaSlice(row, scope.year, Number(scope.month), true);
-        md += slice.md;
-        laka += slice.laka;
         people += row.people;
       });
       if (kota) {
         const mix = polresMix(kota);
-        const mixed = applyPolresMix({ md, laka }, kota);
-        md = mixed.md;
-        laka = mixed.laka;
         people = Math.round(people * mix.share);
       }
       const share = SAFE_NATIONAL.people ? people / SAFE_NATIONAL.people : scope.share;
+      const md = scope.deaths;
+      const laka = scope.crashes;
       return {
         deaths: md,
         crashes: laka,
@@ -566,7 +584,7 @@
     }
 
     function paintSafeDetail(scope) {
-      const tab = SAFE_TABS[safeTab];
+      const tab = SAFE_TABS.cfr;
       document.querySelectorAll(".safe-metric-name").forEach((node) => {
         node.textContent = tab.short;
       });
@@ -687,52 +705,60 @@
     function paintSafePanel() {
       const scope = safeScope();
       const stats = safePlaceStats(scope);
-      const tab = SAFE_TABS[safeTab];
+      const tab = SAFE_TABS.cfr;
       const perPeople = stats.people ? stats.deaths / stats.people * 100000 : 0;
       const perVehicles = stats.vehicles ? stats.deaths / stats.vehicles * 10000 : 0;
       const reduction = scope.year === 2026 ? 18 : scope.year === 2025 ? 9 : 4;
-      let value = stats.cfr.toFixed(2).replace(".", ",") + "%";
-      if (safeTab === "reduction") value = "−" + reduction + "%";
-      if (safeTab === "populasi") value = perPeople.toFixed(2).replace(".", ",");
-      if (safeTab === "kendaraan") value = perVehicles.toFixed(2).replace(".", ",");
+      const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
       const updated = document.getElementById("safeUpdated");
       if (updated) {
         const end = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
         updated.textContent = "1 Januari – " + end;
       }
-      document.getElementById("safePanelKicker").textContent = tab.kicker.replace("2026", safeKickerPlace(scope));
-      document.getElementById("safePanelTitle").textContent = tab.title;
-      document.getElementById("safePanelValue").textContent = value;
-      document.getElementById("safePanelNote").textContent = tab.note;
-      document.getElementById("safeDeathLine").textContent = idNum(stats.deaths) + " jiwa";
-      document.getElementById("safeCrashLine").textContent = idNum(stats.crashes) + " kasus";
-      const level = roleLevel(session);
-      const coverage = level === "nasional" && scope.polda === "all"
-        ? "Nasional"
-        : level === "kota" && session && session.kota
-          ? polresOfficialName(session.kota)
-          : (session && (session.jabatan || scopeLabel(session))) || "Wilayah tugas";
+      const scopeLabelEl = document.getElementById("safePageScope");
+      if (scopeLabelEl) {
+        scopeLabelEl.textContent = typeof mapHudScopeLabel === "function" ? mapHudScopeLabel(scope) : [scope.year, scope.polda === "all" ? "Nasional" : scope.polda].join(" · ");
+      }
+      setText("safeIdxReduction", "−" + reduction + "%");
+      setText("safePanelKicker", "Case Fatality Rate");
+      setText("safePanelTitle", tab.title);
+      if (typeof tweenHudNum === "function") tweenHudNum("safePanelValue", stats.cfr, 2, "%", true);
+      else setText("safePanelValue", stats.cfr.toFixed(2).replace(".", ",") + "%");
+      const low = Math.floor(stats.cfr);
+      const high = Math.ceil(stats.cfr);
+      setText("safePanelNote", low === high
+        ? "Dari 100 kecelakaan, sekitar " + low + " berakibat meninggal dunia."
+        : "Dari 100 kecelakaan, sekitar " + low + "–" + high + " berakibat meninggal dunia.");
+      setText("safeIdxPopulasi", perPeople.toFixed(2).replace(".", ","));
+      setText("safeIdxKendaraan", perVehicles.toFixed(2).replace(".", ","));
+      setText("safeDeathLine", idNum(stats.deaths) + " jiwa");
+      setText("safeCrashLine", idNum(stats.crashes) + " kasus");
+      const coverage = typeof mapHudPlace === "function"
+        ? mapHudPlace(scope)
+        : (scope.polres && scope.polres !== "all"
+          ? scope.polres
+          : (scope.polda && scope.polda !== "all" ? scope.polda : "Nasional"));
+      setText("safeHeroPlace", coverage);
       document.getElementById("safePanelFacts").innerHTML = `
-        <p>Cakupan : <strong>${esc(coverage)}</strong></p>
-        <p>Luas Wilayah : <strong>${stats.area} km²</strong> (Sumber Data : BPS)</p>
-        <p>Jumlah Penduduk : <strong>${idNum(stats.people)} jiwa</strong></p>
-        <p>Jumlah Kendaraan : <strong>${idNum(stats.vehicles)} unit</strong></p>
-        <p>Jumlah Pengemudi : <strong>${idNum(stats.drivers)} jiwa</strong></p>`;
+        <p><span>Cakupan</span><strong>${esc(coverage)}</strong></p>
+        <p><span>Luas wilayah</span><strong>${stats.area} km²</strong></p>
+        <p><span>Penduduk</span><strong>${idNum(stats.people)} jiwa</strong></p>
+        <p><span>Kendaraan</span><strong>${idNum(stats.vehicles)} unit</strong></p>
+        <p><span>Pengemudi</span><strong>${idNum(stats.drivers)} jiwa</strong></p>`;
       document.getElementById("safeDefTitle").textContent = tab.ask;
       document.getElementById("safeDefLead").textContent = tab.lead;
       document.getElementById("safeDefNote").textContent = tab.more;
       document.getElementById("safeChartTitle").textContent = tab.chart;
       paintSafeTrend(scope);
       paintSafeDetail(scope);
-      document.querySelectorAll("[data-safe-tab]").forEach((button) => {
-        const on = button.dataset.safeTab === safeTab;
-        button.className = "shrink-0 rounded-full px-4 py-2 text-[11px] font-bold tracking-wide text-white sm:text-xs " + (on ? "bg-[#f472b6]" : "bg-[#1d4ed8] hover:bg-[#2563eb]");
-      });
     }
 
     function ensurePoldaOptions() {
       const select = document.getElementById("safePolda");
-      if (!safeGeo || select.dataset.ready === "1") return;
+      if (!select || !safeGeo || select.dataset.ready === "1") return;
       safeGeo.features
         .map((feature) => feature.properties.name)
         .sort((a, b) => a.localeCompare(b, "id"))
@@ -760,9 +786,75 @@
       return POLRES_BY_POLDA[polda] || [];
     }
 
+    function fillMapPoldaOptions() {
+      const select = document.getElementById("mapPolda");
+      if (!select || select.dataset.ready === "1") return;
+      const names = safeGeo
+        ? safeGeo.features.map((feature) => feature.properties.name).sort((a, b) => a.localeCompare(b, "id"))
+        : SAFE_POLDA.map((row) => row.provinces[0]);
+      names.forEach((name) => {
+        if ([...select.options].some((option) => option.value === name)) return;
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name === "Jakarta Raya" ? "Polda Metro Jaya" : "Polda " + name;
+        select.appendChild(option);
+      });
+      if (names.length) select.dataset.ready = "1";
+    }
+
+    function fillMapPolres() {
+      const polda = document.getElementById("mapPolda");
+      const select = document.getElementById("mapPolres");
+      if (!polda || !select) return;
+      const value = polda.value;
+      const level = roleLevel(session);
+      const names = value === "all" ? ["Semua"] : ["Semua"].concat(polresNamesFor(value));
+      select.innerHTML = names.map((name) => `<option value="${name === "Semua" ? "all" : esc(name)}">${esc(name)}</option>`).join("");
+      if (level === "kota" && session && session.kota) {
+        if (![...select.options].some((option) => option.value === session.kota)) {
+          select.insertAdjacentHTML("beforeend", `<option value="${esc(session.kota)}">${esc(session.kota)}</option>`);
+        }
+        select.value = session.kota;
+        select.disabled = true;
+        return;
+      }
+      select.value = "all";
+      select.disabled = value === "all";
+    }
+
+    function fillMapFilters() {
+      const select = document.getElementById("mapPolda");
+      if (!select) return;
+      loadSafeGeo();
+      fillMapPoldaOptions();
+      const level = roleLevel(session);
+      const allOption = [...select.options].find((option) => option.value === "all");
+      if (level === "nasional") {
+        if (!allOption) {
+          const option = document.createElement("option");
+          option.value = "all";
+          option.textContent = "Semua";
+          select.insertBefore(option, select.firstChild);
+        }
+        select.disabled = false;
+        if (!select.value) select.value = "all";
+        fillMapPolres();
+        return;
+      }
+      if (session) {
+        if (allOption) allOption.remove();
+        const key = session.polda || poldaKey(session.provinsi) || "Jakarta Raya";
+        if ([...select.options].some((option) => option.value === key)) select.value = key;
+        select.disabled = true;
+        fillMapPolres();
+      }
+    }
+
     function fillSafePolres() {
-      const polda = document.getElementById("safePolda").value;
+      const poldaEl = document.getElementById("safePolda");
       const select = document.getElementById("safePolres");
+      if (!poldaEl || !select) return;
+      const polda = poldaEl.value;
       const level = roleLevel(session);
       const names = polda === "all" ? ["Semua"] : ["Semua"].concat(polresNamesFor(polda));
       select.innerHTML = names.map((name) => `<option value="${name === "Semua" ? "all" : esc(name)}">${esc(name)}</option>`).join("");
@@ -801,6 +893,7 @@
         select.disabled = true;
         fillSafePolres();
       }
+      fillMapFilters();
       applyMapScope();
     }
 
@@ -868,9 +961,12 @@
     }
 
     function renderSafeMap() {
+      syncSafeFiltersFromMap();
+      paintSafePanel();
       const svg = document.getElementById("safeMap");
+      const wrap = document.getElementById("safeMapWrap");
       const host = document.getElementById("safeGoogle");
-      if (!svg) return;
+      if (!svg || (wrap && wrap.classList.contains("hidden-section"))) return;
       if (safeMapMode === "gmaps") {
         svg.classList.add("hidden");
         if (host) host.classList.remove("hidden");

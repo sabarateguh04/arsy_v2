@@ -390,16 +390,49 @@ document.addEventListener("click", (event) => {
 });
 
 ["AG", "PG", "GN", "KA"].forEach((type) => {
-  document.getElementById("layer" + type).addEventListener("change", () => setLayerVisibility(type));
+  const node = document.getElementById("layer" + type);
+  if (node) node.addEventListener("change", () => setLayerVisibility(type));
 });
-bindMapGis();
-document.getElementById("closePointPanel").addEventListener("click", closePoint);
-document.getElementById("recenterMap").addEventListener("click", () => {
-  closePoint();
-  if (map) {
-    map.panTo({ lat: MAP_HOME.lat, lng: MAP_HOME.lng });
-    map.setZoom(MAP_HOME.zoom);
-  }
+if (typeof bindMapGis === "function") bindMapGis();
+const closePointPanel = document.getElementById("closePointPanel");
+if (closePointPanel) closePointPanel.addEventListener("click", closePoint);
+const recenterMap = document.getElementById("recenterMap");
+if (recenterMap) {
+  recenterMap.addEventListener("click", () => {
+    closePoint();
+    if (map) {
+      map.panTo({ lat: MAP_HOME.lat, lng: MAP_HOME.lng });
+      map.setZoom(MAP_HOME.zoom);
+    }
+  });
+}
+const mapFilters = document.getElementById("mapFilters");
+if (mapFilters) {
+  if (typeof bindMapFilterCombos === "function") bindMapFilterCombos();
+  if (typeof bindMapHud === "function") bindMapHud();
+  if (typeof paintMapHud === "function") paintMapHud();
+  mapFilters.addEventListener("change", (event) => {
+    if (event.target && event.target.id === "mapPolda") fillMapPolres();
+    if (typeof flyMapToFilter === "function") flyMapToFilter();
+    if (event.target && typeof paintMapFilterCombo === "function") paintMapFilterCombo(event.target);
+    if (typeof syncSafeFiltersFromMap === "function") syncSafeFiltersFromMap();
+    if (activeView === "viewKeselamatan" && typeof renderSafeMap === "function") renderSafeMap();
+    if (activeView === "viewKeamanan" && typeof paintKeamanan === "function") paintKeamanan();
+    if (activeView === "viewKetertiban" && typeof paintKetertiban === "function") paintKetertiban();
+    if (activeView === "viewKelancaran" && typeof paintKelancaran === "function") paintKelancaran();
+    if (typeof fillKinerjaScope === "function") {
+      fillKinerjaScope("tertibPageScope");
+      fillKinerjaScope("lancarPageScope");
+    }
+  });
+}
+document.querySelectorAll("[data-kinerja-print]").forEach((btn) => {
+  btn.addEventListener("click", () => window.print());
+});
+document.querySelectorAll("[data-back-map]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (typeof switchOperatorView === "function") switchOperatorView("viewMap");
+  });
 });
 
 document.getElementById("userProvinsi").addEventListener("change", () => {
@@ -541,7 +574,10 @@ renderSidebar();
 window.addEventListener("resize", () => {
   renderSidebar();
   if (map && window.google && activeView === "viewMap" && !document.getElementById("operatorDashboard").classList.contains("hidden-section")) {
-    google.maps.event.trigger(map, "resize");
+    if (map) {
+      if (typeof map.resize === "function") map.resize();
+      else if (window.google && google.maps) google.maps.event.trigger(map, "resize");
+    }
   }
   if (activeView === "viewKeselamatan") renderSafeMap();
 });

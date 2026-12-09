@@ -1,52 +1,186 @@
-<section id="viewKelancaran" data-view class="absolute inset-0 hidden-section overflow-auto p-4 md:p-6">
-          <div class="mb-6">
-            <h2 class="text-2xl font-semibold text-slate-900">Kelancaran</h2>
-            <p class="mt-1 text-sm text-slate-500">Indeks kemacetan per jam pada hari operasional ini. 0 lancar, 100 macet total.</p>
-          </div>
-          <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <article class="rounded-xl border border-slate-200 bg-white p-5">
-              <div class="flex items-start justify-between">
-                <div>
-                  <p class="text-sm text-slate-500">Indeks saat ini</p>
-                  <p class="mt-1 text-3xl font-semibold text-slate-900">64</p>
-                </div>
-                <span class="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-brand-blue"><i class="fa-solid fa-gauge-high"></i></span>
+<section id="viewKelancaran" data-view class="absolute inset-0 hidden-section overflow-y-auto bg-[#eef3f8] text-slate-900">
+          <div class="sticky top-0 z-40 bg-[#071433] text-white">
+            <div class="relative flex h-14 items-center gap-2 px-3">
+              <button type="button" data-back-map class="relative z-10 inline-flex shrink-0 items-center gap-2 rounded-full bg-[#f97316] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-orange-500">
+                <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                Kembali ke peta
+              </button>
+              <h2 class="pointer-events-none absolute inset-0 grid place-items-center text-lg font-extrabold tracking-[0.16em] sm:text-xl md:text-2xl">KINERJA KELANCARAN</h2>
+              <div class="relative z-10 ml-auto flex shrink-0 items-center gap-2">
+                <p id="lancarPageScope" class="hidden rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white/80 xl:block">2026 · Semua bulan · Nasional</p>
+                <button type="button" data-kinerja-print class="grid h-9 w-9 place-items-center rounded-md text-white/90 hover:bg-white/10" aria-label="Unduh PDF">
+                  <i class="fa-solid fa-file-pdf text-lg"></i>
+                </button>
+                <button type="button" data-kinerja-print class="grid h-9 w-9 place-items-center rounded-md text-white/90 hover:bg-white/10" aria-label="Unduh JPG">
+                  <i class="fa-solid fa-file-image text-lg"></i>
+                </button>
               </div>
-              <p class="mt-4 text-xs font-medium text-brand-orange">Padat menjelang sore</p>
-            </article>
-            <article class="rounded-xl border border-slate-200 bg-white p-5">
-              <div class="flex items-start justify-between">
-                <div>
-                  <p class="text-sm text-slate-500">Kecepatan rata-rata</p>
-                  <p class="mt-1 text-3xl font-semibold text-slate-900">27<span class="text-lg font-medium text-slate-400"> km/j</span></p>
-                </div>
-                <span class="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-brand-blue"><i class="fa-solid fa-tachograph-digital"></i></span>
-              </div>
-              <p class="mt-4 text-xs font-medium text-slate-500">Koridor arteri utama</p>
-            </article>
-            <article class="rounded-xl border border-slate-200 bg-white p-5">
-              <div class="flex items-start justify-between">
-                <div>
-                  <p class="text-sm text-slate-500">Koridor padat</p>
-                  <p class="mt-1 text-3xl font-semibold text-slate-900">6</p>
-                </div>
-                <span class="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-brand-blue"><i class="fa-solid fa-road"></i></span>
-              </div>
-              <p class="mt-4 text-xs font-medium text-slate-500">Sudirman, Gatot Subroto, Cawang</p>
-            </article>
-          </div>
-          <div class="mt-5 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-            <div class="mb-4 flex items-center justify-between">
-              <div>
-                <h3 class="font-semibold text-slate-900">Kemacetan per jam</h3>
-                <p class="text-xs text-slate-500">0 lancar, 100 macet total</p>
-              </div>
-              <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-brand-blue">Hari ini</span>
-            </div>
-            <div class="relative h-80">
-              <canvas id="chartKelancaran"></canvas>
             </div>
           </div>
-        </section>
 
-        
+          <div class="mx-auto w-full max-w-[90rem] space-y-3 px-3 py-4 sm:px-5 sm:py-5">
+            <div class="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+              <article class="flex flex-col justify-between rounded-2xl bg-[#0c2348] p-5 text-white shadow-sm sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-sky-200/75">Tingkat Pelayanan Jalan (VCR) · <span id="lancarHeroPlace">Nasional</span></p>
+                  <span class="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/80">Pembaruan: <span id="lancarUpdated">28 November 2026</span></span>
+                </div>
+
+                <div class="my-5 flex flex-wrap items-end gap-x-6 gap-y-3">
+                  <div class="flex items-baseline gap-3">
+                    <p id="lancarHeroValue" class="text-6xl font-black leading-none tracking-tight tabular-nums">0,094</p>
+                    <span id="lancarHeroStatus" class="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-300">LOS A · Sangat Lancar</span>
+                  </div>
+                  <p id="lancarHeroNote" class="min-w-[14rem] flex-1 text-xs leading-relaxed text-white/75 sm:text-[13px]">Arus lalu lintas bebas hambatan dengan kecepatan tinggi; rasio volume terhadap kapasitas jalan masih sangat longgar.</p>
+                </div>
+
+                <div class="border-t border-white/10 pt-4">
+                  <div class="relative h-2.5 w-full rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-red-500">
+                    <span class="absolute top-1/2 h-3.5 w-0.5 -translate-y-1/2 bg-white/90" style="left:20%" title="Batas LOS A (0,20)"></span>
+                    <span class="absolute top-1/2 h-3.5 w-0.5 -translate-y-1/2 bg-white/90" style="left:74%" title="Batas LOS C (0,74)"></span>
+                    <span id="lancarScaleMark" class="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#071433] shadow-md" style="left:9.4%"></span>
+                  </div>
+                  <div class="relative mt-1.5 h-3.5 text-[10px] font-semibold text-white/50 tabular-nums">
+                    <span class="absolute left-0 text-emerald-300">0,000</span>
+                    <span class="absolute left-[20%] -translate-x-1/2">0,20</span>
+                    <span class="absolute left-[74%] -translate-x-1/2">0,74</span>
+                    <span class="absolute right-0 text-red-300">1,000</span>
+                  </div>
+                  <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-white/75">
+                    <span class="inline-flex items-center gap-1.5"><i class="h-2 w-2 rounded-full bg-emerald-400"></i><strong class="text-emerald-300">Nilai menurun</strong> → Kelancaran meningkat</span>
+                    <span class="inline-flex items-center gap-1.5"><i class="h-2 w-2 rounded-full bg-red-400"></i><strong class="text-red-300">Nilai meningkat</strong> → Kelancaran menurun</span>
+                    <span class="ml-auto text-white/55">Tahun <span id="lancarPageYear">2026</span></span>
+                  </div>
+                </div>
+              </article>
+
+              <div class="flex flex-col gap-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                      <p class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500">Jumlah Arus Lalu Lintas</p>
+                      <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-orange-50 text-[#f97316]">
+                        <i class="fa-solid fa-car-side text-sm"></i>
+                      </span>
+                    </div>
+                    <p id="lancarFlowCount" class="mt-2 text-2xl font-black leading-none tracking-tight text-[#071433] tabular-nums sm:text-[1.65rem]">2.020.324.113</p>
+                    <p class="mt-2 text-[11px] leading-snug text-slate-500">Volume arus kendaraan terpantau</p>
+                  </article>
+                  <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                      <p class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-500">Kapasitas Jalan</p>
+                      <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-600">
+                        <i class="fa-solid fa-road text-sm"></i>
+                      </span>
+                    </div>
+                    <p id="lancarCapacityCount" class="mt-2 text-2xl font-black leading-none tracking-tight text-[#071433] tabular-nums sm:text-[1.65rem]">1.430.115.412</p>
+                    <p class="mt-2 text-[11px] leading-snug text-slate-500">Kapasitas maksimum jaringan jalan</p>
+                  </article>
+                </div>
+
+                <article class="flex flex-1 flex-col gap-3 rounded-2xl border border-[#d7e3f4] bg-white p-4 shadow-sm sm:flex-row sm:items-center">
+                  <div class="flex shrink-0 items-center gap-3 sm:pr-4">
+                    <svg viewBox="0 0 118 46" class="h-11 w-auto" aria-hidden="true">
+                      <polygon points="0,3 20,23 0,43 7,43 27,23 7,3" fill="#e11d2e"/>
+                      <polygon points="16,3 36,23 16,43 23,43 43,23 23,3" fill="#f97316"/>
+                      <polygon points="32,3 52,23 32,43 39,43 59,23 39,3" fill="#f5c518"/>
+                      <polygon points="48,3 68,23 48,43 55,43 75,23 55,3" fill="#3cb44a"/>
+                      <polygon points="64,3 84,23 64,43 71,43 91,23 71,3" fill="#00a3e0"/>
+                      <polygon points="80,3 100,23 80,43 87,43 107,23 87,3" fill="#6d28d9"/>
+                    </svg>
+                    <div class="leading-none">
+                      <p class="text-[9px] font-semibold tracking-[0.16em] text-slate-500">DECADE OF ACTION</p>
+                      <p class="mt-0.5 text-base font-extrabold tracking-[0.04em] text-[#0b1f4a]">ROAD SAFETY</p>
+                      <p class="mt-1 text-xs font-semibold text-[#f97316]">2021 – 2030</p>
+                    </div>
+                  </div>
+                  <div class="min-w-0 flex-1 border-[#d7e3f4] sm:border-l sm:pl-4">
+                    <h3 class="text-sm font-bold text-slate-900">Apa itu Kinerja Kelancaran?</h3>
+                    <p class="mt-1 text-[12px] leading-relaxed text-slate-600">Evaluasi sejauh mana sistem lalu lintas dan infrastruktur jalan memungkinkan lalu lintas mengalir lancar tanpa hambatan kemacetan atau penundaan.</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <div id="lancarLosStrip" class="grid grid-cols-2 overflow-hidden rounded-2xl border border-[#dbe4ee] bg-white shadow-sm sm:grid-cols-3 lg:grid-cols-6"></div>
+          </div>
+
+          <section class="bg-[#071433] px-4 py-7 text-white sm:px-8">
+            <div class="mx-auto grid max-w-[90rem] items-center gap-6 lg:grid-cols-[19rem_1fr] lg:gap-10">
+              <div class="lg:border-r lg:border-white/15 lg:pr-8">
+                <h3 class="text-[1.6rem] font-semibold leading-tight">Apa Definisi<br>Tingkat Pelayanan Jalan?</h3>
+                <p class="mt-4 text-sm leading-relaxed text-white/85">Tingkat Pelayanan Jalan (Road Service Level / RSL) merupakan indikator yang mengukur kelancaran arus lalu lintas berdasarkan rasio antara volume lalu lintas aktual dengan kapasitas maksimum jalan (VCR).</p>
+                <p class="mt-3 text-sm leading-relaxed text-white/85">Hasil pengukuran ini digunakan untuk mengevaluasi tingkat kemacetan serta merancang kebijakan pengelolaan lalu lintas yang lebih efektif dan efisien.</p>
+              </div>
+              <div class="min-w-0">
+                <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="text-sm font-bold tracking-wide text-white sm:text-base">TREND TAHUNAN TINGKAT PELAYANAN JALAN (VCR)</h3>
+                  <div class="flex items-center gap-4 text-xs font-semibold text-white/80">
+                    <span class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-sm bg-[#22c55e]"></i> Lancar (LOS A–B)</span>
+                    <span class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-sm bg-[#f97316]"></i> Ramai (LOS C–D)</span>
+                    <span class="inline-flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-sm bg-[#ef4444]"></i> Padat (LOS E–F)</span>
+                  </div>
+                </div>
+                <div class="relative h-64">
+                  <canvas id="chartLancarTahun"></canvas>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-[#eef3f8] px-3 py-5 sm:px-5">
+            <div class="mx-auto grid w-full max-w-[90rem] items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,0.85fr)]">
+              <article class="rounded-2xl bg-[#0c2348] p-4 text-white shadow-sm lg:col-start-1 lg:row-start-1 lg:self-stretch">
+                <h3 class="mb-2 text-sm font-bold tracking-wide">TREND BULANAN <span class="font-semibold text-sky-200">Tingkat Pelayanan Jalan <span id="lancarMonthYear">2026</span></span></h3>
+                <div class="relative h-60">
+                  <canvas id="chartLancarBulan"></canvas>
+                </div>
+              </article>
+
+              <article class="rounded-2xl bg-[#0c2348] p-4 text-white shadow-sm lg:col-start-1 lg:row-start-2">
+                <h3 class="mb-2 text-sm font-bold tracking-wide">TREND HARIAN <span class="font-semibold text-sky-200">Tingkat Pelayanan Jalan (Hari 1 – 31)</span></h3>
+                <div class="relative h-60">
+                  <canvas id="chartLancarHarian"></canvas>
+                </div>
+              </article>
+
+              <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-start-2 lg:row-start-1 lg:self-stretch">
+                <h3 class="text-lg font-bold text-slate-900">Rekomendasi Pencegahan</h3>
+                <p class="mt-1 text-sm font-bold text-slate-900">VCR: <span id="lancarAdviceValue" class="text-base text-emerald-700">0,094 (LOS A)</span></p>
+                <ul class="mt-3 space-y-2 text-[13px] leading-snug text-slate-700">
+                  <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-400"></span>Pengendalian lalu lintas pada persimpangan dan ruas jalan utama.</li>
+                  <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-400"></span>Pemisahan atau pemilahan pergerakan arus lalu lintas.</li>
+                  <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-400"></span>Penetapan prioritas angkutan massal dan pemaduan antarmoda.</li>
+                  <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-400"></span>Prioritas keselamatan pejalan kaki dan aksesibilitas penyandang disabilitas.</li>
+                  <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-400"></span>Koordinasi pemangku kepentingan dan perlindungan terhadap lingkungan.</li>
+                </ul>
+              </article>
+
+              <article class="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-start-2 lg:row-start-2 lg:h-0 lg:min-h-full lg:self-stretch">
+                <div class="px-4 pb-2 pt-4">
+                  <h3 id="lancarWilayahTitle" class="text-sm font-bold text-slate-900">Peringkat Tingkat Pelayanan Polda</h3>
+                  <p class="text-[11px] leading-snug text-slate-500">Rank 1 = VCR terendah (paling lancar) · rentang 0,000 – 1,000</p>
+                </div>
+                <div class="min-h-0 flex-1 overflow-auto">
+                  <table class="w-full text-left text-[12px]">
+                    <thead class="sticky top-0 bg-white text-[11px] text-[#1d4ed8]">
+                      <tr class="border-y border-slate-200">
+                        <th class="w-12 px-3 py-2 font-semibold">Rank</th>
+                        <th id="lancarWilayahUnit" class="px-2 py-2 font-semibold">Polda</th>
+                        <th class="px-2 py-2 text-right font-semibold">VCR</th>
+                        <th class="px-3 py-2 text-right font-semibold">LOS</th>
+                      </tr>
+                    </thead>
+                    <tbody id="lancarWilayahBody"></tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+
+            <footer class="mx-auto mt-5 flex max-w-[90rem] flex-wrap items-center justify-center gap-x-8 gap-y-2 border-t border-slate-300 pt-4 text-xs text-slate-600">
+              <span><i class="fa-regular fa-envelope mr-1.5"></i>Email : support@algoritma.or.id</span>
+              <span><i class="fa-solid fa-phone mr-1.5"></i>Kontak : +62 812 - 1689 - 0906</span>
+              <span><i class="fa-regular fa-clock mr-1.5"></i>Senin - Jumat : 8:00 - 16:00</span>
+            </footer>
+          </section>
+        </section>
