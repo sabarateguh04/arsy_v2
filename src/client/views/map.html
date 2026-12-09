@@ -740,31 +740,58 @@
               </div>
             </aside>
 
-            <div id="irsmmPopover" class="irsmm-popover hidden-section" role="dialog" aria-label="Ringkasan Materi IRSMM Insight">
+            <aside id="newsFeedPanel" class="news-feed-panel" aria-label="Berita dan Kampanye IRSMM Korlantas" aria-hidden="true">
+              <div class="nf-head">
+                <div class="nf-head-title">
+                  <i class="fa-regular fa-newspaper" aria-hidden="true"></i>
+                  <h3>Berita &amp; Kampanye</h3>
+                </div>
+                <div class="nf-head-actions">
+                  <button type="button" id="nfToggleAll" class="nf-all-btn">Lihat Semua <i class="fa-solid fa-arrow-right"></i></button>
+                  <button type="button" id="nfCloseBtn" class="nf-close-btn" aria-label="Tutup panel Berita &amp; Kampanye" title="Sembunyikan panel">
+                    <i class="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="nf-tabs" role="tablist" aria-label="Filter Berita dan Kampanye">
+                <button type="button" data-nf-cat="all" class="is-on" role="tab" aria-selected="true">Terbaru</button>
+                <button type="button" data-nf-cat="zero" role="tab" aria-selected="false">Zero Accident</button>
+                <button type="button" data-nf-cat="edukasi" role="tab" aria-selected="false">Edukasi Visual</button>
+                <button type="button" data-nf-cat="kampanye" role="tab" aria-selected="false">Kampanye</button>
+              </div>
+
+              <div class="nf-body">
+                <div id="nfHero" class="nf-hero"></div>
+                <div id="nfList" class="nf-list"></div>
+              </div>
+            </aside>
+
+            <div id="irsmmPopover" class="irsmm-popover hidden-section" role="dialog" aria-label="Ringkasan Berita &amp; Kampanye IRSMM">
               <div class="irsmm-pop-head">
                 <div class="irsmm-pop-badges">
-                  <span id="irsmmPopCat" class="irsmm-chip is-motor">Motor</span>
-                  <span id="irsmmPopFmt" class="irsmm-pop-fmt"><i class="fa-solid fa-clapperboard"></i> Reels</span>
+                  <span id="irsmmPopCat" class="irsmm-chip is-zero">Zero Accident</span>
+                  <span id="irsmmPopFmt" class="irsmm-pop-fmt"><i class="fa-solid fa-clapperboard"></i> Edukasi Visual</span>
                 </div>
-                <button type="button" id="irsmmPopClose" class="irsmm-pop-close" aria-label="Tutup ringkasan IRSMM">
+                <button type="button" id="irsmmPopClose" class="irsmm-pop-close" aria-label="Tutup ringkasan berita">
                   <i class="fa-solid fa-xmark"></i>
                 </button>
               </div>
               <h4 id="irsmmPopTitle">—</h4>
               <p id="irsmmPopSummary">—</p>
               <div class="irsmm-pop-foot">
-                <span id="irsmmPopRef"><i class="fa-solid fa-circle-info"></i> Sumber: IRSMM Insight</span>
-                <span id="irsmmPopTag" class="irsmm-pop-tag">Safety Riding</span>
+                <span id="irsmmPopRef"><i class="fa-solid fa-circle-info"></i> Sumber: IRSMM Korlantas Polri</span>
+                <span id="irsmmPopTag" class="irsmm-pop-tag">News Update</span>
               </div>
             </div>
 
-            <div id="irsmmTicker" class="irsmm-ticker" role="region" aria-label="IRSMM Insight: Zero Accident, Edukasi Visual &amp; Kampanye Musiman">
-              <div class="irsmm-ticker-brand" title="IRSMM Insight · Korlantas Polri">
+            <div id="irsmmTicker" class="irsmm-ticker" role="region" aria-label="News Update: Zero Accident, Edukasi Visual &amp; Kampanye Musiman">
+              <button type="button" id="irsmmBrandBtn" class="irsmm-ticker-brand" title="Klik untuk buka/tutup panel Berita &amp; Kampanye" aria-expanded="false">
                 <span class="irsmm-live-dot" aria-hidden="true"></span>
-                <span class="irsmm-brand-text">IRSMM</span>
-                <span class="irsmm-brand-sub">INSIGHT</span>
-              </div>
-              <div class="irsmm-ticker-cats" role="group" aria-label="Filter kategori berita IRSMM">
+                <span class="irsmm-brand-text">NEWS</span>
+                <span class="irsmm-brand-sub">UPDATE</span>
+              </button>
+              <div class="irsmm-ticker-cats" role="group" aria-label="Filter kategori News Update">
                 <button type="button" data-irsmm-cat="all" class="is-on">Semua</button>
                 <button type="button" data-irsmm-cat="zero">Zero Accident</button>
                 <button type="button" data-irsmm-cat="edukasi">Edukasi Visual</button>
@@ -773,7 +800,7 @@
               <div class="irsmm-ticker-viewport" id="irsmmViewport">
                 <div class="irsmm-ticker-track" id="irsmmTrack"></div>
               </div>
-              <button type="button" id="irsmmPauseBtn" class="irsmm-ticker-ctrl" aria-label="Jeda atau lanjutkan berita IRSMM" title="Jeda / Lanjutkan">
+              <button type="button" id="irsmmPauseBtn" class="irsmm-ticker-ctrl" aria-label="Jeda atau lanjutkan berita" title="Jeda / Lanjutkan">
                 <i class="fa-solid fa-pause"></i>
               </button>
             </div>
