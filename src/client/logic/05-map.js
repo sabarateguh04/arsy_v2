@@ -1276,29 +1276,39 @@
     }
 
     function polresPillarEval(pillar, poldaName, polresName, yearFactor) {
-      const base = mapPillarEval(pillar, poldaName, yearFactor);
-      const h = polresHash(poldaName + "|" + polresName + "|" + pillar);
-      const factor = 0.62 + ((h % 78) / 100); // 0.62 .. 1.39 variation across districts
       const p = MAP_PILLAR_META[pillar] ? pillar : "aman";
+      const h = polresHash(poldaName + "|" + polresName + "|" + p);
+      // Deterministic demo spread across all 4 risk tiers (Aman / Waspada / Siaga / Rawan) until real DB metrics are connected
+      const tier = h % 4;
+      const jitter = ((h >> 3) % 100) / 100; // 0.00 .. 0.99
+      const yf = !yearFactor || yearFactor === 1 ? 1 : (yearFactor > 1.15 ? 1.14 : 1.07);
       if (p === "tertib") {
-        const v = Math.max(18, Math.min(98, base.value * factor));
+        const ranges = [[26, 51], [56, 68], [71, 83], [86, 97]];
+        const r = ranges[tier];
+        const v = Math.min(98.5, Math.round((r[0] + (r[1] - r[0]) * jitter) * yf * 10) / 10);
         const fill = v <= 55 ? "#10b981" : (v < 70 ? "#84cc16" : (v < 85 ? "#f59e0b" : "#e11d48"));
         const status = v <= 55 ? "Aman" : (v < 70 ? "Waspada" : (v < 85 ? "Siaga" : "Rawan"));
         return { value: v, valText: hudDec(v, 1) + "%", status, fill, isHot: v >= 78 };
       }
       if (p === "selamat") {
-        const v = Math.max(3, Math.min(42, base.value * factor));
+        const ranges = [[4.2, 9.2], [10.4, 14.5], [15.8, 22.8], [24.8, 36.5]];
+        const r = ranges[tier];
+        const v = Math.min(42, Math.round((r[0] + (r[1] - r[0]) * jitter) * yf * 10) / 10);
         const fill = v < 10 ? "#10b981" : (v < 15 ? "#84cc16" : (v < 24 ? "#f59e0b" : "#e11d48"));
         const status = v < 10 ? "Aman" : (v < 15 ? "Waspada" : (v < 24 ? "Siaga" : "Rawan"));
         return { value: v, valText: hudDec(v, 1) + "%", status, fill, isHot: v >= 20 };
       }
       if (p === "lancar") {
-        const v = Math.max(0.04, Math.min(0.45, base.value * factor));
+        const ranges = [[0.06, 0.115], [0.13, 0.195], [0.21, 0.265], [0.285, 0.42]];
+        const r = ranges[tier];
+        const v = Math.min(0.48, Math.round((r[0] + (r[1] - r[0]) * jitter) * yf * 1000) / 1000);
         const los = lancarLos(v);
         const fill = v <= 0.12 ? "#10b981" : (v <= 0.2 ? "#84cc16" : (v <= 0.27 ? "#f59e0b" : "#e11d48"));
         return { value: v, valText: hudDec(v, 3), status: "LOS " + los.code, fill, isHot: v >= 0.24 };
       }
-      const v = Math.max(0.5, Math.min(9.5, base.value * factor));
+      const ranges = [[0.85, 1.65], [1.95, 3.25], [3.55, 4.85], [5.2, 7.65]];
+      const r = ranges[tier];
+      const v = Math.min(9.5, Math.round((r[0] + (r[1] - r[0]) * jitter) * yf * 100) / 100);
       const fill = v <= 1.8 ? "#10b981" : (v < 3.4 ? "#84cc16" : (v < 5.0 ? "#f59e0b" : "#e11d48"));
       const status = v <= 1.8 ? "Aman" : (v < 3.4 ? "Waspada" : (v < 5.0 ? "Siaga" : "Rawan"));
       return { value: v, valText: hudDec(v, 2), status, fill, isHot: v >= 5.0 };
@@ -2190,9 +2200,10 @@
             const sp = Math.max(b.getEast() - b.getWest(), b.getNorth() - b.getSouth());
             hScale = Math.max(0.08, Math.min(1, sp / 3.2));
           }
-          const height = (!map3dOn || hidePlinth) ? 0 : ((on || hover) ? (baseH + 9500) * hScale : baseH * hScale);
-          const plinthH = (!map3dOn || hidePlinth) ? 0 : Math.min(height, 3800 * hScale);
-          const fill = on ? "#f97316" : (hover ? "#fb923c" : ev.fill);
+          const extrudeOn = map3dOn && mapTheme !== "route";
+          const height = (!extrudeOn || hidePlinth) ? 0 : ((on || hover) ? (baseH + 9500) * hScale : baseH * hScale);
+          const plinthH = (!extrudeOn || hidePlinth) ? 0 : Math.min(height, 3800 * hScale);
+          const fill = hover ? "#fb923c" : ev.fill;
           return {
             type: "Feature",
             properties: {
@@ -2228,6 +2239,7 @@
         mSrc.setData(target ? buildPolresSpotlightMask(target) : { type: "FeatureCollection", features: [] });
       }
       const vis = choroOn ? "visible" : "none";
+      const isNationalView = selPolda === "all";
       const hideOuterPolda = isSinglePolres || selPolda === "Jakarta Raya";
 
       if (map.getLayer("arsy-polres-mask")) {
@@ -2253,6 +2265,15 @@
         map.setLayoutProperty("arsy-poldas-plinth", "visibility", choroOn && map3dOn && mapTheme !== "route" && !hideOuterPolda ? "visible" : "none");
         map.setPaintProperty("arsy-poldas-plinth", "fill-extrusion-color", mapTheme === "dark" ? "#0f1e3a" : "#334155");
       }
+      if (map.getLayer("arsy-poldas-extrude")) {
+        // Full 38-province 3D choropleth at Nasional level (100% coast-to-coast coverage!) and subtle backdrop at non-Metro Polda level
+        const showPoldaFill = choroOn && (isNationalView || (!isSinglePolres && selPolda !== "Jakarta Raya"));
+        map.setLayoutProperty("arsy-poldas-extrude", "visibility", showPoldaFill ? "visible" : "none");
+        const pOp = isNationalView
+          ? (mapTheme === "route" ? 0.22 : (mapTheme === "dark" ? 0.78 : (mapTheme === "satellite" ? 0.54 : 0.72)))
+          : 0.22;
+        map.setPaintProperty("arsy-poldas-extrude", "fill-extrusion-opacity", pOp);
+      }
       if (map.getLayer("arsy-poldas-outline")) {
         map.setLayoutProperty("arsy-poldas-outline", "visibility", choroOn && !hideOuterPolda ? "visible" : "none");
         const lineCol = mapTheme === "dark" ? "#7dd3fc" : (mapTheme === "route" ? "#1e3a8a" : "#ffffff");
@@ -2263,16 +2284,16 @@
         ]);
       }
       if (map.getLayer("arsy-polres-extrude")) {
-        // In single-Polres tactical spotlight view, hide heavy 3D slab so city roads & landmarks shine clearly!
-        map.setLayoutProperty("arsy-polres-extrude", "visibility", choroOn && !isSinglePolres ? "visible" : "none");
-        const baseOp = mapTheme === "route" ? 0.2 : (mapTheme === "dark" ? 0.78 : (mapTheme === "satellite" ? 0.54 : 0.72));
+        // Show real ADM2 Polres 3D polygons when viewing a Polda; hide at Nasional (where full 38-province layer shines) & Single-Polres (tactical spotlight)
+        map.setLayoutProperty("arsy-polres-extrude", "visibility", choroOn && !isNationalView && !isSinglePolres ? "visible" : "none");
+        const baseOp = mapTheme === "route" ? 0.22 : (mapTheme === "dark" ? 0.8 : (mapTheme === "satellite" ? 0.58 : 0.74));
         map.setPaintProperty("arsy-polres-extrude", "fill-extrusion-opacity", baseOp);
       }
       if (map.getLayer("arsy-polres-outline")) {
-        map.setLayoutProperty("arsy-polres-outline", "visibility", choroOn && !isSinglePolres ? "visible" : "none");
-        map.setPaintProperty("arsy-polres-outline", "line-color", mapTheme === "dark" ? "rgba(186,230,253,0.48)" : (mapTheme === "route" ? "rgba(15,23,42,0.38)" : "rgba(15,23,42,0.28)"));
-        map.setPaintProperty("arsy-polres-outline", "line-width", ["case", ["==", ["get", "selected"], 1], 2.0, 0.75]);
-        map.setPaintProperty("arsy-polres-outline", "line-opacity", ["case", ["==", ["get", "dim"], 1], 0.16, 0.82]);
+        map.setLayoutProperty("arsy-polres-outline", "visibility", choroOn && !isNationalView && !isSinglePolres ? "visible" : "none");
+        map.setPaintProperty("arsy-polres-outline", "line-color", mapTheme === "dark" ? "rgba(255,255,255,0.62)" : (mapTheme === "route" ? "rgba(15,23,42,0.45)" : "rgba(255,255,255,0.72)"));
+        map.setPaintProperty("arsy-polres-outline", "line-width", ["case", ["==", ["get", "selected"], 1], 2.2, 1.1]);
+        map.setPaintProperty("arsy-polres-outline", "line-opacity", ["case", ["==", ["get", "dim"], 1], 0.16, 0.9]);
       }
       const routeVis = isSinglePolres ? "none" : "visible";
       ["arsy-routes-glow", "arsy-routes-casing", "arsy-routes-arteri", "arsy-routes-tol", "arsy-routes-rail", "arsy-routes-hubs"].forEach((id) => {
@@ -2383,9 +2404,21 @@
     }
 
     function amanRiskFor(name, yearFactor) {
-      const base = Object.prototype.hasOwnProperty.call(AMAN_RISK_FIXED, name)
-        ? AMAN_RISK_FIXED[name]
-        : 1.2 + (typeof safeScore === "function" ? safeScore(name) : 0.18) * 7.2;
+      let base;
+      if (Object.prototype.hasOwnProperty.call(AMAN_RISK_FIXED, name)) {
+        base = AMAN_RISK_FIXED[name];
+      } else {
+        const raw = typeof safeScore === "function" ? safeScore(name) : 0.18;
+        if (Math.abs(raw - 0.18) > 0.015) {
+          base = 1.15 + raw * 6.9;
+        } else {
+          // Varied deterministic demo score across all 4 tiers (Aman / Waspada / Siaga / Rawan) until real DB is connected
+          const h = polresHash("polda-aman|" + name);
+          const bands = [[0.92, 1.45], [1.78, 2.85], [3.18, 4.35], [4.72, 6.85]];
+          const b = bands[h % 4];
+          base = b[0] + (b[1] - b[0]) * (((h >> 3) % 100) / 100);
+        }
+      }
       return Math.round(base * (yearFactor || 1) * 100) / 100;
     }
 
@@ -3574,9 +3607,9 @@
               }
             });
             map.addLayer({
-              id: "arsy-polres-extrude",
+              id: "arsy-poldas-extrude",
               type: "fill-extrusion",
-              source: "arsy-polres",
+              source: "arsy-poldas",
               paint: {
                 "fill-extrusion-color": ["get", "fill"],
                 "fill-extrusion-height": ["get", "height"],
@@ -3584,6 +3617,53 @@
                 "fill-extrusion-opacity": 0.72,
                 "fill-extrusion-vertical-gradient": true
               }
+            });
+            map.addLayer({
+              id: "arsy-polres-extrude",
+              type: "fill-extrusion",
+              source: "arsy-polres",
+              paint: {
+                "fill-extrusion-color": ["get", "fill"],
+                "fill-extrusion-height": ["get", "height"],
+                "fill-extrusion-base": ["get", "plinthH"],
+                "fill-extrusion-opacity": 0.74,
+                "fill-extrusion-vertical-gradient": true
+              }
+            });
+            map.on("mousemove", "arsy-poldas-extrude", (e) => {
+              const selP = (document.getElementById("mapPolda") || {}).value || "all";
+              if (selP !== "all" || !e.features || !e.features.length) return;
+              const pName = (e.features[0].properties || {}).name;
+              if (!pName) return;
+              map.getCanvas().style.cursor = "pointer";
+              if (hoveredMapPolda !== pName) {
+                hoveredMapPolda = pName;
+                hoveredMapPolres = "";
+                styleMapBorders();
+                highlightTablePolda(pName);
+              }
+              placeMapBorderTip(e.originalEvent, pName, "");
+            });
+            map.on("mouseleave", "arsy-poldas-extrude", () => {
+              const selP = (document.getElementById("mapPolda") || {}).value || "all";
+              if (selP !== "all") return;
+              map.getCanvas().style.cursor = "";
+              if (hoveredMapPolda) {
+                hoveredMapPolda = "";
+                styleMapBorders();
+              }
+              highlightTablePolda("");
+              placeMapBorderTip(null, "");
+            });
+            map.on("click", "arsy-poldas-extrude", (e) => {
+              const selP = (document.getElementById("mapPolda") || {}).value || "all";
+              if (selP !== "all" || !e.features || !e.features.length) return;
+              if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest && e.originalEvent.target.closest(".arsy-pin-wrap, .arsy-ml-popup")) return;
+              const pName = (e.features[0].properties || {}).name;
+              const select = document.getElementById("mapPolda");
+              if (!pName || !select || select.disabled) return;
+              select.value = pName;
+              select.dispatchEvent(new Event("change", { bubbles: true }));
             });
             map.addLayer({
               id: "arsy-polres-outline",
