@@ -762,12 +762,13 @@
           if (!pBounds.isEmpty()) {
             const drawer = document.getElementById("mapDrawer");
             const rightPad = drawer && drawer.classList.contains("is-open") && window.innerWidth >= 900 ? 400 : 88;
+            const leftPad = window.innerWidth >= 900 ? 225 : 44;
             map.fitBounds(pBounds, {
-              padding: { top: 100, right: rightPad, bottom: 150, left: 215 },
-              pitch: map3dOn ? Math.max(36, map3dTilt) : 0,
-              bearing: map3dOn ? map3dRot : 0,
+              padding: { top: 112, right: rightPad, bottom: 162, left: leftPad },
+              pitch: map3dOn ? 28 : 0,
+              bearing: map3dOn ? -6 : 0,
               duration: 900,
-              maxZoom: 11.2
+              maxZoom: 12.6
             });
             return true;
           }
@@ -781,12 +782,13 @@
           if (!mBounds.isEmpty()) {
             const drawer = document.getElementById("mapDrawer");
             const rightPad = drawer && drawer.classList.contains("is-open") && window.innerWidth >= 900 ? 400 : 88;
+            const leftPad = window.innerWidth >= 900 ? 225 : 44;
             map.fitBounds(mBounds, {
-              padding: { top: 96, right: rightPad, bottom: 150, left: 215 },
+              padding: { top: 114, right: rightPad, bottom: 162, left: leftPad },
               pitch: map3dOn ? Math.max(36, map3dTilt) : 0,
               bearing: map3dOn ? map3dRot : 0,
               duration: 950,
-              maxZoom: 10.2
+              maxZoom: 10.6
             });
             return true;
           }
@@ -1394,6 +1396,74 @@
     };
 
     let rawPolresCacheKey = "";
+    let realPolresGeoMap = null;
+    let realPolresLoading = false;
+
+    function loadRealPolresGeo() {
+      if (realPolresGeoMap || realPolresLoading) return;
+      realPolresLoading = true;
+      fetch("img/sample/indonesia-polres.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!data || !Array.isArray(data.features)) return;
+          const dict = {};
+          data.features.forEach((f) => {
+            if (f && f.properties && f.properties.polres && f.geometry) {
+              dict[f.properties.polres] = f.geometry;
+            }
+          });
+          realPolresGeoMap = dict;
+          rawPolresCacheKey = "";
+          rawPolresGeo = null;
+          if (map && mapStyleLoaded && mapBorderReady) {
+            styleMapBorders();
+            const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+            const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
+            if (selPolda !== "all") {
+              fitPoldaGeo(selPolda, selPolres !== "all" ? selPolres : "");
+            }
+          }
+        })
+        .catch(() => { /* fallback to Voronoi */ });
+    }
+
+    function ringSignedArea(ring) {
+      let s = 0;
+      for (let i = 0; i < ring.length - 1; i += 1) {
+        s += (ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1]);
+      }
+      return s * 0.5;
+    }
+
+    function buildPolresSpotlightMask(feature) {
+      if (!feature || !feature.geometry) return { type: "FeatureCollection", features: [] };
+      const worldRing = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
+      const holes = [];
+      const addRing = (ring) => {
+        if (!Array.isArray(ring) || ring.length < 4) return;
+        const copy = ring.map((pt) => [pt[0], pt[1]]);
+        if (copy[0][0] !== copy[copy.length - 1][0] || copy[0][1] !== copy[copy.length - 1][1]) {
+          copy.push(copy[0]);
+        }
+        // World ring is CCW (+area); holes must be CW (-area)
+        if (ringSignedArea(copy) > 0) copy.reverse();
+        holes.push(copy);
+      };
+      if (feature.geometry.type === "Polygon") {
+        addRing(feature.geometry.coordinates[0]);
+      } else if (feature.geometry.type === "MultiPolygon") {
+        feature.geometry.coordinates.forEach((poly) => addRing(poly && poly[0]));
+      }
+      if (!holes.length) return { type: "FeatureCollection", features: [] };
+      return {
+        type: "FeatureCollection",
+        features: [{
+          type: "Feature",
+          properties: {},
+          geometry: { type: "Polygon", coordinates: [worldRing].concat(holes) }
+        }]
+      };
+    }
 
     function makeCirclePoly(cx, cy, rx, ry, steps) {
       const ring = [];
@@ -1407,8 +1477,10 @@
     }
 
     function buildPolresVoronoiGeo() {
+      loadRealPolresGeo();
       const kotaCount = (typeof masterCatalog !== "undefined" && masterCatalog && Array.isArray(masterCatalog.kota)) ? masterCatalog.kota.length : 0;
-      const cacheKey = (rawPoldaGeo && rawPoldaGeo.features ? rawPoldaGeo.features.length : 0) + ":" + kotaCount;
+      const realCount = realPolresGeoMap ? Object.keys(realPolresGeoMap).length : 0;
+      const cacheKey = (rawPoldaGeo && rawPoldaGeo.features ? rawPoldaGeo.features.length : 0) + ":" + kotaCount + ":" + realCount;
       if (rawPolresGeo && rawPolresCacheKey === cacheKey) return rawPolresGeo;
       if (!rawPoldaGeo || !rawPoldaGeo.features) return null;
       const features = [];
@@ -1421,7 +1493,21 @@
         const polda = f.properties ? f.properties.name : "";
         if (!polda || !f.geometry) return;
         const listed = typeof polresNamesFor === "function" ? polresNamesFor(polda) : [];
-        // Greater Jabodetabek (Polda Metro Jaya): build real-position Voronoi covering DKI + Depok + Bekasi + Tangerang + Tangsel + Kep. Seribu
+        // Prefer real Indonesian ADM2 Kabupaten/Kota administrative boundaries whenever loaded!
+        if (realPolresGeoMap && listed.length) {
+          const matched = listed.filter((n) => !!realPolresGeoMap[n]);
+          if (matched.length === listed.length) {
+            matched.forEach((name) => {
+              features.push({
+                type: "Feature",
+                properties: { polda, polres: name },
+                geometry: realPolresGeoMap[name]
+              });
+            });
+            return;
+          }
+        }
+        // Greater Jabodetabek (Polda Metro Jaya) fallback while ADM2 loads: build real-position Voronoi covering DKI + Depok + Bekasi + Tangerang + Tangsel + Kep. Seribu
         if (polda === "Jakarta Raya" && listed.length) {
           const mainland = listed.filter((n) => n !== "Kepulauan Seribu" && POLRES_COORDS[n]);
           for (let i = 0; i < mainland.length; i += 1) {
@@ -1600,11 +1686,335 @@
         .replace(/^Kabupaten\s+/i, "Kab. ");
     }
 
+    let scoreBadgeNodes = [];
+    let scoreBadgeRaf = 0;
+
+    function ensureBadgeOverlay() {
+      const canvas = document.getElementById("map");
+      if (!canvas) return null;
+      let overlay = document.getElementById("arsyBadgeOverlay");
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "arsyBadgeOverlay";
+        overlay.className = "arsy-badge-overlay";
+        overlay.innerHTML = "<svg class=\"arsy-badge-svg\" aria-hidden=\"true\"></svg><div class=\"arsy-badge-host\"></div>";
+        canvas.appendChild(overlay);
+      }
+      return {
+        overlay,
+        svg: overlay.querySelector(".arsy-badge-svg"),
+        host: overlay.querySelector(".arsy-badge-host")
+      };
+    }
+
     function clearScoreBadges() {
       scoreBadgeMarkers.forEach((m) => {
         try { m.remove(); } catch (_) {}
       });
       scoreBadgeMarkers = [];
+      scoreBadgeNodes = [];
+      const ov = document.getElementById("arsyBadgeOverlay");
+      if (ov) {
+        const svg = ov.querySelector(".arsy-badge-svg");
+        const host = ov.querySelector(".arsy-badge-host");
+        if (svg) svg.innerHTML = "";
+        if (host) host.innerHTML = "";
+      }
+    }
+
+    function geoNorthAnchor(geometry, fallback) {
+      if (!geometry || !geometry.coordinates) return fallback;
+      let minLng = 180, maxLng = -180, maxLat = -90;
+      const scan = (c) => {
+        if (!c || !c.length) return;
+        if (typeof c[0] === "number") {
+          if (c[0] < minLng) minLng = c[0];
+          if (c[0] > maxLng) maxLng = c[0];
+          if (c[1] > maxLat) maxLat = c[1];
+          return;
+        }
+        c.forEach(scan);
+      };
+      scan(geometry.coordinates);
+      if (maxLat < -89) return fallback;
+      return [(minLng + maxLng) * 0.5, maxLat];
+    }
+
+    function getMapSafeRect() {
+      const canvas = document.getElementById("map");
+      const cr = canvas ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+      let top = 16;
+      let bottom = cr.height - 16;
+      let left = 14;
+      let right = cr.width - 64;
+      const filters = document.getElementById("mapFilters");
+      if (filters) {
+        const r = filters.getBoundingClientRect();
+        if (r.height > 0) top = Math.max(top, r.bottom - cr.top + 10);
+      }
+      const modeBar = document.querySelector(".map-tools");
+      if (modeBar) {
+        const r = modeBar.getBoundingClientRect();
+        if (r.height > 0) top = Math.max(top, r.bottom - cr.top + 8);
+      }
+      const kpiDock = document.querySelector(".map-kpi-dock");
+      if (kpiDock) {
+        const r = kpiDock.getBoundingClientRect();
+        if (r.height > 0) bottom = Math.min(bottom, r.top - cr.top - 10);
+      }
+      const banner = document.getElementById("mapActivePillarBanner");
+      if (banner) {
+        const r = banner.getBoundingClientRect();
+        if (r.height > 0) bottom = Math.min(bottom, r.top - cr.top - 8);
+      }
+      const drawer = document.getElementById("mapDrawer");
+      if (drawer && drawer.classList.contains("is-open")) {
+        const r = drawer.getBoundingClientRect();
+        if (r.width > 0 && r.left - cr.left > 240) {
+          right = Math.min(right, r.left - cr.left - 14);
+        }
+      }
+      let legendBox = null;
+      const legend = document.getElementById("mapLegendWrap");
+      if (legend) {
+        const r = legend.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          legendBox = {
+            left: r.left - cr.left - 8,
+            top: r.top - cr.top - 8,
+            right: r.right - cr.left + 10,
+            bottom: r.bottom - cr.top + 8
+          };
+        }
+      }
+      return { left, top, right: Math.max(left + 140, right), bottom: Math.max(top + 80, bottom), width: cr.width, height: cr.height, legendBox };
+    }
+
+    function layoutScoreBadges() {
+      if (!map || !mapStyleLoaded || !scoreBadgeNodes.length) return;
+      const ui = ensureBadgeOverlay();
+      if (!ui || !ui.svg) return;
+      const safe = getMapSafeRect();
+      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
+      const isSinglePolres = selPolda !== "all" && selPolres !== "all";
+      const isPoldaView = selPolda !== "all" && selPolres === "all";
+
+      const boxes = scoreBadgeNodes.map((n) => {
+        const pt = map.project(n.item.lngLat);
+        const w = n.w || n.el.offsetWidth || 118;
+        const h = n.h || n.el.offsetHeight || 26;
+        n.w = w;
+        n.h = h;
+        return {
+          node: n,
+          ax: pt.x,
+          ay: pt.y,
+          x: pt.x,
+          y: isSinglePolres ? pt.y - 22 : pt.y,
+          w,
+          h,
+          visible: true
+        };
+      });
+
+      const clampBox = (b) => {
+        const hw = b.w * 0.5;
+        const hh = b.h * 0.5;
+        if (b.x < safe.left + hw) b.x = safe.left + hw;
+        if (b.x > safe.right - hw) b.x = safe.right - hw;
+        if (b.y < safe.top + hh) b.y = safe.top + hh;
+        if (b.y > safe.bottom - hh) b.y = safe.bottom - hh;
+        // Keep clear of bottom-left Keterangan Peta box: push cleanly right into open map area
+        if (safe.legendBox) {
+          const lb = safe.legendBox;
+          const ox = Math.min(b.x + hw, lb.right) - Math.max(b.x - hw, lb.left);
+          const oy = Math.min(b.y + hh, lb.bottom) - Math.max(b.y - hh, lb.top);
+          if (ox > 0 && oy > 0) {
+            if (lb.right + hw + 6 <= safe.right) {
+              b.x = lb.right + hw + 6;
+            } else if (lb.top - hh - 4 >= safe.top) {
+              b.y = lb.top - hh - 4;
+            }
+          }
+        }
+      };
+
+      const hitsLegend = (x, y, w, h) => {
+        if (!safe.legendBox) return false;
+        const lb = safe.legendBox;
+        return x + w * 0.5 > lb.left && x - w * 0.5 < lb.right && y + h * 0.5 > lb.top && y - h * 0.5 < lb.bottom;
+      };
+
+      const inSafe = (x, y, w, h) => (
+        x - w * 0.5 >= safe.left - 1 && x + w * 0.5 <= safe.right + 1 &&
+        y - h * 0.5 >= safe.top - 1 && y + h * 0.5 <= safe.bottom + 1 &&
+        !hitsLegend(x, y, w, h)
+      );
+
+      if (isSinglePolres) {
+        boxes.forEach((b) => {
+          b.y = b.ay - 26;
+          clampBox(b);
+        });
+      } else if (isPoldaView) {
+        // Pass 1: Pre-spread slightly along compass direction from group center so dense urban clusters (Jabodetabek) fan out naturally
+        let gx = 0, gy = 0;
+        boxes.forEach((b) => { gx += b.ax; gy += b.ay; });
+        gx /= boxes.length;
+        gy /= boxes.length;
+        boxes.forEach((b, idx) => {
+          const ang = Math.atan2(b.ay - gy, b.ax - gx);
+          const d = Math.hypot(b.ax - gx, b.ay - gy);
+          if (d < 36) {
+            const a = d > 1 ? ang : (idx / Math.max(1, boxes.length)) * Math.PI * 2 - Math.PI * 0.5;
+            b.x = b.ax + Math.cos(a) * 44;
+            b.y = b.ay + Math.sin(a) * 34;
+          }
+          clampBox(b);
+        });
+
+        const padX = 10;
+        const padY = 8;
+        for (let iter = 0; iter < 64; iter += 1) {
+          let moved = false;
+          for (let i = 0; i < boxes.length; i += 1) {
+            for (let j = i + 1; j < boxes.length; j += 1) {
+              const a = boxes[i];
+              const b = boxes[j];
+              const reqX = (a.w + b.w) * 0.5 + padX;
+              const reqY = (a.h + b.h) * 0.5 + padY;
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const ox = reqX - Math.abs(dx);
+              const oy = reqY - Math.abs(dy);
+              if (ox > 0 && oy > 0) {
+                moved = true;
+                if (oy <= ox * 0.9) {
+                  const s = dy === 0 ? (a.ay <= b.ay ? 1 : -1) : (dy > 0 ? 1 : -1);
+                  const push = oy * 0.56;
+                  a.y -= s * push;
+                  b.y += s * push;
+                } else {
+                  const s = dx === 0 ? (a.ax <= b.ax ? 1 : -1) : (dx > 0 ? 1 : -1);
+                  const push = ox * 0.56;
+                  a.x -= s * push;
+                  b.x += s * push;
+                }
+              }
+            }
+          }
+          if (iter < 28) {
+            const pull = 0.04;
+            boxes.forEach((b) => {
+              b.x += (b.ax - b.x) * pull;
+              b.y += (b.ay - b.y) * pull;
+            });
+          }
+          boxes.forEach(clampBox);
+          if (!moved && iter > 6) break;
+        }
+
+        // Pass 2: Mathematical Zero-Overlap Guarantee! Spiral-place any still-colliding pill into nearest open slot
+        const placed = [];
+        const collides = (x, y, w, h) => placed.some((p) => (
+          Math.abs(p.x - x) < (p.w + w) * 0.5 + 8 && Math.abs(p.y - y) < (p.h + h) * 0.5 + 6
+        ));
+        boxes.forEach((b) => {
+          if (inSafe(b.x, b.y, b.w, b.h) && !collides(b.x, b.y, b.w, b.h)) {
+            placed.push(b);
+            return;
+          }
+          let found = null;
+          let bestDist = Infinity;
+          const stepX = 32;
+          const stepY = 28;
+          const minX = safe.left + b.w * 0.5;
+          const maxX = safe.right - b.w * 0.5;
+          const minY = safe.top + b.h * 0.5;
+          const maxY = safe.bottom - b.h * 0.5;
+          for (let cy = minY; cy <= maxY; cy += stepY) {
+            for (let cx = minX; cx <= maxX; cx += stepX) {
+              if (!inSafe(cx, cy, b.w, b.h)) continue;
+              if (collides(cx, cy, b.w, b.h)) continue;
+              const d = Math.hypot(cx - b.ax, cy - b.ay);
+              if (d < bestDist) {
+                bestDist = d;
+                found = [cx, cy];
+              }
+            }
+          }
+          if (found) {
+            b.x = found[0];
+            b.y = found[1];
+            placed.push(b);
+          } else {
+            b.visible = false;
+          }
+        });
+      } else {
+        // Nasional view: strict greedy non-overlapping placement inside safe HUD bounds
+        const placed = [];
+        const padX = 8;
+        const padY = 6;
+        boxes.forEach((b) => {
+          const hw = b.w * 0.5;
+          const hh = b.h * 0.5;
+          if (b.ax - hw < safe.left || b.ax + hw > safe.right || b.ay - hh < safe.top || b.ay + hh > safe.bottom) {
+            b.visible = false;
+            return;
+          }
+          if (safe.legendBox) {
+            const lb = safe.legendBox;
+            if (b.ax + hw > lb.left && b.ax - hw < lb.right && b.ay + hh > lb.top && b.ay - hh < lb.bottom) {
+              b.visible = false;
+              return;
+            }
+          }
+          const hit = placed.some((p) => Math.abs(p.x - b.ax) < (p.w + b.w) * 0.5 + padX && Math.abs(p.y - b.ay) < (p.h + b.h) * 0.5 + padY);
+          if (hit) {
+            b.visible = false;
+            return;
+          }
+          b.x = b.ax;
+          b.y = b.ay;
+          placed.push(b);
+        });
+      }
+
+      const lines = [];
+      boxes.forEach((b) => {
+        if (!b.visible) {
+          b.node.el.style.display = "none";
+          return;
+        }
+        b.node.el.style.display = "";
+        const tx = Math.round(b.x - b.w * 0.5);
+        const ty = Math.round(b.y - b.h * 0.5);
+        b.node.el.style.transform = "translate3d(" + tx + "px," + ty + "px,0)";
+        const dist = Math.hypot(b.x - b.ax, b.y - b.ay);
+        const anchorInView = b.ax >= 4 && b.ax <= safe.width - 4 && b.ay >= 4 && b.ay <= safe.height - 4;
+        if ((isPoldaView || isSinglePolres) && dist > 10 && anchorInView) {
+          const hw = b.w * 0.5;
+          const hh = b.h * 0.5;
+          const ex = Math.max(b.x - hw, Math.min(b.x + hw, b.ax));
+          const ey = Math.max(b.y - hh, Math.min(b.y + hh, b.ay));
+          lines.push(
+            "<line x1=\"" + b.ax.toFixed(1) + "\" y1=\"" + b.ay.toFixed(1) + "\" x2=\"" + ex.toFixed(1) + "\" y2=\"" + ey.toFixed(1) + "\" stroke=\"rgba(7,20,51,0.58)\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+            + "<line x1=\"" + b.ax.toFixed(1) + "\" y1=\"" + b.ay.toFixed(1) + "\" x2=\"" + ex.toFixed(1) + "\" y2=\"" + ey.toFixed(1) + "\" stroke=\"rgba(255,255,255,0.88)\" stroke-width=\"1.4\" stroke-linecap=\"round\"/>"
+            + "<circle cx=\"" + b.ax.toFixed(1) + "\" cy=\"" + b.ay.toFixed(1) + "\" r=\"4\" fill=\"" + b.node.item.fill + "\" stroke=\"#ffffff\" stroke-width=\"1.6\"/>"
+          );
+        }
+      });
+      ui.svg.innerHTML = lines.join("");
+    }
+
+    function scheduleBadgeLayout() {
+      if (scoreBadgeRaf) return;
+      scoreBadgeRaf = requestAnimationFrame(() => {
+        scoreBadgeRaf = 0;
+        layoutScoreBadges();
+      });
     }
 
     function paintScoreBadges() {
@@ -1612,6 +2022,8 @@
       if (!map || !mapStyleLoaded || !window.maplibregl) return;
       const choroBox = document.getElementById("suppChoropleth");
       if (choroBox && !choroBox.checked) return;
+      const ui = ensureBadgeOverlay();
+      if (!ui || !ui.host) return;
       const scope = mapHudScope();
       const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
       const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
@@ -1644,8 +2056,10 @@
           if (!f.properties || f.properties.polda !== selPolda) return;
           const polres = f.properties.polres;
           if (selPolres !== "all" && polres !== selPolres) return;
-          const pos = POLRES_COORDS[polres] || geoFeatureCentroid(f.geometry);
-          if (!pos) return;
+          const centerPos = geoFeatureCentroid(f.geometry) || POLRES_COORDS[polres];
+          if (!centerPos) return;
+          // In single-Polres tactical view, anchor pill cleanly at northern border edge so downtown pins stay 100% clear!
+          const pos = selPolres !== "all" ? geoNorthAnchor(f.geometry, centerPos) : centerPos;
           const ev = polresPillarEval(hudRankPillar, selPolda, polres, scope.yearFactor);
           items.push({
             lngLat: pos,
@@ -1660,39 +2074,11 @@
           });
         });
       }
-      // Sort highest priority first and prevent overlapping badges in screen space
       items.sort((a, b) => (b.score || 0) - (a.score || 0));
-      const placed = [];
-      const minDx = selPolda === "all" ? 78 : 88;
-      const minDy = selPolda === "all" ? 24 : 24;
+      const frag = document.createDocumentFragment();
       items.forEach((it) => {
-        const pt = map.project(it.lngLat);
-        let offsetY = 0;
-        let offsetX = 0;
-        if (selPolda === "all") {
-          if (placed.some((p) => Math.abs(p.x - pt.x) < minDx && Math.abs(p.y - pt.y) < minDy)) return;
-        } else {
-          // Gentle deterministic nudge for dense urban Polres (e.g. Metro Jaya) so every label is readable
-          const tries = [
-            [0, 0], [0, -26], [0, 26], [-86, 0], [86, 0],
-            [-86, -26], [86, -26], [-86, 26], [86, 26], [0, -52], [0, 52]
-          ];
-          let chosen = null;
-          for (let t = 0; t < tries.length; t += 1) {
-            const cx = pt.x + tries[t][0];
-            const cy = pt.y + tries[t][1];
-            if (!placed.some((p) => Math.abs(p.x - cx) < minDx && Math.abs(p.y - cy) < minDy)) {
-              chosen = tries[t];
-              break;
-            }
-          }
-          if (!chosen) return;
-          offsetX = chosen[0];
-          offsetY = chosen[1];
-        }
-        placed.push({ x: pt.x + offsetX, y: pt.y + offsetY });
         const wrap = document.createElement("div");
-        wrap.className = "arsy-score-wrap";
+        wrap.className = "arsy-score-pos";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "arsy-score-badge" + (it.isPolres ? " is-polres" : "") + (it.isSelected ? " is-selected" : "");
@@ -1711,11 +2097,11 @@
           }
         });
         wrap.appendChild(btn);
-        const marker = new window.maplibregl.Marker({ element: wrap, anchor: "center", offset: [offsetX, offsetY] })
-          .setLngLat(it.lngLat)
-          .addTo(map);
-        scoreBadgeMarkers.push(marker);
+        frag.appendChild(wrap);
+        scoreBadgeNodes.push({ item: it, el: wrap, w: 0, h: 0 });
       });
+      ui.host.appendChild(frag);
+      layoutScoreBadges();
     }
 
     function buildEnrichedPolresGeo() {
@@ -1827,34 +2213,48 @@
       if (!map || !mapStyleLoaded || !mapBorderReady) return;
       const choroBox = document.getElementById("suppChoropleth");
       const choroOn = choroBox ? choroBox.checked : true;
+      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
       const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
+      const isSinglePolres = selPolda !== "all" && selPolres !== "all";
       const src = map.getSource("arsy-poldas");
       const data = buildEnrichedPoldaGeo();
       if (src && data) src.setData(data);
       const pSrc = map.getSource("arsy-polres");
       const pData = buildEnrichedPolresGeo();
       if (pSrc && pData) pSrc.setData(pData);
+      const mSrc = map.getSource("arsy-polres-mask");
+      if (mSrc) {
+        const target = isSinglePolres && pData && pData.features && pData.features.length ? pData.features[0] : null;
+        mSrc.setData(target ? buildPolresSpotlightMask(target) : { type: "FeatureCollection", features: [] });
+      }
       const vis = choroOn ? "visible" : "none";
-      ["arsy-polres-extrude", "arsy-polres-outline", "arsy-poldas-glow", "arsy-poldas-outline"].forEach((id) => {
-        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", vis);
-      });
-      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
-      const hideOuterPolda = selPolres !== "all" || selPolda === "Jakarta Raya";
+      const hideOuterPolda = isSinglePolres || selPolda === "Jakarta Raya";
+
+      if (map.getLayer("arsy-polres-mask")) {
+        map.setLayoutProperty("arsy-polres-mask", "visibility", choroOn && isSinglePolres ? "visible" : "none");
+        map.setPaintProperty("arsy-polres-mask", "fill-color", mapTheme === "dark" || mapTheme === "satellite" ? "#020617" : "#0f172a");
+        map.setPaintProperty("arsy-polres-mask", "fill-opacity", mapTheme === "dark" ? 0.44 : (mapTheme === "satellite" ? 0.36 : 0.2));
+      }
+      if (map.getLayer("arsy-polres-tactical-fill")) {
+        map.setLayoutProperty("arsy-polres-tactical-fill", "visibility", choroOn && isSinglePolres ? "visible" : "none");
+        map.setPaintProperty("arsy-polres-tactical-fill", "fill-opacity", mapTheme === "route" ? 0.12 : (mapTheme === "satellite" ? 0.2 : 0.16));
+      }
+      if (map.getLayer("arsy-polres-glow")) {
+        map.setLayoutProperty("arsy-polres-glow", "visibility", choroOn && isSinglePolres ? "visible" : "none");
+      }
+      if (map.getLayer("arsy-polres-tactical-line")) {
+        map.setLayoutProperty("arsy-polres-tactical-line", "visibility", choroOn && isSinglePolres ? "visible" : "none");
+        map.setPaintProperty("arsy-polres-tactical-line", "line-color", mapTheme === "dark" || mapTheme === "satellite" ? "#ffffff" : "#0b1f4a");
+      }
+      if (map.getLayer("arsy-poldas-glow")) {
+        map.setLayoutProperty("arsy-poldas-glow", "visibility", choroOn && !hideOuterPolda ? "visible" : "none");
+      }
       if (map.getLayer("arsy-poldas-plinth")) {
         map.setLayoutProperty("arsy-poldas-plinth", "visibility", choroOn && map3dOn && mapTheme !== "route" && !hideOuterPolda ? "visible" : "none");
         map.setPaintProperty("arsy-poldas-plinth", "fill-extrusion-color", mapTheme === "dark" ? "#0f1e3a" : "#334155");
       }
       if (map.getLayer("arsy-poldas-outline")) {
         map.setLayoutProperty("arsy-poldas-outline", "visibility", choroOn && !hideOuterPolda ? "visible" : "none");
-      }
-      if (map.getLayer("arsy-polres-extrude")) {
-        const baseOp = mapTheme === "route" ? 0.2 : (mapTheme === "dark" ? 0.78 : (mapTheme === "satellite" ? 0.54 : 0.72));
-        map.setPaintProperty("arsy-polres-extrude", "fill-extrusion-opacity", baseOp);
-      }
-      if (map.getLayer("arsy-polres-outline")) {
-        map.setPaintProperty("arsy-polres-outline", "line-color", mapTheme === "dark" ? "rgba(186,230,253,0.48)" : (mapTheme === "route" ? "rgba(15,23,42,0.38)" : "rgba(15,23,42,0.28)"));
-      }
-      if (map.getLayer("arsy-poldas-outline")) {
         const lineCol = mapTheme === "dark" ? "#7dd3fc" : (mapTheme === "route" ? "#1e3a8a" : "#ffffff");
         map.setPaintProperty("arsy-poldas-outline", "line-color", [
           "case",
@@ -1862,6 +2262,22 @@
           lineCol
         ]);
       }
+      if (map.getLayer("arsy-polres-extrude")) {
+        // In single-Polres tactical spotlight view, hide heavy 3D slab so city roads & landmarks shine clearly!
+        map.setLayoutProperty("arsy-polres-extrude", "visibility", choroOn && !isSinglePolres ? "visible" : "none");
+        const baseOp = mapTheme === "route" ? 0.2 : (mapTheme === "dark" ? 0.78 : (mapTheme === "satellite" ? 0.54 : 0.72));
+        map.setPaintProperty("arsy-polres-extrude", "fill-extrusion-opacity", baseOp);
+      }
+      if (map.getLayer("arsy-polres-outline")) {
+        map.setLayoutProperty("arsy-polres-outline", "visibility", choroOn && !isSinglePolres ? "visible" : "none");
+        map.setPaintProperty("arsy-polres-outline", "line-color", mapTheme === "dark" ? "rgba(186,230,253,0.48)" : (mapTheme === "route" ? "rgba(15,23,42,0.38)" : "rgba(15,23,42,0.28)"));
+        map.setPaintProperty("arsy-polres-outline", "line-width", ["case", ["==", ["get", "selected"], 1], 2.0, 0.75]);
+        map.setPaintProperty("arsy-polres-outline", "line-opacity", ["case", ["==", ["get", "dim"], 1], 0.16, 0.82]);
+      }
+      const routeVis = isSinglePolres ? "none" : "visible";
+      ["arsy-routes-glow", "arsy-routes-casing", "arsy-routes-arteri", "arsy-routes-tol", "arsy-routes-rail", "arsy-routes-hubs"].forEach((id) => {
+        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", routeVis);
+      });
       paintScoreBadges();
     }
 
@@ -2852,6 +3268,10 @@
       } else if (hudHelpActive && (hudHelpActive.startsWith("sum") || hudHelpActive === "rankMetric")) {
         closeHudHelp();
       }
+      if (typeof scheduleBadgeLayout === "function") {
+        scheduleBadgeLayout();
+        setTimeout(scheduleBadgeLayout, 280);
+      }
     }
 
     function bindMapHud() {
@@ -3082,6 +3502,53 @@
             map.addSource("arsy-polres", {
               type: "geojson",
               data: polresGeo || { type: "FeatureCollection", features: [] }
+            });
+            map.addSource("arsy-polres-mask", {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: [] }
+            });
+            map.addLayer({
+              id: "arsy-polres-mask",
+              type: "fill",
+              source: "arsy-polres-mask",
+              layout: { visibility: "none" },
+              paint: {
+                "fill-color": "#020617",
+                "fill-opacity": 0.36
+              }
+            });
+            map.addLayer({
+              id: "arsy-polres-tactical-fill",
+              type: "fill",
+              source: "arsy-polres",
+              layout: { visibility: "none" },
+              paint: {
+                "fill-color": ["get", "fill"],
+                "fill-opacity": 0.16
+              }
+            });
+            map.addLayer({
+              id: "arsy-polres-glow",
+              type: "line",
+              source: "arsy-polres",
+              layout: { visibility: "none" },
+              paint: {
+                "line-color": ["get", "fill"],
+                "line-width": 11,
+                "line-blur": 6,
+                "line-opacity": 0.72
+              }
+            });
+            map.addLayer({
+              id: "arsy-polres-tactical-line",
+              type: "line",
+              source: "arsy-polres",
+              layout: { visibility: "none", "line-join": "round", "line-cap": "round" },
+              paint: {
+                "line-color": "#ffffff",
+                "line-width": 2.4,
+                "line-opacity": 0.96
+              }
             });
             map.addLayer({
               id: "arsy-poldas-glow",
@@ -3941,8 +4408,14 @@
       };
       map.on("style.load", onStyleReady);
       map.on("load", onStyleReady);
+      map.on("move", () => {
+        if (mapBorderReady) scheduleBadgeLayout();
+      });
       map.on("moveend", () => {
-        if (mapBorderReady) paintScoreBadges();
+        if (mapBorderReady) layoutScoreBadges();
+      });
+      map.on("resize", () => {
+        if (mapBorderReady) scheduleBadgeLayout();
       });
       if (map.isStyleLoaded()) onStyleReady();
     }

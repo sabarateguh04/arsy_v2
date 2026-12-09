@@ -268,6 +268,9 @@
             if (typeof fitIndonesiaHome === "function" && (!session || roleLevel(session) === "nasional")) {
               const poldaVal = (document.getElementById("mapPolda") || {}).value || "all";
               if (poldaVal === "all") fitIndonesiaHome(false);
+              else if (typeof flyMapToFilter === "function") flyMapToFilter();
+            } else if (typeof flyMapToFilter === "function") {
+              flyMapToFilter();
             }
           }
         }, 200);
