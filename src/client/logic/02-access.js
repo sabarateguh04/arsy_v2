@@ -46,10 +46,12 @@
       accessRoles().forEach((role) => { grants[role] = {}; });
       menuCatalog().forEach((item) => {
         accessRoles().forEach((role) => {
-          if (role === "Eksekutif 1") grants[role][item.key] = (item.group !== "Data Master" && item.key !== "aktifitas") || item.key === "mobile" || item.key === "dokumen";
-          else if (role === "Eksekutif 2") grants[role][item.key] = ["viewMap", "viewKeselamatan", "viewKetertiban", "viewKelancaran", "mobile", "dokumen"].includes(item.key) || item.group === "Data Sekunder";
-          else if (role === "Eksekutif 3") grants[role][item.key] = ["viewMap", "viewKeselamatan", "viewKeamanan", "mobile", "dokumen"].includes(item.key);
-          else if (role === "Operator") grants[role][item.key] = item.key === "viewMap" || item.key === "viewKeselamatan" || item.key === "mobile" || item.key === "dokumen";
+          if (item.key === "mobile") {
+            grants[role][item.key] = role === "Operator";
+          } else if (role === "Eksekutif 1") grants[role][item.key] = (item.group !== "Data Master" && item.key !== "aktifitas") || item.key === "dokumen";
+          else if (role === "Eksekutif 2") grants[role][item.key] = ["viewMap", "viewKeselamatan", "viewKetertiban", "viewKelancaran", "dokumen"].includes(item.key) || item.group === "Data Sekunder";
+          else if (role === "Eksekutif 3") grants[role][item.key] = ["viewMap", "viewKeselamatan", "viewKeamanan", "dokumen"].includes(item.key);
+          else if (role === "Operator") grants[role][item.key] = item.key === "viewMap" || item.key === "viewKeselamatan" || item.key === "dokumen";
           else grants[role][item.key] = false;
         });
       });
@@ -65,14 +67,18 @@
         if (role === "Admin") return;
         defaults[role] = Object.assign(defaults[role] || {}, saved[role] || {});
       });
+      // Input Gangguan (tabel & form) strictly Operator-only regardless of saved DB grants
+      Object.keys(defaults).forEach((role) => {
+        if (defaults[role]) defaults[role].mobile = role === "Operator";
+      });
       menuGrants = defaults;
     }
 
     function canOpen(key) {
       if (!session) return false;
       if (key === "profile") return true;
+      if (key === "viewSurvey" || key === "mobile") return session.role === "Operator";
       if (key === "viewUsers" || key === "viewMenuAdmin" || key === "viewPublicAdmin" || key === "users" || key === "mrole" || key === "mjabatan" || key === "mprovinsi" || key === "mkota") return session.role === "Admin";
-      if (key === "viewSurvey") key = "mobile";
       if (key === "viewKompulir") key = "kompulir";
       if (key === "viewDokumen") key = "dokumen";
       if (session.role === "Admin") return true;
@@ -118,6 +124,7 @@
         const key = btn.getAttribute("data-primary-detail");
         setShown(btn, canOpen(key));
       });
+      setShown(document.getElementById("accountSurvey"), !!(session && session.role === "Operator"));
       setShown(document.getElementById("accountUsers"), admin);
     }
 

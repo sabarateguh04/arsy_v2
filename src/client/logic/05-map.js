@@ -1176,7 +1176,20 @@
       setText("mapLegendLabel", meta.label);
       setText("mapLegendLow", meta.low);
       setText("mapLegendHigh", meta.high);
-      setText("suppChoroDesc", meta.suppDesc);
+      const curPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      const curPolres = (document.getElementById("mapPolres") || {}).value || "all";
+      const suppBadge = document.querySelector(".supp-choro-wrap .supp-badge");
+      if (curPolres !== "all") {
+        setText("suppChoroDesc", "Zona " + meta.label + " · " + shortPolresName(curPolres));
+        if (suppBadge) suppBadge.textContent = "1";
+      } else if (curPolda !== "all") {
+        const pCount = typeof polresNamesFor === "function" ? polresNamesFor(curPolda).length : 0;
+        setText("suppChoroDesc", "Zona " + meta.label + " · " + (pCount ? pCount + " Polres" : mapBorderLabel(curPolda)));
+        if (suppBadge) suppBadge.textContent = String(pCount || 1);
+      } else {
+        setText("suppChoroDesc", meta.suppDesc);
+        if (suppBadge) suppBadge.textContent = "38";
+      }
       setText("suppRadarDesc", meta.radarDesc);
       const choroBox = document.getElementById("suppChoropleth");
       setText("summaryVizState", !choroBox || choroBox.checked ? meta.label : "Nonaktif");
@@ -2197,7 +2210,11 @@
       setText("hudHelpScale", info.scale);
       setText("hudHelpCompare", info.compare);
       const action = document.getElementById("hudHelpAction");
-      if (action) action.setAttribute("data-hud-view", info.view);
+      if (action) {
+        action.setAttribute("data-hud-view", info.view);
+        const canSee = typeof canOpen === "function" ? canOpen(info.view) : true;
+        action.style.display = canSee ? "" : "none";
+      }
 
       document.querySelectorAll("[data-hud-help]").forEach((btn) => {
         btn.classList.toggle("is-on", btn.getAttribute("data-hud-help") === key);
@@ -2332,7 +2349,12 @@
       };
 
       setText("hudAmanYear", String(scope.year));
-      setText("hudAmanTitle", scope.polda !== "all" ? "Top 10 Polres · " + place : "Top 10 Peringkat Wilayah");
+      const isKotaScoped = !!(session && roleLevel(session) === "kota" && session.kota);
+      setText("hudAmanTitle", isKotaScoped
+        ? "Wilayah Tugas · " + shortPolresName(session.kota)
+        : (scope.polda !== "all" ? "Top 10 Polres · " + mapBorderLabel(scope.polda) : "Top 10 Peringkat Wilayah"));
+      const sortBar = document.querySelector(".map-aman-sort");
+      if (sortBar) sortBar.style.display = isKotaScoped ? "none" : "";
       setText("hudAmanScore", hudDec(amanRisk, 1));
       const amanPill = document.getElementById("hudAmanStatus");
       if (amanPill) {
@@ -2645,13 +2667,18 @@
         compare: rankMeta.compare
       };
 
+      const scopedPolresList = (poldaName) => {
+        if (session && roleLevel(session) === "kota" && session.kota) return [session.kota];
+        return typeof polresNamesFor === "function" ? polresNamesFor(poldaName) : [];
+      };
+
       const list = document.getElementById("hudWilayah");
       if (list && typeof SAFE_POLDA !== "undefined") {
         const isPolres = scope.polda !== "all" && typeof polresNamesFor === "function";
         setText("hudWilayahUnit", isPolres ? "Polres" : "Polda");
         let rows = [];
         if (isPolres) {
-          const names = polresNamesFor(scope.polda);
+          const names = scopedPolresList(scope.polda);
           const pRisk = amanRiskFor(scope.polda, scope.yearFactor);
           const pHrvr = tertibRatioFor(scope.polda, scope.yearFactor);
           const pRow = SAFE_POLDA.find((item) => item.provinces.includes(scope.polda));
@@ -2858,7 +2885,12 @@
             map3dOn = true;
             map3dTilt = 42;
             map3dRot = -8;
-            fitIndonesiaHome(true);
+            const curPolda = (document.getElementById("mapPolda") || {}).value || "all";
+            if (curPolda !== "all" || (session && roleLevel(session) !== "nasional")) {
+              flyMapToFilter();
+            } else {
+              fitIndonesiaHome(true);
+            }
             applyMap3d();
           }
           return;
@@ -3140,12 +3172,14 @@
               const name = props.polda;
               const polresName = props.polres;
               const select = document.getElementById("mapPolda");
-              if (!name || !select || select.disabled) return;
-              if (select.value !== name) {
+              const polSel = document.getElementById("mapPolres");
+              if (!name || !select) return;
+              if (!select.disabled && select.value !== name) {
                 select.value = name;
                 select.dispatchEvent(new Event("change", { bubbles: true }));
+              } else if (select.disabled && select.value !== name) {
+                return;
               }
-              const polSel = document.getElementById("mapPolres");
               if (polresName && polSel && !polSel.disabled && [...polSel.options].some((o) => o.value === polresName)) {
                 polSel.value = polresName;
                 polSel.dispatchEvent(new Event("change", { bubbles: true }));
@@ -3466,11 +3500,22 @@
         obv: 0, kota: 0, perangkat: 0, rutin: 0
       };
       const jplCounts = { aktif: 0, liar: 0, ditutup: 0, flyover: 0, lain: 0 };
+      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
+      const markerMatchesFilter = (kota) => {
+        if (!markerAllowed(kota)) return false;
+        if (selPolres !== "all") return kota === selPolres;
+        if (selPolda !== "all") {
+          if (selPolda === "Jakarta Raya") return typeof METRO_KOTA !== "undefined" ? METRO_KOTA.includes(kota) : kotaPolda(kota) === selPolda;
+          return kotaPolda(kota) === selPolda;
+        }
+        return true;
+      };
       Object.entries(gisGroups).forEach(([kind, items]) => {
         const box = document.getElementById(GIS_IDS[kind]);
         const layerOn = box ? box.checked : false;
         items.forEach((item) => {
-          const allowed = markerAllowed(item.kota);
+          const allowed = markerMatchesFilter(item.kota);
           if (allowed) {
             counts[kind] = (counts[kind] || 0) + 1;
             if (kind === "jpl") {
@@ -4129,7 +4174,7 @@
         let rows = [];
         const isPolres = scope.polda !== "all" && typeof polresNamesFor === "function";
         if (isPolres) {
-          const names = polresNamesFor(scope.polda);
+          const names = (session && roleLevel(session) === "kota" && session.kota) ? [session.kota] : polresNamesFor(scope.polda);
           const parent = amanRiskFor(scope.polda, scope.yearFactor);
           rows = (names.length ? names : ["Semua"]).map((name) => {
             const seed = [...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
@@ -4291,7 +4336,7 @@
         let rows = [];
         const isPolres = scope.polda !== "all" && typeof polresNamesFor === "function";
         if (isPolres) {
-          const names = polresNamesFor(scope.polda);
+          const names = (session && roleLevel(session) === "kota" && session.kota) ? [session.kota] : polresNamesFor(scope.polda);
           const parent = tertibRatioFor(scope.polda, scope.yearFactor);
           rows = (names.length ? names : ["Semua"]).map((name) => {
             const seed = [...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
@@ -4474,7 +4519,7 @@
         let rows = [];
         const isPolres = scope.polda !== "all" && typeof polresNamesFor === "function";
         if (isPolres) {
-          const names = polresNamesFor(scope.polda);
+          const names = (session && roleLevel(session) === "kota" && session.kota) ? [session.kota] : polresNamesFor(scope.polda);
           const parent = lancarVcrFor(scope.polda, scope.yearFactor);
           rows = (names.length ? names : ["Semua"]).map((name) => {
             const seed = [...name].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);

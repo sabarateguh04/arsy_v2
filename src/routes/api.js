@@ -413,6 +413,10 @@ router.post("/reports", async (req, res) => {
     res.status(401).json({ error: "Masuk dulu." });
     return;
   }
+  if (user.role !== "Operator") {
+    res.status(403).json({ error: "Input gangguan hanya untuk akun Operator." });
+    return;
+  }
   const body = req.body || {};
   if (!text(body.giat, 80) || !dateYmd(body.kegiatanDate)) {
     res.status(400).json({ error: "Pilih jenis giat dan tanggal kegiatan." });

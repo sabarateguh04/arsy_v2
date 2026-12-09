@@ -816,10 +816,12 @@
         }
         select.value = session.kota;
         select.disabled = true;
+        if (typeof paintMapFilterCombo === "function") paintMapFilterCombo(select);
         return;
       }
       select.value = "all";
       select.disabled = value === "all";
+      if (typeof paintMapFilterCombo === "function") paintMapFilterCombo(select);
     }
 
     function fillMapFilters() {
@@ -837,7 +839,8 @@
           select.insertBefore(option, select.firstChild);
         }
         select.disabled = false;
-        if (!select.value) select.value = "all";
+        select.value = "all";
+        if (typeof paintMapFilterCombo === "function") paintMapFilterCombo(select);
         fillMapPolres();
         return;
       }
@@ -846,6 +849,7 @@
         const key = session.polda || poldaKey(session.provinsi) || "Jakarta Raya";
         if ([...select.options].some((option) => option.value === key)) select.value = key;
         select.disabled = true;
+        if (typeof paintMapFilterCombo === "function") paintMapFilterCombo(select);
         fillMapPolres();
       }
     }
