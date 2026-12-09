@@ -1676,7 +1676,7 @@
       if (name === "Kepulauan Riau") return "Kepri";
       return name
         .replace(/^Kalimantan /, "Kalt")
-        .replace(/^KaltBarat$/, "Kalbar").replace(/^KaltTimur$/, "Kaltim").replace(/^KaltSelatan$/, "Kalsel").replace(/^KaltTengah$/, "Kalteng").replace(/^KaltUtara$/, "Kalut")
+        .replace(/^KaltBarat$/, "Kalbar").replace(/^KaltTimur$/, "Kaltim").replace(/^KaltSelatan$/, "Kalsel").replace(/^KaltTengah$/, "Kalteng").replace(/^KaltUtara$/, "Kaltara")
         .replace(/^Sulawesi /, "Sul")
         .replace(/^SulSelatan$/, "Sulsel").replace(/^SulUtara$/, "Sulut").replace(/^SulTengah$/, "Sulteng").replace(/^SulTenggara$/, "Sultra").replace(/^SulBarat$/, "Sulbar")
         .replace(/^Sumatera /, "Sum").replace(/^Sumatra /, "Sum")
