@@ -5210,7 +5210,18 @@
         tag: "Operasi Zebra & Patuh",
         title: "Operasi Zebra 2026, Korlantas Tingkatkan Disiplin Berlalu Lintas",
         summary: "Korlantas Polri kembali menggelar Operasi Zebra 2026 secara nasional untuk menekan angka pelanggaran dan fatalitas melalui ETLE, disiplin helm SNI, sabuk pengaman, serta penindakan Zero ODOL.",
-        ref: "IRSMM · Sorotan Operasi Zebra & Patuh"
+        ref: "IRSMM · Sorotan Operasi Zebra & Patuh",
+        en: {
+          catLabel: "Seasonal Campaigns",
+          chip: "Seasonal Campaigns",
+          badgeLabel: "Operations",
+          date: "09 Dec 2026",
+          format: "National Operation",
+          tag: "Operation Zebra & Patuh",
+          title: "Operation Zebra 2026: National Traffic Corps Intensifies Road Compliance Enforcement",
+          summary: "Korlantas Polri launches Operation Zebra 2026 nationwide to curb high-risk violations and fatalities through ETLE automated enforcement, certified helmet and seatbelt compliance, and Zero ODOL inspections.",
+          ref: "IRSMM · National Traffic Operations Spotlight"
+        }
       },
       {
         id: "irsmm-2",
@@ -5228,7 +5239,18 @@
         tag: "Blind Spot & Prioritas",
         title: "Waspada Blind Spot! Kenali Area Tidak Terlihat di Sekitar Kendaraan",
         summary: "Materi infografis dan video singkat (reels) untuk pengendara motor, mobil, angkutan barang/ODOL, dan pejalan kaki: hindari titik buta kendaraan besar, taati prioritas simpang, dan patuhi kelengkapan berkendara.",
-        ref: "IRSMM Insight · Edukasi Visual & Aturan Lalu Lintas"
+        ref: "IRSMM Insight · Edukasi Visual & Aturan Lalu Lintas",
+        en: {
+          catLabel: "Visual Guides",
+          chip: "Visual Guides",
+          badgeLabel: "Education",
+          date: "08 Dec 2026",
+          format: "Reels · Safe Riding",
+          tag: "Blind Spots & Right-of-Way",
+          title: "Mind the Blind Spot: Navigating No-Visibility Zones Around Heavy Vehicles",
+          summary: "Visual guides and short reels tailored for motorcyclists, motorists, commercial freight operators, and pedestrians—highlighting heavy-vehicle blind spots, intersection right-of-way, and mandatory safety gear.",
+          ref: "IRSMM Insight · Visual Road Safety Education"
+        }
       },
       {
         id: "irsmm-3",
@@ -5246,7 +5268,18 @@
         tag: "Titik Rawan Laka",
         title: "Update Kondisi & Titik Rawan (Black Spot) Nasional: Tips Kewaspadaan Dini",
         summary: "Kenali koridor dan simpang rawan kecelakaan (Black Spot) berbasis pemetaan IRSMS sebelum berangkat. Kurangi kecepatan di segmen padat, jaga jarak aman, dan pastikan kondisi pengemudi serta kendaraan prima.",
-        ref: "IRSMM · Peta Informasi Black Spot IRSMS"
+        ref: "IRSMM · Peta Informasi Black Spot IRSMS",
+        en: {
+          catLabel: "Visual Guides",
+          chip: "Visual Guides",
+          badgeLabel: "Traffic Advisory",
+          date: "08 Dec 2026",
+          format: "Black Spot Map",
+          tag: "High-Risk Corridors",
+          title: "National Traffic & Black Spot Advisory: Pre-Trip Hazard Awareness",
+          summary: "Review IRSMS-mapped crash-prone corridors and intersections before traveling. Moderate speed through dense segments, maintain safe following distances, and ensure vehicle readiness.",
+          ref: "IRSMM · IRSMS Black Spot Intelligence"
+        }
       },
       {
         id: "irsmm-4",
@@ -5265,7 +5298,18 @@
         tag: "Ajakan Keselamatan",
         title: "Bersama Wujudkan Zero Accident, Utamakan Keselamatan di Jalan",
         summary: "Mewujudkan keselamatan berlalu lintas melalui edukasi dan informasi berbasis data IRSMS Korlantas Polri. Mari bangun budaya berkendara yang aman, tertib, dan saling menghormati menuju Zero Accident.",
-        ref: "IRSMM Korlantas Polri · Identitas & Ajakan Keselamatan"
+        ref: "IRSMM Korlantas Polri · Identitas & Ajakan Keselamatan",
+        en: {
+          catLabel: "Zero Accident",
+          chip: "Zero Accident",
+          badgeLabel: "Zero Accident",
+          date: "07 Dec 2026",
+          format: "Core Vision",
+          tag: "Safety Pledge",
+          title: "Advancing Toward Zero Accident: Putting Road Safety First Nationwide",
+          summary: "Building safer roads through data-driven education and public intelligence powered by IRSMS Korlantas Polri. Together, we cultivate a disciplined and courteous driving culture toward Zero Accident.",
+          ref: "IRSMM Korlantas Polri · Road Safety Vision"
+        }
       },
       {
         id: "irsmm-5",
@@ -5283,7 +5327,18 @@
         tag: "Operasi Ketupat & Lilin",
         title: "Pantauan Arus Operasi Ketupat & Operasi Lilin (Nataru): Jadwal One Way & Posko",
         summary: "Dapatkan pembaruan dinamis agenda nasional Operasi Ketupat dan Operasi Lilin langsung dari Korlantas Polri, termasuk jadwal rekayasa lalu lintas one way, contraflow, dan titik posko istirahat aman.",
-        ref: "IRSMM · Kampanye Musiman & Live Update Operasi"
+        ref: "IRSMM · Kampanye Musiman & Live Update Operasi",
+        en: {
+          catLabel: "Seasonal Campaigns",
+          chip: "Seasonal Campaigns",
+          badgeLabel: "Op. Lilin",
+          date: "07 Dec 2026",
+          format: "Live Operation Feed",
+          tag: "Ketupat & Year-End Ops",
+          title: "Operation Ketupat & Lilin Live Traffic Brief: One-Way Schemes & Rest Posts",
+          summary: "Follow real-time operational updates during national holiday travel surges—including one-way schedules, contraflow corridors, and designated emergency rest posts coordinated by Korlantas Polri.",
+          ref: "IRSMM · Seasonal Operations Live Feed"
+        }
       },
       {
         id: "irsmm-6",
@@ -5301,7 +5356,18 @@
         tag: "Statistik Keselamatan",
         title: "Infografis Data IRSMS: Tren Kecelakaan, Faktor Dominan & Usia Rentan",
         summary: "Data sistem IRSMS Korlantas Polri dirangkum menjadi infografis visual ringkas agar masyarakat mudah memahami pola kecelakaan, faktor human error yang dominan, serta perlindungan kelompok usia produktif.",
-        ref: "IRSMM · Infografis Data Keselamatan Jalan (IRSMS)"
+        ref: "IRSMM · Infografis Data Keselamatan Jalan (IRSMS)",
+        en: {
+          catLabel: "Visual Guides",
+          chip: "Visual Guides",
+          badgeLabel: "IRSMS Data",
+          date: "06 Dec 2026",
+          format: "IRSMS Infographic",
+          tag: "Safety Analytics",
+          title: "IRSMS Safety Insights: Crash Trends, Key Risk Factors & Vulnerable Age Groups",
+          summary: "Complex IRSMS datasets distilled into clear visual briefs highlighting national crash trends, primary human-factor causes, and targeted protection for high-exposure age groups.",
+          ref: "IRSMM · Data-Driven Road Safety Infographics"
+        }
       },
       {
         id: "irsmm-7",
@@ -5319,7 +5385,18 @@
         tag: "IRSMS Mobile Presisi",
         title: "Akses Cepat Pelaporan & Informasi Kecelakaan via IRSMS Mobile Presisi",
         summary: "Manfaatkan tombol pintas menuju konten edukasi terbaru, panduan aturan berkendara, serta layanan pelaporan dan informasi terintegrasi pada aplikasi IRSMS Mobile Presisi untuk penanganan cepat.",
-        ref: "IRSMM · Quick Action IRSMS Mobile Presisi"
+        ref: "IRSMM · Quick Action IRSMS Mobile Presisi",
+        en: {
+          catLabel: "Zero Accident",
+          chip: "Zero Accident",
+          badgeLabel: "IRSMS Mobile",
+          date: "05 Dec 2026",
+          format: "Quick Action",
+          tag: "IRSMS Mobile Presisi",
+          title: "Rapid Incident Reporting & Road Safety Guidance via IRSMS Mobile Presisi",
+          summary: "Access real-time safety advisories, regulatory guides, and integrated crash reporting directly through the IRSMS Mobile Presisi platform for faster emergency response.",
+          ref: "IRSMM · IRSMS Mobile Presisi Quick Access"
+        }
       },
       {
         id: "irsmm-8",
@@ -5337,7 +5414,18 @@
         tag: "Media Sosial IRSMM",
         title: "Kanal Resmi Instagram & YouTube IRSMM: Ikuti & Repost Kampanye Keselamatan",
         summary: "Terhubung langsung dengan kanal Instagram dan YouTube IRSMM Korlantas Polri untuk menonton reels edukasi terbaru, berinteraksi dalam diskusi keselamatan, serta ikut menyebarkan kampanye tertib lalu lintas.",
-        ref: "IRSMM · Integrasi Media Sosial Korlantas Polri"
+        ref: "IRSMM · Integrasi Media Sosial Korlantas Polri",
+        en: {
+          catLabel: "Seasonal Campaigns",
+          chip: "Seasonal Campaigns",
+          badgeLabel: "Social Feed",
+          date: "04 Dec 2026",
+          format: "Instagram & YouTube",
+          tag: "Official IRSMM Channels",
+          title: "Official IRSMM Instagram & YouTube: Engage & Amplify Road Safety Campaigns",
+          summary: "Connect with official Korlantas Polri IRSMM channels for daily safety reels, live discussions, and shareable public awareness campaigns.",
+          ref: "IRSMM · Official Social Media Integration"
+        }
       },
       {
         id: "irsmm-9",
@@ -5355,7 +5443,18 @@
         tag: "Budaya Selamat",
         title: "Komitmen Zero Accident: Cek Kendaraan & Istirahat Setiap 2–3 Jam Perjalanan",
         summary: "Kelelahan (microsleep) dan kelalaian persiapan kendaraan menjadi pemicu utama fatalitas di jalan tol maupun arteri. Pastikan istirahat cukup, periksa rem, ban, lampu, dan utamakan selamat sampai tujuan.",
-        ref: "IRSMM · Panduan Keselamatan Menuju Zero Accident"
+        ref: "IRSMM · Panduan Keselamatan Menuju Zero Accident",
+        en: {
+          catLabel: "Zero Accident",
+          chip: "Zero Accident",
+          badgeLabel: "Road Safety",
+          date: "03 Dec 2026",
+          format: "Driver Guide",
+          tag: "Safety Culture",
+          title: "Zero Accident Commitment: Pre-Drive Checks & Mandatory Rest Every 2–3 Hours",
+          summary: "Driver fatigue (microsleep) and skipped vehicle inspections remain leading contributors to highway fatalities. Take scheduled breaks, inspect brakes, tires, and lighting, and prioritize arriving safely.",
+          ref: "IRSMM · Safe Driving Guidelines"
+        }
       }
     ];
 
@@ -5364,16 +5463,24 @@
     let nfCat = "all";
     let nfHeroIdx = 0;
     let nfExpanded = false;
+    let irsmmActivePopId = null;
+
+    function irsmmLoc(item) {
+      if (!item) return item;
+      const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
+      return isEn && item.en ? Object.assign({}, item, item.en) : item;
+    }
 
     function renderNewsFeedPanel() {
       const heroEl = document.getElementById("nfHero");
       const listEl = document.getElementById("nfList");
       if (!heroEl || !listEl) return;
+      const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
       const pool = nfCat === "all" ? IRSMM_INSIGHTS : IRSMM_INSIGHTS.filter((row) => row.cat === nfCat);
       const items = pool.length ? pool : IRSMM_INSIGHTS;
       const safeIdx = ((nfHeroIdx % items.length) + items.length) % items.length;
-      const hero = items[safeIdx];
-      const others = items.filter((row) => row.id !== hero.id);
+      const hero = irsmmLoc(items[safeIdx]);
+      const others = items.filter((row) => row.id !== hero.id).map(irsmmLoc);
       const shown = nfExpanded ? others : others.slice(0, 3);
 
       heroEl.dataset.irsmmId = hero.id;
@@ -5387,7 +5494,7 @@
         +   "<h4 class=\"nf-hero-title\">" + esc(hero.title) + "</h4>"
         +   "<p class=\"nf-hero-excerpt\">" + esc(hero.summary) + "</p>"
         + "</div>"
-        + "<button type=\"button\" class=\"nf-hero-next\" id=\"nfHeroNext\" aria-label=\"Berita utama berikutnya\" title=\"Berita berikutnya\">"
+        + "<button type=\"button\" class=\"nf-hero-next\" id=\"nfHeroNext\" aria-label=\"" + (isEn ? "Next featured story" : "Berita utama berikutnya") + "\" title=\"" + (isEn ? "Next story" : "Berita berikutnya") + "\">"
         +   "<i class=\"fa-solid fa-chevron-right\"></i>"
         + "</button>";
 
@@ -5412,8 +5519,8 @@
       if (allBtn) {
         allBtn.classList.toggle("is-expanded", nfExpanded);
         allBtn.innerHTML = nfExpanded
-          ? "Ringkas <i class=\"fa-solid fa-chevron-up\"></i>"
-          : "Lihat Semua <i class=\"fa-solid fa-arrow-right\"></i>";
+          ? (isEn ? "Collapse" : "Ringkas") + " <i class=\"fa-solid fa-chevron-up\"></i>"
+          : (isEn ? "View All" : "Lihat Semua") + " <i class=\"fa-solid fa-arrow-right\"></i>";
       }
     }
 
@@ -5450,10 +5557,11 @@
     function renderIrsmmTicker() {
       const track = document.getElementById("irsmmTrack");
       if (!track) return;
+      const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
       const list = irsmmCat === "all" ? IRSMM_INSIGHTS : IRSMM_INSIGHTS.filter((item) => item.cat === irsmmCat);
-      const items = list.length ? list : IRSMM_INSIGHTS;
+      const items = (list.length ? list : IRSMM_INSIGHTS).map(irsmmLoc);
       const buildChunk = () => items.map((item) => (
-        "<button type=\"button\" class=\"irsmm-item\" data-irsmm-id=\"" + esc(item.id) + "\" title=\"Klik untuk baca ringkasan berita\">"
+        "<button type=\"button\" class=\"irsmm-item\" data-irsmm-id=\"" + esc(item.id) + "\" title=\"" + (isEn ? "Click to read brief" : "Klik untuk baca ringkasan berita") + "\">"
         + "<span class=\"irsmm-chip is-" + esc(item.cat) + "\"><i class=\"fa-solid " + esc(item.icon) + "\"></i>" + esc(item.chip) + "</span>"
         + "<span class=\"irsmm-fmt\"><i class=\"fa-solid " + esc(item.fmtIcon) + "\"></i>" + esc(item.format) + "</span>"
         + "<span class=\"irsmm-headline\">" + esc(item.title) + "</span>"
@@ -5477,9 +5585,11 @@
     }
 
     function openIrsmmPopover(id) {
-      const item = IRSMM_INSIGHTS.find((row) => row.id === id);
+      const raw = IRSMM_INSIGHTS.find((row) => row.id === id);
       const pop = document.getElementById("irsmmPopover");
-      if (!item || !pop) return;
+      if (!raw || !pop) return;
+      irsmmActivePopId = id;
+      const item = irsmmLoc(raw);
       const catEl = document.getElementById("irsmmPopCat");
       if (catEl) {
         catEl.className = "irsmm-chip is-" + item.cat;
@@ -5498,9 +5608,17 @@
       pop.classList.remove("hidden-section");
     }
 
+    function refreshIrsmmPopover() {
+      const pop = document.getElementById("irsmmPopover");
+      if (irsmmActivePopId && pop && !pop.classList.contains("hidden-section")) {
+        openIrsmmPopover(irsmmActivePopId);
+      }
+    }
+
     function closeIrsmmPopover() {
       const pop = document.getElementById("irsmmPopover");
       if (pop) pop.classList.add("hidden-section");
+      irsmmActivePopId = null;
     }
 
     function initIrsmmTicker() {

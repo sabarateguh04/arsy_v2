@@ -54,7 +54,8 @@
       const pad = (value) => String(value).padStart(2, "0");
       clock.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
       if (date) {
-        date.textContent = now.toLocaleDateString("id-ID", { day: "2-digit", month: "short" }).replace(".", "");
+        const locale = (typeof window.arsyIsEn === "function" && window.arsyIsEn()) ? "en-GB" : "id-ID";
+        date.textContent = now.toLocaleDateString(locale, { day: "2-digit", month: "short" }).replace(".", "");
       }
     }
 

@@ -1,5 +1,6 @@
 [
   "01-shared.js",
+  "01b-i18n.js",
   "02-access.js",
   "03-navigation.js",
   "04-survey.js",

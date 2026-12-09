@@ -18,10 +18,36 @@
         <div class="relative ml-auto flex items-center gap-2 sm:gap-3">
           <div class="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 md:flex">
             <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></span>
-            <span class="text-[11px] font-semibold tracking-wide text-emerald-200">Siaga</span>
+            <span class="text-[11px] font-semibold tracking-wide text-emerald-200">Online</span>
             <span class="h-3 w-px bg-white/15"></span>
             <span id="opsClock" class="text-sm font-semibold tabular-nums">—</span>
             <span id="opsDate" class="text-[11px] text-white/55">—</span>
+          </div>
+          <div class="relative">
+            <button type="button" id="langBtn" class="lang-btn" aria-label="Pilih bahasa / Select language" aria-haspopup="menu" aria-expanded="false" title="Bahasa / Language">
+              <span id="langBtnFlag" class="lang-flag"></span>
+              <span id="langBtnCode" class="lang-code">ID</span>
+              <i class="fa-solid fa-chevron-down text-[9px] text-white/70"></i>
+            </button>
+            <div id="langMenu" class="lang-menu hidden" role="menu" aria-label="Language selection">
+              <p class="lang-menu-head">Bahasa / Language</p>
+              <button type="button" class="lang-opt is-active" data-lang-opt="id" role="menuitemradio" aria-checked="true">
+                <span class="lang-flag" data-lang-flag="id"></span>
+                <span class="lang-opt-text">
+                  <strong>Bahasa Indonesia</strong>
+                  <small>Indonesia · Nasional</small>
+                </span>
+                <i class="fa-solid fa-check lang-check" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="lang-opt" data-lang-opt="en" role="menuitemradio" aria-checked="false">
+                <span class="lang-flag" data-lang-flag="en"></span>
+                <span class="lang-opt-text">
+                  <strong>English</strong>
+                  <small>International · Executive</small>
+                </span>
+                <i class="fa-solid fa-check lang-check" aria-hidden="true"></i>
+              </button>
+            </div>
           </div>
           <div class="relative">
             <button type="button" id="accountBtn" class="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1 pl-1 pr-2.5 hover:bg-white/15" aria-label="Akun" aria-expanded="false">
