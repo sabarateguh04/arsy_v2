@@ -11,12 +11,11 @@
     const EN_EXACT = {
       /* Header & Account */
       "Online": "Online",
-      "Kembali ke Peta Utama": "Return to Command Map",
-      "Kembali ke Peta": "Back to Map",
-      "Kembali ke peta": "Back to Map",
+      "Kembali ke Beranda": "Back to Home",
+      "Kembali ke beranda": "Back to Home",
       "Profil": "Profile",
       "Identitas, peran, dan cakupan": "Identity, role & jurisdiction",
-      "Input Gangguan": "Incident Reporting",
+      "Data Gangguan": "Incident Data",
       "Tabel & form laporan gangguan": "Field incident log & submission form",
       "User Management": "User Management",
       "Kelola akun dan peran": "Manage user accounts & permissions",
@@ -199,7 +198,6 @@
       "Batas rawan (keamanan menurun)": "Critical threshold (elevated risk)",
 
       /* Field Incident Reporting (Survey) */
-      "Input Data Gangguan": "Field Incident Reporting",
       "Laporan PG, AG, dan GN dari petugas di lapangan. Data mengikuti akun yang sedang masuk.": "Live PG, AG, and GN field reports scoped to the active operator's jurisdiction.",
       "Tambah laporan": "New Report",
       "Hasil laporan": "Submitted Reports",
