@@ -654,19 +654,22 @@
       if (typeof map.resize === "function") map.resize();
       const box = map.getContainer ? map.getContainer().getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
       const wide = box.width > 1100;
+      const newsOpen = Boolean(document.getElementById("newsFeedPanel")?.classList.contains("is-open"));
+      const drawerOpen = Boolean(document.getElementById("mapDrawer")?.classList.contains("is-open"));
+      const rightPad = wide ? (drawerOpen ? 426 : (newsOpen ? 392 : 84)) : 28;
       map.fitBounds(
         [[94.8, -11.2], [141.2, 6.2]],
         {
           padding: {
-            top: 80,
-            bottom: wide ? 152 : 208,
-            left: wide ? 218 : 28,
-            right: wide ? 78 : 28
+            top: 78,
+            bottom: wide ? 160 : 212,
+            left: wide ? 206 : 24,
+            right: rightPad
           },
           pitch: map3dOn ? map3dTilt : 0,
           bearing: map3dOn ? map3dRot : 0,
-          duration: animate ? 850 : 0,
-          maxZoom: 5.15
+          duration: animate ? 720 : 0,
+          maxZoom: 5.05
         }
       );
     }
@@ -817,7 +820,7 @@
 
     let mapBorderReady = false;
     let mapStyleLoaded = false;
-    let map3dOn = true;
+    let map3dOn = false;
     let map3dTilt = 42;
     let map3dRot = -8;
 
@@ -961,7 +964,7 @@
       tip.style.top = Math.max(8, top) + "px";
     }
 
-    let mapTheme = "light";
+    let mapTheme = "dark";
 
     const MAP_STYLES = {
       light: [
@@ -1068,31 +1071,31 @@
           {
             id: "bg-ocean",
             type: "background",
-            paint: { "background-color": "#d4e4f4" }
+            paint: { "background-color": mapTheme === "dark" ? "#060d1b" : "#d4e4f4" }
           },
           {
             id: "layer-base-light",
             type: "raster",
             source: "base-light",
-            layout: { visibility: "visible" }
+            layout: { visibility: mapTheme === "light" ? "visible" : "none" }
           },
           {
             id: "layer-base-light-ref",
             type: "raster",
             source: "base-light-ref",
-            layout: { visibility: "visible" }
+            layout: { visibility: mapTheme === "light" ? "visible" : "none" }
           },
           {
             id: "layer-base-dark",
             type: "raster",
             source: "base-dark",
-            layout: { visibility: "none" }
+            layout: { visibility: mapTheme === "dark" ? "visible" : "none" }
           },
           {
             id: "layer-base-dark-ref",
             type: "raster",
             source: "base-dark-ref",
-            layout: { visibility: "none" }
+            layout: { visibility: mapTheme === "dark" ? "visible" : "none" }
           },
           {
             id: "layer-base-sat",
@@ -1789,6 +1792,13 @@
         const r = newsPanel.getBoundingClientRect();
         if (r.width > 0 && r.left - cr.left > 240) {
           right = Math.min(right, r.left - cr.left - 14);
+        }
+      }
+      const zoomStack = document.querySelector(".map-zoom-stack");
+      if (zoomStack) {
+        const r = zoomStack.getBoundingClientRect();
+        if (r.width > 0 && r.left - cr.left > 240) {
+          right = Math.min(right, r.left - cr.left - 12);
         }
       }
       let legendBox = null;
@@ -3295,19 +3305,25 @@
     function setMapDrawer(open) {
       const drawer = document.getElementById("mapDrawer");
       const toggle = document.getElementById("mapDrawerToggle");
+      const hud = document.getElementById("mapHud");
       if (!drawer) return;
       drawer.classList.toggle("is-open", open);
       drawer.setAttribute("aria-hidden", open ? "false" : "true");
+      if (hud) hud.classList.toggle("has-drawer-open", open);
       if (toggle) {
         toggle.classList.toggle("is-on", open);
         toggle.setAttribute("aria-expanded", open ? "true" : "false");
       }
       if (open) {
-        if (typeof setNewsFeedOpen === "function") setNewsFeedOpen(false);
+        if (typeof setNewsFeedOpen === "function") setNewsFeedOpen(false, true);
         closeHudHelp();
         requestAnimationFrame(syncAllSlidingPills);
       } else if (hudHelpActive && (hudHelpActive.startsWith("sum") || hudHelpActive === "rankMetric")) {
         closeHudHelp();
+      }
+      if (map && mapStyleLoaded && (!session || roleLevel(session) === "nasional")) {
+        const poldaVal = (document.getElementById("mapPolda") || {}).value || "all";
+        if (poldaVal === "all") fitIndonesiaHome(true);
       }
       if (typeof scheduleBadgeLayout === "function") {
         scheduleBadgeLayout();
@@ -4485,6 +4501,7 @@
         if (mapStyleLoaded) return;
         mapStyleLoaded = true;
         applyMapTheme(mapTheme);
+        applyMap3d();
         paintMapBorders();
         paintGisMarkers();
         applyMapScope();
@@ -5400,10 +5417,11 @@
       }
     }
 
-    function setNewsFeedOpen(open) {
+    function setNewsFeedOpen(open, silentRefit) {
       const panel = document.getElementById("newsFeedPanel");
       const hud = document.getElementById("mapHud");
       const brandBtn = document.getElementById("irsmmBrandBtn");
+      const topBtn = document.getElementById("newsFeedToggle");
       if (!panel) return;
       if (open) {
         const drawer = document.getElementById("mapDrawer");
@@ -5415,6 +5433,14 @@
       panel.setAttribute("aria-hidden", open ? "false" : "true");
       if (hud) hud.classList.toggle("has-news-open", open);
       if (brandBtn) brandBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (topBtn) {
+        topBtn.classList.toggle("is-on", open);
+        topBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      if (!silentRefit && map && mapStyleLoaded && (!session || roleLevel(session) === "nasional")) {
+        const poldaVal = (document.getElementById("mapPolda") || {}).value || "all";
+        if (poldaVal === "all") fitIndonesiaHome(true);
+      }
       if (typeof scheduleBadgeLayout === "function") {
         scheduleBadgeLayout();
         setTimeout(scheduleBadgeLayout, 280);
@@ -5484,7 +5510,15 @@
       renderIrsmmTicker();
       renderNewsFeedPanel();
       if (window.innerWidth >= 1180) {
-        setNewsFeedOpen(true);
+        setNewsFeedOpen(true, true);
+      }
+
+      const topNewsBtn = document.getElementById("newsFeedToggle");
+      if (topNewsBtn) {
+        topNewsBtn.addEventListener("click", () => {
+          const panel = document.getElementById("newsFeedPanel");
+          setNewsFeedOpen(!(panel && panel.classList.contains("is-open")));
+        });
       }
 
       ticker.addEventListener("click", (event) => {

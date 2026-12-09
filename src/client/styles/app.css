@@ -656,7 +656,7 @@
 .map-zoom-stack {
   position: absolute;
   right: 1rem;
-  bottom: 7.2rem;
+  bottom: 9.25rem;
   left: auto;
   z-index: 18;
   display: flex;
@@ -664,14 +664,14 @@
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 0.75rem;
-  background: rgba(255, 255, 255, 0.56);
+  background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(14px) saturate(165%);
-  box-shadow: 0 10px 24px rgba(7, 20, 51, 0.14);
+  box-shadow: 0 10px 24px rgba(7, 20, 51, 0.18);
 }
 .map-zoom-stack button {
   display: grid;
-  width: 2.1rem;
-  height: 2.1rem;
+  width: 1.95rem;
+  height: 1.95rem;
   place-items: center;
   border: 0;
   background: transparent;
@@ -1248,21 +1248,21 @@
 .hud-help-action:hover { background: #16376b; }
 .map-drawer {
   position: absolute;
-  top: 4.1rem;
+  top: 4rem;
   right: 1rem;
-  bottom: 7.4rem;
+  bottom: 9.25rem;
   z-index: 30;
-  width: 23.5rem;
+  width: 22.8rem;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   padding: 0.9rem;
   border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 1.05rem;
-  background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(14px) saturate(165%);
-  -webkit-backdrop-filter: blur(14px) saturate(165%);
-  box-shadow: 0 22px 48px rgba(7, 20, 51, 0.16);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  box-shadow: 0 22px 48px rgba(7, 20, 51, 0.24);
   color: #071433;
 }
 .map-drawer-head {
@@ -4149,20 +4149,48 @@
     }
 
     /* ===== Floating Berita & Kampanye News Card Panel ===== */
+    .map-news-btn {
+      position: relative;
+    }
+    .map-news-btn .news-btn-dot {
+      display: inline-block;
+      padding: 0 !important;
+      min-width: 0 !important;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #f97316;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.28);
+      flex: none;
+      transition: opacity 150ms ease, transform 150ms ease, width 150ms ease;
+    }
+    .map-news-btn.is-on {
+      background: linear-gradient(135deg, #0d5bd9 0%, #1d70f0 100%);
+      border-color: rgba(147, 197, 253, 0.55);
+      box-shadow: 0 10px 24px rgba(13, 91, 217, 0.34);
+    }
+    .map-news-btn.is-on .news-btn-dot {
+      opacity: 0;
+      transform: scale(0);
+      width: 0;
+      margin-left: -0.35rem;
+    }
     .map-zoom-stack {
       transition: right 260ms cubic-bezier(0.16, 1, 0.3, 1);
     }
     #mapHud.has-news-open .map-zoom-stack {
-      right: 22.6rem;
+      right: 22.35rem;
+    }
+    #mapHud.has-drawer-open .map-zoom-stack {
+      right: 24.45rem;
     }
     .news-feed-panel {
       position: absolute;
       top: 4rem;
       right: 1rem;
-      bottom: 8.5rem;
+      bottom: 9.25rem;
       z-index: 23;
-      width: 21rem;
-      max-height: 32.2rem;
+      width: 20.6rem;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -4170,7 +4198,7 @@
       border: 1px solid rgba(255, 255, 255, 0.88);
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(18px) saturate(175%);
-      box-shadow: 0 20px 46px rgba(7, 20, 51, 0.24), 0 2px 10px rgba(7, 20, 51, 0.08);
+      box-shadow: 0 20px 46px rgba(7, 20, 51, 0.28), 0 2px 10px rgba(7, 20, 51, 0.1);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -4300,7 +4328,7 @@
       position: relative;
       border-radius: 0.85rem;
       overflow: hidden;
-      min-height: 8.6rem;
+      min-height: 7.9rem;
       background: #0b1f4a;
       box-shadow: 0 8px 20px rgba(7, 20, 51, 0.16);
       cursor: pointer;
@@ -4322,8 +4350,8 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      min-height: 8.6rem;
-      padding: 0.65rem 2.3rem 0.65rem 0.74rem;
+      min-height: 7.9rem;
+      padding: 0.58rem 2.2rem 0.58rem 0.7rem;
       background: linear-gradient(180deg, rgba(7, 20, 51, 0.08) 0%, rgba(7, 20, 51, 0.62) 48%, rgba(7, 20, 51, 0.96) 100%);
       color: #ffffff;
     }

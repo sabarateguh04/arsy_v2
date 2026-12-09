@@ -1,4 +1,4 @@
-<section id="viewMap" data-view class="absolute inset-0">
+        <section id="viewMap" data-view class="absolute inset-0 is-dark">
           <div id="map" class="absolute inset-0"></div>
           <p id="mapError" class="hidden-section absolute inset-x-4 top-16 z-20 rounded-lg bg-white px-4 py-3 text-sm text-slate-700 shadow-lg">Peta Google belum bisa dimuat. Periksa kunci API dan izin domain-nya.</p>
           <div id="mapBorderTip"></div>
@@ -47,14 +47,19 @@
           <div id="mapHud">
             <div class="map-tools">
               <div class="map-theme-switch" role="group" aria-label="Gaya peta">
-                <button type="button" data-map-theme="light" class="is-on">Terang</button>
-                <button type="button" data-map-theme="dark">Gelap</button>
+                <button type="button" data-map-theme="light">Terang</button>
+                <button type="button" data-map-theme="dark" class="is-on">Gelap</button>
                 <button type="button" data-map-theme="satellite">Satelit</button>
                 <button type="button" data-map-theme="route">Route Maps</button>
               </div>
-              <button type="button" id="map3dToggle" class="map-3d-btn is-on" aria-pressed="true" title="Aktifkan atau matikan tampilan peta 3D">
+              <button type="button" id="map3dToggle" class="map-3d-btn" aria-pressed="false" title="Aktifkan atau matikan tampilan peta 3D">
                 <i class="fa-solid fa-cubes"></i>
                 <span>3D</span>
+              </button>
+              <button type="button" id="newsFeedToggle" class="map-drawer-btn map-news-btn" aria-expanded="false" title="Buka atau tutup panel Berita &amp; Kampanye">
+                <i class="fa-regular fa-newspaper"></i>
+                <span>Berita</span>
+                <em class="news-btn-dot" aria-hidden="true"></em>
               </button>
               <button type="button" id="mapDrawerToggle" class="map-drawer-btn" aria-expanded="false">
                 <i class="fa-solid fa-layer-group"></i>
