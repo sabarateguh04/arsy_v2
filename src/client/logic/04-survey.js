@@ -712,7 +712,7 @@
         if (tBtn && !tBtn.classList.contains("is-on")) tBtn.click();
         if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
         if (parsed && map && typeof map.flyTo === "function") {
-          map.flyTo({ center: [parsed.lng, parsed.lat], zoom: 14, duration: 900, essential: true });
+          map.flyTo({ center: [parsed.lng, parsed.lat], zoom: 14, offset: [0, 145], duration: 900, essential: true });
           if (typeof openOperatorReportPopup === "function") {
             setTimeout(() => openOperatorReportPopup(row), 460);
           }

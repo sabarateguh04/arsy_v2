@@ -3302,7 +3302,7 @@
       radarHotspots = [];
     }
 
-    function setMapDrawer(open) {
+    function setMapDrawer(open, silentRefit) {
       const drawer = document.getElementById("mapDrawer");
       const toggle = document.getElementById("mapDrawerToggle");
       const hud = document.getElementById("mapHud");
@@ -3321,7 +3321,7 @@
       } else if (hudHelpActive && (hudHelpActive.startsWith("sum") || hudHelpActive === "rankMetric")) {
         closeHudHelp();
       }
-      if (map && mapStyleLoaded && (!session || roleLevel(session) === "nasional")) {
+      if (!silentRefit && map && mapStyleLoaded && (!session || roleLevel(session) === "nasional")) {
         const poldaVal = (document.getElementById("mapPolda") || {}).value || "all";
         if (poldaVal === "all") fitIndonesiaHome(true);
       }
@@ -4156,10 +4156,72 @@
       return "#f97316";
     }
 
+    let pointFocusSaved = null;
+    let activeOperatorPopupId = null;
+
+    function enterMapPointFocus() {
+      const hud = document.getElementById("mapHud");
+      const drawer = document.getElementById("mapDrawer");
+      const news = document.getElementById("newsFeedPanel");
+      const legendWrap = document.getElementById("mapLegendWrap");
+      const legendFold = document.getElementById("mapLegendFold");
+      if (!pointFocusSaved) {
+        pointFocusSaved = {
+          drawer: Boolean(drawer && drawer.classList.contains("is-open")),
+          news: Boolean(news && news.classList.contains("is-open")),
+          legendFolded: Boolean(legendWrap && legendWrap.classList.contains("is-folded"))
+        };
+      }
+      if (drawer && drawer.classList.contains("is-open") && typeof setMapDrawer === "function") {
+        setMapDrawer(false, true);
+      }
+      if (news && news.classList.contains("is-open") && typeof setNewsFeedOpen === "function") {
+        setNewsFeedOpen(false, true);
+      }
+      if (legendWrap && !legendWrap.classList.contains("is-folded")) {
+        legendWrap.classList.add("is-folded");
+        if (legendFold) legendFold.setAttribute("aria-expanded", "false");
+      }
+      if (typeof closeLegendMenu === "function") closeLegendMenu();
+      if (typeof closeHudHelp === "function") closeHudHelp();
+      if (hud) hud.classList.add("is-point-focus");
+    }
+
+    function exitMapPointFocus() {
+      const hud = document.getElementById("mapHud");
+      if (hud) hud.classList.remove("is-point-focus");
+      if (!pointFocusSaved) return;
+      const saved = pointFocusSaved;
+      pointFocusSaved = null;
+      const legendWrap = document.getElementById("mapLegendWrap");
+      const legendFold = document.getElementById("mapLegendFold");
+      if (legendWrap) {
+        legendWrap.classList.toggle("is-folded", saved.legendFolded);
+        if (legendFold) legendFold.setAttribute("aria-expanded", saved.legendFolded ? "false" : "true");
+      }
+      if (saved.drawer && typeof setMapDrawer === "function") {
+        setMapDrawer(true, true);
+      } else if (saved.news && typeof setNewsFeedOpen === "function") {
+        setNewsFeedOpen(true, true);
+      }
+    }
+
+    function panMapForPopup(lng, lat) {
+      if (!map || typeof map.easeTo !== "function") return;
+      map.easeTo({
+        center: [lng, lat],
+        offset: [0, 145],
+        duration: 400,
+        essential: true
+      });
+    }
+
     function openOperatorReportPopup(row) {
       if (!row || !map || !window.maplibregl) return;
       const parsed = typeof parseSurveyCoord === "function" ? parseSurveyCoord(row.coord) : null;
       if (!parsed) return;
+      enterMapPointFocus();
+      panMapForPopup(parsed.lng, parsed.lat);
       const color = operatorPinColor(row.tingkat);
       const levelName = (typeof SURVEY_LEVEL !== "undefined" && SURVEY_LEVEL[row.tingkat]) ? SURVEY_LEVEL[row.tingkat] : (row.tingkat || "Gangguan");
       const photo = Array.isArray(row.photos) && row.photos[0] && row.photos[0].url
@@ -4183,17 +4245,31 @@
         + "<button type=\"button\" class=\"arsy-op-popup-btn\" onclick=\"window.openSurveyDetail && window.openSurveyDetail(" + Number(row.id) + ")\"><i class=\"fa-regular fa-file-lines\"></i> Lihat Detail Portrait</button>"
         + "</div>"
         + "</div>";
-      if (gisInfoWin) gisInfoWin.remove();
-      gisInfoWin = new window.maplibregl.Popup({
-        offset: [0, -36],
+      if (gisInfoWin) {
+        const prev = gisInfoWin;
+        gisInfoWin = null;
+        prev.remove();
+      }
+      activeOperatorPopupId = Number(row.id);
+      const popup = new window.maplibregl.Popup({
+        anchor: "bottom",
+        offset: [0, -34],
         closeButton: true,
         closeOnClick: true,
-        maxWidth: "320px",
+        maxWidth: "306px",
         className: "arsy-ml-popup"
       })
         .setLngLat([parsed.lng, parsed.lat])
         .setHTML(html)
         .addTo(map);
+      gisInfoWin = popup;
+      popup.on("close", () => {
+        if (gisInfoWin === popup) {
+          gisInfoWin = null;
+          activeOperatorPopupId = null;
+          exitMapPointFocus();
+        }
+      });
     }
 
     function paintOperatorReportMarkers() {
@@ -4265,6 +4341,13 @@
 
       if (!enabled) {
         if (countEl) countEl.textContent = "0";
+        if (activeOperatorPopupId != null && gisInfoWin) {
+          const prev = gisInfoWin;
+          gisInfoWin = null;
+          activeOperatorPopupId = null;
+          prev.remove();
+          exitMapPointFocus();
+        }
         renderMapClusters();
         return;
       }
@@ -4273,6 +4356,16 @@
         const key = row.tingkat === "GN" ? "GN" : row.tingkat === "AG" ? "AG" : "PG";
         return opTingkatOn[key] !== false;
       });
+
+      if (activeOperatorPopupId != null && !visible.some((r) => Number(r.id) === activeOperatorPopupId)) {
+        if (gisInfoWin) {
+          const prev = gisInfoWin;
+          gisInfoWin = null;
+          activeOperatorPopupId = null;
+          prev.remove();
+          exitMapPointFocus();
+        }
+      }
 
       if (countEl) countEl.textContent = String(visible.length);
 
@@ -4770,9 +4863,12 @@
 
     function closePoint() {
       if (gisInfoWin) {
-        gisInfoWin.remove();
+        const prev = gisInfoWin;
         gisInfoWin = null;
+        activeOperatorPopupId = null;
+        prev.remove();
       }
+      exitMapPointFocus();
       const panel = document.getElementById("pointPanel");
       const hint = document.getElementById("mapHint");
       if (panel) panel.classList.add("hidden-section");
@@ -4791,6 +4887,8 @@
 
     function openPoint(point, entry) {
       pointOpenedAt = Date.now();
+      enterMapPointFocus();
+      panMapForPopup(point.lng, point.lat);
       if (activeMarker && activeMarker !== entry && activeMarker.el) {
         activeMarker.el.classList.remove("is-active");
         const prevImg = activeMarker.el.querySelector("img");
@@ -4818,23 +4916,34 @@
         + "<div class=\"arsy-iw-foot\"><span>" + point.lat.toFixed(4) + ", " + point.lng.toFixed(4) + "</span><span>" + esc(point.jam || "24 jam") + "</span></div>"
         + "</div>"
         + "</div>";
-      if (gisInfoWin) gisInfoWin.remove();
-      gisInfoWin = new window.maplibregl.Popup({
+      if (gisInfoWin) {
+        const prev = gisInfoWin;
+        gisInfoWin = null;
+        activeOperatorPopupId = null;
+        prev.remove();
+      }
+      const popup = new window.maplibregl.Popup({
+        anchor: "bottom",
         offset: [0, -34],
         closeButton: true,
         closeOnClick: true,
-        maxWidth: "310px",
+        maxWidth: "306px",
         className: "arsy-ml-popup"
       })
         .setLngLat([point.lng, point.lat])
         .setHTML(html)
         .addTo(map);
-      gisInfoWin.on("close", () => {
+      gisInfoWin = popup;
+      popup.on("close", () => {
         if (activeMarker === entry && entry && entry.el) {
           entry.el.classList.remove("is-active");
           const img = entry.el.querySelector("img");
           if (img) img.src = gisMarkerIcon(point, false).url;
           activeMarker = null;
+        }
+        if (gisInfoWin === popup) {
+          gisInfoWin = null;
+          exitMapPointFocus();
         }
       });
     }
