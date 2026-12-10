@@ -4134,6 +4134,7 @@
     }
 
     let operatorReportMarkers = [];
+    const opTingkatOn = { PG: true, AG: true, GN: true };
 
     function operatorPinColor(tingkat) {
       if (tingkat === "GN") return "#e11d48";
@@ -4185,8 +4186,18 @@
       operatorReportMarkers.forEach((m) => { try { m.remove(); } catch (_) {} });
       operatorReportMarkers = [];
       const countEl = document.getElementById("legendOpCount");
+      const gisCountEl = document.getElementById("gisCountGangguan");
+      const grpCountEl = document.getElementById("dpGroupCountGangguan");
+      const sumEl = document.getElementById("dpSumGangguan");
+      const chipsEl = document.getElementById("suppGangguanChips");
+      const box = document.getElementById("gisGangguan");
+      const enabled = !box || box.checked;
+
       if (!map || !window.maplibregl || typeof surveyReports === "undefined" || !Array.isArray(surveyReports)) {
         if (countEl) countEl.textContent = "0";
+        if (gisCountEl) gisCountEl.textContent = "0";
+        if (grpCountEl) grpCountEl.textContent = "0";
+        if (chipsEl) chipsEl.classList.toggle("hidden-section", !enabled);
         return;
       }
       const selYear = (document.getElementById("mapYear") || {}).value || "all";
@@ -4194,7 +4205,7 @@
       const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
       const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
 
-      const visible = surveyReports.filter((row) => {
+      const scoped = surveyReports.filter((row) => {
         if (typeof surveyVisible === "function" && !surveyVisible(row)) return false;
         const parsed = typeof parseSurveyCoord === "function" ? parseSurveyCoord(row.coord) : null;
         if (!parsed) return false;
@@ -4216,6 +4227,34 @@
           if (selMonth !== "all" && Number(rm) !== Number(selMonth)) return false;
         }
         return true;
+      });
+
+      const counts = { PG: 0, AG: 0, GN: 0 };
+      scoped.forEach((row) => {
+        const key = row.tingkat === "GN" ? "GN" : row.tingkat === "AG" ? "AG" : "PG";
+        counts[key] += 1;
+      });
+      if (gisCountEl) gisCountEl.textContent = String(scoped.length);
+      if (grpCountEl) grpCountEl.textContent = String(scoped.length);
+      const elPG = document.getElementById("opCountPG");
+      const elAG = document.getElementById("opCountAG");
+      const elGN = document.getElementById("opCountGN");
+      if (elPG) elPG.textContent = String(counts.PG);
+      if (elAG) elAG.textContent = String(counts.AG);
+      if (elGN) elGN.textContent = String(counts.GN);
+      if (sumEl) {
+        sumEl.textContent = scoped.length + " laporan real · " + counts.PG + " PG · " + counts.AG + " AG · " + counts.GN + " GN";
+      }
+      if (chipsEl) chipsEl.classList.toggle("hidden-section", !enabled);
+
+      if (!enabled) {
+        if (countEl) countEl.textContent = "0";
+        return;
+      }
+
+      const visible = scoped.filter((row) => {
+        const key = row.tingkat === "GN" ? "GN" : row.tingkat === "AG" ? "AG" : "PG";
+        return opTingkatOn[key] !== false;
       });
 
       if (countEl) countEl.textContent = String(visible.length);
@@ -4328,6 +4367,21 @@
         node.addEventListener("change", () => {
           applyGisScope();
           if (!node.checked && activeMarker && activeMarker.gisKind === kind) closePoint();
+        });
+      });
+      const gangguanBox = document.getElementById("gisGangguan");
+      if (gangguanBox) {
+        gangguanBox.addEventListener("change", () => {
+          if (!gangguanBox.checked && gisInfoWin) gisInfoWin.remove();
+          applyGisScope();
+        });
+      }
+      document.querySelectorAll("[data-op-tingkat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.opTingkat;
+          opTingkatOn[key] = !opTingkatOn[key];
+          btn.classList.toggle("is-on", opTingkatOn[key]);
+          paintOperatorReportMarkers();
         });
       });
       document.querySelectorAll("[data-jpl-status]").forEach((btn) => {

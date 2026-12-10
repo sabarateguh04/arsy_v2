@@ -702,6 +702,14 @@
       if (switching && typeof switchOperatorView === "function") switchOperatorView("viewMap");
       const delay = switching ? 380 : 60;
       setTimeout(() => {
+        const gBox = document.getElementById("gisGangguan");
+        if (gBox && !gBox.checked) {
+          gBox.checked = true;
+          gBox.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        const tKey = row.tingkat === "GN" ? "GN" : row.tingkat === "AG" ? "AG" : "PG";
+        const tBtn = document.querySelector("[data-op-tingkat=\"" + tKey + "\"]");
+        if (tBtn && !tBtn.classList.contains("is-on")) tBtn.click();
         if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
         if (parsed && map && typeof map.flyTo === "function") {
           map.flyTo({ center: [parsed.lng, parsed.lat], zoom: 14, duration: 900, essential: true });
