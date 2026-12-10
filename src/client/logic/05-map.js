@@ -4082,9 +4082,11 @@
         }
         return true;
       };
+      activeGisEntries = [];
       Object.entries(gisGroups).forEach(([kind, items]) => {
         const box = document.getElementById(GIS_IDS[kind]);
         const layerOn = box ? box.checked : false;
+        const meta = GIS_KIND[kind] || GIS_KIND.kota;
         items.forEach((item) => {
           const allowed = markerMatchesFilter(item.kota);
           if (allowed) {
@@ -4096,10 +4098,18 @@
           }
           const statusOn = kind !== "jpl" || gisStatusOn[item.gisStatus];
           const show = !!(map && allowed && layerOn && statusOn);
-          if (show && !item.onMap) {
-            item.marker.addTo(map);
-            item.onMap = true;
-          } else if (!show && item.onMap) {
+          item.visible = show;
+          if (show) {
+            activeGisEntries.push({
+              isOperator: false,
+              entry: item,
+              marker: item.marker,
+              lng: item.gisPoint.lng,
+              lat: item.gisPoint.lat,
+              color: meta.color || "#2563eb",
+              label: meta.label || kind
+            });
+          } else if (item.onMap) {
             item.marker.remove();
             item.onMap = false;
           }
@@ -4134,6 +4144,10 @@
     }
 
     let operatorReportMarkers = [];
+    let activeGisEntries = [];
+    let activeOperatorEntries = [];
+    let clusterMarkers = [];
+    let clusterRaf = 0;
     const opTingkatOn = { PG: true, AG: true, GN: true };
 
     function operatorPinColor(tingkat) {
@@ -4185,6 +4199,7 @@
     function paintOperatorReportMarkers() {
       operatorReportMarkers.forEach((m) => { try { m.remove(); } catch (_) {} });
       operatorReportMarkers = [];
+      activeOperatorEntries = [];
       const countEl = document.getElementById("legendOpCount");
       const gisCountEl = document.getElementById("gisCountGangguan");
       const grpCountEl = document.getElementById("dpGroupCountGangguan");
@@ -4198,6 +4213,7 @@
         if (gisCountEl) gisCountEl.textContent = "0";
         if (grpCountEl) grpCountEl.textContent = "0";
         if (chipsEl) chipsEl.classList.toggle("hidden-section", !enabled);
+        renderMapClusters();
         return;
       }
       const selYear = (document.getElementById("mapYear") || {}).value || "all";
@@ -4249,6 +4265,7 @@
 
       if (!enabled) {
         if (countEl) countEl.textContent = "0";
+        renderMapClusters();
         return;
       }
 
@@ -4279,11 +4296,188 @@
           placeMapBorderTip(null, "");
         });
         const marker = new window.maplibregl.Marker({ element: wrap, anchor: "bottom" })
-          .setLngLat([parsed.lng, parsed.lat])
-          .addTo(map);
+          .setLngLat([parsed.lng, parsed.lat]);
         operatorReportMarkers.push(marker);
+        activeOperatorEntries.push({
+          isOperator: true,
+          row,
+          marker,
+          onMap: false,
+          lng: parsed.lng,
+          lat: parsed.lat,
+          color,
+          label: "Data Gangguan (" + (row.tingkat || "PG") + ")"
+        });
+      });
+
+      renderMapClusters();
+    }
+
+    function clearClusterMarkers() {
+      clusterMarkers.forEach((m) => { try { m.remove(); } catch (_) {} });
+      clusterMarkers = [];
+    }
+
+    function buildClusterRingStyle(members) {
+      const colorCounts = new Map();
+      members.forEach((m) => {
+        colorCounts.set(m.color, (colorCounts.get(m.color) || 0) + 1);
+      });
+      const entries = [...colorCounts.entries()].sort((a, b) => b[1] - a[1]);
+      const dominant = entries[0] ? entries[0][0] : "#2563eb";
+      if (entries.length === 1) {
+        return { dominant, bg: dominant };
+      }
+      const total = members.length;
+      let acc = 0;
+      const stops = entries.map(([col, cnt]) => {
+        const start = (acc / total) * 360;
+        acc += cnt;
+        const end = (acc / total) * 360;
+        return col + " " + start.toFixed(1) + "deg " + end.toFixed(1) + "deg";
+      });
+      return { dominant, bg: "conic-gradient(" + stops.join(", ") + ")" };
+    }
+
+    function renderMapClusters() {
+      clearClusterMarkers();
+      if (!map || !window.maplibregl) return;
+
+      const all = activeGisEntries.concat(activeOperatorEntries);
+      if (!all.length) return;
+
+      const zoom = map.getZoom();
+      const declusterZoom = 13.2;
+
+      if (zoom >= declusterZoom) {
+        all.forEach((item) => {
+          if (item.isOperator) {
+            if (!item.onMap) { item.marker.addTo(map); item.onMap = true; }
+          } else if (item.entry && !item.entry.onMap) {
+            item.marker.addTo(map);
+            item.entry.onMap = true;
+          }
+        });
+        return;
+      }
+
+      const radius = zoom < 6 ? 56 : zoom < 9 ? 50 : 44;
+      const radiusSq = radius * radius;
+      const projected = all.map((item) => {
+        const pt = map.project([item.lng, item.lat]);
+        return { item, x: pt.x, y: pt.y, used: false };
+      });
+
+      const clusters = [];
+      for (let i = 0; i < projected.length; i += 1) {
+        const seed = projected[i];
+        if (seed.used) continue;
+        seed.used = true;
+        const group = [seed];
+        let sumX = seed.x;
+        let sumY = seed.y;
+        for (let j = i + 1; j < projected.length; j += 1) {
+          const cand = projected[j];
+          if (cand.used) continue;
+          const cx = sumX / group.length;
+          const cy = sumY / group.length;
+          const dx = cand.x - cx;
+          const dy = cand.y - cy;
+          if (dx * dx + dy * dy <= radiusSq) {
+            cand.used = true;
+            group.push(cand);
+            sumX += cand.x;
+            sumY += cand.y;
+          }
+        }
+        clusters.push(group.map((g) => g.item));
+      }
+
+      clusters.forEach((members) => {
+        if (members.length === 1) {
+          const single = members[0];
+          if (single.isOperator) {
+            if (!single.onMap) { single.marker.addTo(map); single.onMap = true; }
+          } else if (single.entry && !single.entry.onMap) {
+            single.marker.addTo(map);
+            single.entry.onMap = true;
+          }
+          return;
+        }
+
+        // Hide individual pins inside this cluster
+        let sumLng = 0;
+        let sumLat = 0;
+        let opCount = 0;
+        const labelCounts = new Map();
+        members.forEach((m) => {
+          sumLng += m.lng;
+          sumLat += m.lat;
+          if (m.isOperator) opCount += 1;
+          labelCounts.set(m.label, (labelCounts.get(m.label) || 0) + 1);
+          if (m.isOperator) {
+            if (m.onMap) { m.marker.remove(); m.onMap = false; }
+          } else if (m.entry && m.entry.onMap) {
+            m.marker.remove();
+            m.entry.onMap = false;
+          }
+        });
+
+        const avgLng = sumLng / members.length;
+        const avgLat = sumLat / members.length;
+        const sizeCls = members.length >= 50 ? "is-lg" : members.length >= 10 ? "is-md" : "is-sm";
+        const { dominant, bg } = buildClusterRingStyle(members);
+        const breakdown = [...labelCounts.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 4)
+          .map(([lbl, cnt]) => cnt + " " + lbl)
+          .join(", ");
+        const tip = members.length + " titik (" + breakdown + ") · Klik untuk memperbesar";
+
+        const wrap = document.createElement("div");
+        wrap.className = "arsy-cluster-wrap";
+        wrap.innerHTML = "<button type=\"button\" class=\"arsy-cluster-btn " + sizeCls + "\" title=\"" + esc(tip) + "\" aria-label=\"" + esc(tip) + "\">"
+          + "<span class=\"arsy-cluster-halo\" style=\"background:" + dominant + "\"></span>"
+          + "<span class=\"arsy-cluster-ring\" style=\"background:" + bg + "\">"
+          + "<span class=\"arsy-cluster-core\">" + members.length + "</span>"
+          + "</span>"
+          + (opCount > 0 ? "<span class=\"arsy-cluster-badge\" title=\"Termasuk " + opCount + " laporan real operator\">" + opCount + "</span>" : "")
+          + "</button>";
+
+        wrap.addEventListener("click", (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          const bounds = new window.maplibregl.LngLatBounds();
+          members.forEach((m) => bounds.extend([m.lng, m.lat]));
+          const sw = bounds.getSouthWest();
+          const ne = bounds.getNorthEast();
+          const span = Math.hypot(ne.lng - sw.lng, ne.lat - sw.lat);
+          if (span < 0.002) {
+            map.flyTo({ center: [avgLng, avgLat], zoom: Math.max(declusterZoom + 0.8, map.getZoom() + 2.8), duration: 600, essential: true });
+          } else {
+            map.fitBounds(bounds, { padding: 95, maxZoom: Math.min(14.5, Math.max(map.getZoom() + 2.8, 10.5)), duration: 650, essential: true });
+          }
+        });
+        wrap.addEventListener("mouseenter", () => {
+          placeMapBorderTip(null, "");
+        });
+
+        const cMarker = new window.maplibregl.Marker({ element: wrap, anchor: "center" })
+          .setLngLat([avgLng, avgLat])
+          .addTo(map);
+        clusterMarkers.push(cMarker);
       });
     }
+
+    function scheduleClusterRender() {
+      if (clusterRaf) cancelAnimationFrame(clusterRaf);
+      clusterRaf = requestAnimationFrame(() => {
+        clusterRaf = 0;
+        renderMapClusters();
+      });
+    }
+
+    window.renderMapClusters = renderMapClusters;
 
     window.paintOperatorReportMarkers = paintOperatorReportMarkers;
     window.openOperatorReportPopup = openOperatorReportPopup;
@@ -4689,9 +4883,14 @@
       });
       map.on("moveend", () => {
         if (mapBorderReady) layoutScoreBadges();
+        scheduleClusterRender();
+      });
+      map.on("zoomend", () => {
+        scheduleClusterRender();
       });
       map.on("resize", () => {
         if (mapBorderReady) scheduleBadgeLayout();
+        scheduleClusterRender();
       });
       if (map.isStyleLoaded()) onStyleReady();
     }
