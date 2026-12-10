@@ -467,6 +467,10 @@ router.delete("/reports/:id", async (req, res) => {
     res.status(401).json({ error: "Masuk dulu." });
     return;
   }
+  if (user.role !== "Operator" && user.role !== "Admin") {
+    res.status(403).json({ error: "Hapus laporan hanya untuk Operator atau Admin." });
+    return;
+  }
   const id = Number(req.params.id);
   let removed = null;
   try {

@@ -175,8 +175,206 @@
       if (modal) modal.classList.add("hidden-section");
     }
 
+    let surveyFilterBound = false;
+    let surveyLastUserId = "";
+    const surveyFilterState = {
+      search: "",
+      polda: "all",
+      polres: "all",
+      status: "all",
+      tingkat: "all",
+      date: ""
+    };
+
+    function surveyRoleMode() {
+      if (!session) return "operator";
+      if (session.role === "Operator") return "operator";
+      if (session.role === "Admin" || roleLevel(session) === "nasional") return "exec1";
+      if (roleLevel(session) === "provinsi") return "exec2";
+      return "exec3";
+    }
+
+    function surveyColumnsForMode(mode) {
+      if (mode === "exec1") {
+        return ["polda", "polres", "tanggal", "petugas", "lokasi", "penyebab", "status", "tingkat", "action"];
+      }
+      if (mode === "exec2") {
+        return ["polres", "tanggal", "petugas", "lokasi", "penyebab", "status", "tingkat", "action"];
+      }
+      return ["tanggal", "petugas", "lokasi", "penyebab", "status", "tingkat", "action"];
+    }
+
+    const SURVEY_COL_LABEL = {
+      polda: "Polda",
+      polres: "Polres",
+      tanggal: "Tanggal",
+      petugas: "Petugas",
+      lokasi: "Lokasi",
+      penyebab: "Penyebab",
+      status: "Status",
+      tingkat: "Tingkat",
+      action: "Action"
+    };
+
+    function surveyRowPoldaName(row) {
+      if (row.polda) return row.polda;
+      if (row.poldaKey) return row.poldaKey === "Jakarta Raya" ? "Polda Metro Jaya" : "Polda " + row.poldaKey;
+      return "—";
+    }
+
+    function surveyRowPolresName(row) {
+      if (row.polres) return row.polres;
+      if (row.kota) return (row.poldaKey === "Jakarta Raya" && row.kota === "Depok") ? "Polres Metro Depok" : "Polres " + row.kota;
+      return "—";
+    }
+
+    function surveyRowYmd(row) {
+      if (row.kegiatanDate && /^\d{4}-\d{2}-\d{2}$/.test(row.kegiatanDate)) return row.kegiatanDate;
+      if (!row.at) return "";
+      const d = new Date(row.at);
+      if (Number.isNaN(d.getTime())) return "";
+      const pad = (n) => String(n).padStart(2, "0");
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+
+    function surveyAllPoldaOptions(scopedRows) {
+      const set = new Set();
+      (scopedRows || []).forEach((r) => {
+        const name = surveyRowPoldaName(r);
+        if (name && name !== "—") set.add(name);
+      });
+      if (typeof masterCatalog !== "undefined" && Array.isArray(masterCatalog.provinsi)) {
+        masterCatalog.provinsi.forEach((p) => {
+          const k = poldaKey(p.name);
+          if (k) set.add(k === "Jakarta Raya" ? "Polda Metro Jaya" : "Polda " + k);
+        });
+      }
+      return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
+    }
+
+    function surveyAllPolresOptions(scopedRows, mode, selectedPolda) {
+      const set = new Set();
+      (scopedRows || []).forEach((r) => {
+        if (selectedPolda && selectedPolda !== "all" && surveyRowPoldaName(r) !== selectedPolda) return;
+        const name = surveyRowPolresName(r);
+        if (name && name !== "—") set.add(name);
+      });
+      const targetPoldaKey = mode === "exec2"
+        ? sessionPoldaKey()
+        : (selectedPolda && selectedPolda !== "all"
+          ? (selectedPolda === "Polda Metro Jaya" ? "Jakarta Raya" : selectedPolda.replace(/^Polda\s+/i, ""))
+          : "");
+      if (typeof masterCatalog !== "undefined" && Array.isArray(masterCatalog.kota)) {
+        masterCatalog.kota.forEach((k) => {
+          const kp = k.provinsi ? poldaKey(k.provinsi) : "";
+          const isMetro = METRO_KOTA.includes(k.name);
+          if (targetPoldaKey) {
+            if (targetPoldaKey === "Jakarta Raya") {
+              if (!isMetro && kp !== "Jakarta Raya") return;
+            } else if (kp !== targetPoldaKey) {
+              return;
+            }
+          }
+          const label = (targetPoldaKey === "Jakarta Raya" && k.name === "Depok") ? "Polres Metro Depok" : "Polres " + k.name;
+          set.add(label);
+        });
+      }
+      return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
+    }
+
+    function resetSurveyFilters() {
+      surveyFilterState.search = "";
+      surveyFilterState.polda = "all";
+      surveyFilterState.polres = "all";
+      surveyFilterState.status = "all";
+      surveyFilterState.tingkat = "all";
+      surveyFilterState.date = "";
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal("surveyFilterSearch", "");
+      setVal("surveyFilterPolda", "all");
+      setVal("surveyFilterPolres", "all");
+      setVal("surveyFilterStatus", "all");
+      setVal("surveyFilterTingkat", "all");
+      setVal("surveyFilterDate", "");
+    }
+
+    function syncSurveyFilterOptions(scopedRows) {
+      const mode = surveyRoleMode();
+      const poldaWrap = document.getElementById("surveyFilterPoldaWrap");
+      const polresWrap = document.getElementById("surveyFilterPolresWrap");
+      const poldaSel = document.getElementById("surveyFilterPolda");
+      const polresSel = document.getElementById("surveyFilterPolres");
+
+      const showPolda = mode === "exec1";
+      const showPolres = mode === "exec1" || mode === "exec2";
+      if (poldaWrap) poldaWrap.classList.toggle("hidden", !showPolda);
+      if (polresWrap) polresWrap.classList.toggle("hidden", !showPolres);
+
+      if (showPolda && poldaSel) {
+        const opts = surveyAllPoldaOptions(scopedRows);
+        const cur = surveyFilterState.polda;
+        poldaSel.innerHTML = `<option value="all">Semua Polda</option>` + opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+        poldaSel.value = opts.includes(cur) ? cur : "all";
+        surveyFilterState.polda = poldaSel.value;
+      } else {
+        surveyFilterState.polda = "all";
+      }
+
+      if (showPolres && polresSel) {
+        const opts = surveyAllPolresOptions(scopedRows, mode, surveyFilterState.polda);
+        const cur = surveyFilterState.polres;
+        polresSel.innerHTML = `<option value="all">Semua Polres</option>` + opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+        polresSel.value = opts.includes(cur) ? cur : "all";
+        surveyFilterState.polres = polresSel.value;
+      } else {
+        surveyFilterState.polres = "all";
+      }
+    }
+
+    function bindSurveyFilters() {
+      if (surveyFilterBound) return;
+      surveyFilterBound = true;
+      const onChange = (id, key, after) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const ev = el.tagName === "INPUT" && el.type === "search" ? "input" : "change";
+        el.addEventListener(ev, () => {
+          surveyFilterState[key] = el.value;
+          if (typeof after === "function") after();
+          renderSurveyTable();
+        });
+      };
+      onChange("surveyFilterSearch", "search");
+      onChange("surveyFilterPolda", "polda", () => {
+        surveyFilterState.polres = "all";
+        const polresSel = document.getElementById("surveyFilterPolres");
+        if (polresSel) polresSel.value = "all";
+      });
+      onChange("surveyFilterPolres", "polres");
+      onChange("surveyFilterStatus", "status");
+      onChange("surveyFilterTingkat", "tingkat");
+      onChange("surveyFilterDate", "date");
+      const resetBtn = document.getElementById("surveyFilterReset");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          resetSurveyFilters();
+          renderSurveyTable();
+        });
+      }
+    }
+
     function paintSurvey() {
       if (!session) return;
+      bindSurveyFilters();
+      if (surveyLastUserId !== session.id) {
+        surveyLastUserId = session.id;
+        resetSurveyFilters();
+      }
+      const isOperator = session.role === "Operator";
+      const addBtn = document.getElementById("surveyAddBtn");
+      const addEmpty = document.getElementById("surveyAddEmpty");
+      if (addBtn) addBtn.classList.toggle("hidden", !isOperator);
+      if (addEmpty) addEmpty.classList.toggle("hidden", !isOperator);
       fillSurveySession();
       renderSurveyTable();
     }
@@ -303,28 +501,99 @@
       }
     }
 
+    function surveyMatchesFilter(row) {
+      if (surveyFilterState.polda !== "all" && surveyRowPoldaName(row) !== surveyFilterState.polda) return false;
+      if (surveyFilterState.polres !== "all" && surveyRowPolresName(row) !== surveyFilterState.polres) return false;
+      if (surveyFilterState.status !== "all" && (row.rawan || "") !== surveyFilterState.status) return false;
+      if (surveyFilterState.tingkat !== "all" && (row.tingkat || "") !== surveyFilterState.tingkat) return false;
+      if (surveyFilterState.date && surveyRowYmd(row) !== surveyFilterState.date) return false;
+      const q = (surveyFilterState.search || "").trim().toLowerCase();
+      if (q) {
+        const hay = [
+          surveyRowPoldaName(row),
+          surveyRowPolresName(row),
+          row.officer,
+          row.road,
+          row.penyebab,
+          row.faktor,
+          row.rawan,
+          row.tingkat,
+          row.giat,
+          row.detail
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function surveyHasActiveFilter() {
+      return Boolean(
+        (surveyFilterState.search || "").trim()
+        || surveyFilterState.polda !== "all"
+        || surveyFilterState.polres !== "all"
+        || surveyFilterState.status !== "all"
+        || surveyFilterState.tingkat !== "all"
+        || surveyFilterState.date
+      );
+    }
+
     function renderSurveyTable() {
-      const rows = surveyReports.filter(surveyVisible);
+      const scopedRows = surveyReports.filter(surveyVisible);
+      syncSurveyFilterOptions(scopedRows);
+      const rows = scopedRows.filter(surveyMatchesFilter);
+      const mode = surveyRoleMode();
+      const cols = surveyColumnsForMode(mode);
+      const isOperator = !!(session && session.role === "Operator");
+      const canDelete = !!(session && (session.role === "Operator" || session.role === "Admin"));
+
+      const head = document.getElementById("surveyTableHead");
       const empty = document.getElementById("surveyEmpty");
+      const emptyTitle = document.getElementById("surveyEmptyTitle");
+      const emptyDesc = document.getElementById("surveyEmptyDesc");
+      const addBtn = document.getElementById("surveyAddBtn");
+      const addEmpty = document.getElementById("surveyAddEmpty");
       const wrap = document.getElementById("surveyTableWrap");
       const body = document.getElementById("surveyRows");
       const count = document.getElementById("surveyCount");
       const tally = document.getElementById("surveyTally");
       if (!body) return;
+
+      if (addBtn) addBtn.classList.toggle("hidden", !isOperator);
+      if (addEmpty) addEmpty.classList.toggle("hidden", !isOperator || surveyHasActiveFilter());
+
+      if (head) {
+        head.innerHTML = `<tr class="border-b border-slate-100 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">${cols.map((col) => `<th class="px-4 py-3 font-semibold${col === "action" ? " text-right" : ""}">${esc(SURVEY_COL_LABEL[col] || col)}</th>`).join("")}</tr>`;
+      }
+
       const total = rows.length;
+      const filtered = surveyHasActiveFilter();
       const scoped = session && roleLevel(session) !== "nasional";
       count.textContent = total
-        ? total + " laporan" + (session && session.role === "Operator" ? " Anda" : scoped ? " pada cakupan akun ini" : "")
-        : (session && session.role === "Operator" ? "Belum ada laporan yang Anda kirim." : "Belum ada laporan di sesi ini.");
+        ? (filtered
+          ? total + " dari " + scopedRows.length + " laporan sesuai filter"
+          : total + " laporan" + (isOperator ? " Anda" : scoped ? " pada cakupan akun ini" : ""))
+        : (filtered
+          ? "Tidak ada laporan yang cocok dengan filter."
+          : (isOperator ? "Belum ada laporan yang Anda kirim." : "Belum ada laporan pada cakupan wilayah ini."));
       tally.innerHTML = total
         ? ["PG", "AG", "GN"].map((level) => `<span class="${SURVEY_BADGE[level]} rounded-full px-2.5 py-1">${level} ${rows.filter((row) => row.tingkat === level).length}</span>`).join("")
         : "";
+
+      if (emptyTitle) emptyTitle.textContent = filtered ? "Tidak ada data yang cocok" : "Belum ada laporan";
+      if (emptyDesc) {
+        emptyDesc.textContent = filtered
+          ? "Coba ubah atau reset filter di atas untuk menampilkan seluruh laporan."
+          : (isOperator ? "Tambah laporan baru untuk mengisi form." : "Belum ada laporan pada cakupan wilayah ini.");
+      }
+
       empty.classList.toggle("hidden", total > 0);
       wrap.classList.toggle("hidden", total === 0);
+
       body.innerHTML = rows.map((row) => {
         const when = surveyWhen(row.at);
         const open = surveyOpen.has(row.id);
-        const thumbs = (row.photos || []).map((photo) => surveyPhotoThumb(photo, "sm")).join("");
+        const poldaLabel = surveyRowPoldaName(row);
+        const polresLabel = surveyRowPolresName(row);
         const gallery = (row.photos || []).length
           ? `<div class="border-t border-[#eef3f8] px-4 py-4">
               <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Dokumentasi</p>
@@ -334,7 +603,7 @@
           : "";
         const detail = open ? `
           <tr class="border-b border-[#eef3f8] bg-[#eef3fa]">
-            <td colspan="7" class="px-3 py-4 sm:px-4">
+            <td colspan="${cols.length}" class="px-3 py-4 sm:px-4">
               <div class="overflow-hidden rounded-2xl border border-[#d7e3f3] bg-white shadow-sm">
                 <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#eef3f8] px-4 py-3">
                   <div class="min-w-0">
@@ -349,8 +618,8 @@
                   ${surveyField("Tanggal kegiatan", surveyKegiatanLabel(row.kegiatanDate) || "—")}
                   ${surveyField("Status kerawanan", row.rawan)}
                   ${surveyField("Faktor / penyebab", (row.faktor || "") + (row.penyebab ? " · " + row.penyebab : ""))}
-                  ${surveyField("Polda", row.polda)}
-                  ${surveyField("Polres", row.polres)}
+                  ${surveyField("Polda", poldaLabel)}
+                  ${surveyField("Polres", polresLabel)}
                   ${surveyField("Koordinat", row.coord)}
                 </div>
                 <div class="border-t border-[#eef3f8] px-4 py-3">
@@ -361,31 +630,38 @@
               </div>
             </td>
           </tr>` : "";
-        return `
-          <tr class="border-b border-[#eef3f8] align-top ${open ? "bg-[#f7f9fc]" : "hover:bg-slate-50/80"}">
-            <td class="whitespace-nowrap px-4 py-3">
-              <p class="font-semibold text-[#0b1f4a]">${esc(surveyKegiatanShort(row.kegiatanDate) || when.day)}</p>
-              <p class="text-xs text-slate-500">${esc(row.giat || "Lapor")} · ${esc(when.time)}</p>
-            </td>
-            <td class="px-4 py-3"><span class="${SURVEY_BADGE[row.tingkat] || "survey-pg"} rounded-full px-2.5 py-1 text-xs font-semibold" title="${esc(SURVEY_LEVEL[row.tingkat] || row.tingkat)}">${esc(row.tingkat)}</span></td>
-            <td class="px-4 py-3">
-              <p class="max-w-[14rem] font-medium text-[#0b1f4a]">${esc(row.road)}</p>
-              <p class="text-xs text-slate-500">${esc(row.rawan)}</p>
-            </td>
-            <td class="px-4 py-3">
-              <p class="max-w-[12rem] text-[#0b1f4a]">${esc(row.penyebab)}</p>
-              <p class="text-xs text-slate-500">${esc(row.faktor)}</p>
-            </td>
-            <td class="hidden px-4 py-3 md:table-cell">
-              <p class="text-[#0b1f4a]">${esc(row.officer)}</p>
-              <p class="text-xs text-slate-500">${esc(row.polres)}</p>
-            </td>
-            <td class="px-4 py-3"><div class="flex gap-1.5">${thumbs}</div></td>
-            <td class="whitespace-nowrap px-4 py-3 text-right">
-              <button type="button" data-survey-open="${row.id}" class="rounded-lg px-2 py-1 text-xs font-semibold text-brand-blue hover:bg-[#e7eef8]">${open ? "Tutup" : "Detail"}</button>
-              <button type="button" data-survey-del="${row.id}" class="rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 hover:bg-red-50 hover:text-red-600">Hapus</button>
-            </td>
-          </tr>${detail}`;
+
+        const cellHtml = {
+          polda: `<td class="whitespace-nowrap px-4 py-3 font-medium text-[#0b1f4a]">${esc(poldaLabel)}</td>`,
+          polres: `<td class="whitespace-nowrap px-4 py-3 font-medium text-[#0b1f4a]">${esc(polresLabel)}</td>`,
+          tanggal: `<td class="whitespace-nowrap px-4 py-3">
+            <p class="font-semibold text-[#0b1f4a]">${esc(surveyKegiatanShort(row.kegiatanDate) || when.day)}</p>
+            <p class="text-xs text-slate-500">${esc(row.giat || "Lapor")} · ${esc(when.time)}</p>
+          </td>`,
+          petugas: `<td class="px-4 py-3">
+            <p class="font-medium text-[#0b1f4a]">${esc(row.officer || "—")}</p>
+          </td>`,
+          lokasi: `<td class="px-4 py-3">
+            <p class="max-w-[14rem] font-medium text-[#0b1f4a]">${esc(row.road || "—")}</p>
+            ${row.coord ? `<p class="text-[11px] text-slate-400 tabular-nums">${esc(row.coord)}</p>` : ""}
+          </td>`,
+          penyebab: `<td class="px-4 py-3">
+            <p class="max-w-[12rem] text-[#0b1f4a]">${esc(row.penyebab || "—")}</p>
+            ${row.faktor ? `<p class="text-xs text-slate-500">${esc(row.faktor)}</p>` : ""}
+          </td>`,
+          status: `<td class="whitespace-nowrap px-4 py-3">
+            <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">${esc(row.rawan || "—")}</span>
+          </td>`,
+          tingkat: `<td class="whitespace-nowrap px-4 py-3">
+            <span class="${SURVEY_BADGE[row.tingkat] || "survey-pg"} rounded-full px-2.5 py-1 text-xs font-semibold" title="${esc(SURVEY_LEVEL[row.tingkat] || row.tingkat)}">${esc(row.tingkat || "—")}</span>
+          </td>`,
+          action: `<td class="whitespace-nowrap px-4 py-3 text-right">
+            <button type="button" data-survey-open="${row.id}" class="rounded-lg px-2.5 py-1 text-xs font-semibold text-brand-blue hover:bg-[#e7eef8]">${open ? "Tutup" : "Detail"}</button>
+            ${canDelete ? `<button type="button" data-survey-del="${row.id}" class="rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 hover:bg-red-50 hover:text-red-600">Hapus</button>` : ""}
+          </td>`
+        };
+
+        return `<tr class="border-b border-[#eef3f8] align-top ${open ? "bg-[#f7f9fc]" : "hover:bg-slate-50/80"}">${cols.map((c) => cellHtml[c]).join("")}</tr>${detail}`;
       }).join("");
     }
 
