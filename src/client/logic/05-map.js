@@ -4130,7 +4130,124 @@
       const activeBoxes = document.querySelectorAll("#drawerTabRingkasan input[type=\"checkbox\"]:checked").length;
       const activeEl = document.getElementById("hudSuppActiveCount");
       if (activeEl) activeEl.textContent = activeBoxes + " layer";
+      paintOperatorReportMarkers();
     }
+
+    let operatorReportMarkers = [];
+
+    function operatorPinColor(tingkat) {
+      if (tingkat === "GN") return "#e11d48";
+      if (tingkat === "AG") return "#f59e0b";
+      return "#f97316";
+    }
+
+    function openOperatorReportPopup(row) {
+      if (!row || !map || !window.maplibregl) return;
+      const parsed = typeof parseSurveyCoord === "function" ? parseSurveyCoord(row.coord) : null;
+      if (!parsed) return;
+      const color = operatorPinColor(row.tingkat);
+      const levelName = (typeof SURVEY_LEVEL !== "undefined" && SURVEY_LEVEL[row.tingkat]) ? SURVEY_LEVEL[row.tingkat] : (row.tingkat || "Gangguan");
+      const photo = Array.isArray(row.photos) && row.photos[0] && row.photos[0].url
+        ? row.photos[0].url
+        : "/img/stock/a0c58c277311.jpg";
+      const poldaLabel = typeof surveyRowPoldaName === "function" ? surveyRowPoldaName(row) : (row.polda || "—");
+      const polresLabel = typeof surveyRowPolresName === "function" ? surveyRowPolresName(row) : (row.polres || row.kota || "—");
+      const dateText = typeof surveyKegiatanShort === "function" && row.kegiatanDate
+        ? surveyKegiatanShort(row.kegiatanDate)
+        : (row.at ? new Date(row.at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "—");
+      const html = "<div class=\"arsy-iw\">"
+        + "<div class=\"arsy-iw-media\">"
+        + "<img src=\"" + esc(photo) + "\" alt=\"Foto " + esc(row.road || "Laporan") + "\" onerror=\"this.parentNode.style.height='2.6rem';this.remove()\">"
+        + "<span class=\"arsy-iw-tag\" style=\"background:" + color + "\">" + esc(row.tingkat || "PG") + " · " + esc(row.rawan || levelName) + "</span>"
+        + "</div>"
+        + "<div class=\"arsy-iw-body\">"
+        + "<h4>" + esc(row.road || "Lokasi Gangguan") + "</h4>"
+        + "<div class=\"arsy-iw-meta\">" + esc(polresLabel) + " · " + esc(poldaLabel) + " · " + esc(dateText) + "</div>"
+        + "<p><b>" + esc(row.penyebab || row.faktor || "Gangguan Lapangan") + "</b>" + (row.detail ? " — " + esc(row.detail) : "") + "</p>"
+        + "<div class=\"arsy-iw-foot\"><span><i class=\"fa-solid fa-user-shield\"></i> " + esc(row.officer || "Operator") + "</span><span>" + parsed.lat.toFixed(4) + ", " + parsed.lng.toFixed(4) + "</span></div>"
+        + "<button type=\"button\" class=\"arsy-op-popup-btn\" onclick=\"window.openSurveyDetail && window.openSurveyDetail(" + Number(row.id) + ")\"><i class=\"fa-regular fa-file-lines\"></i> Lihat Detail Portrait</button>"
+        + "</div>"
+        + "</div>";
+      if (gisInfoWin) gisInfoWin.remove();
+      gisInfoWin = new window.maplibregl.Popup({
+        offset: [0, -36],
+        closeButton: true,
+        closeOnClick: true,
+        maxWidth: "320px",
+        className: "arsy-ml-popup"
+      })
+        .setLngLat([parsed.lng, parsed.lat])
+        .setHTML(html)
+        .addTo(map);
+    }
+
+    function paintOperatorReportMarkers() {
+      operatorReportMarkers.forEach((m) => { try { m.remove(); } catch (_) {} });
+      operatorReportMarkers = [];
+      const countEl = document.getElementById("legendOpCount");
+      if (!map || !window.maplibregl || typeof surveyReports === "undefined" || !Array.isArray(surveyReports)) {
+        if (countEl) countEl.textContent = "0";
+        return;
+      }
+      const selYear = (document.getElementById("mapYear") || {}).value || "all";
+      const selMonth = (document.getElementById("mapMonth") || {}).value || "all";
+      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
+
+      const visible = surveyReports.filter((row) => {
+        if (typeof surveyVisible === "function" && !surveyVisible(row)) return false;
+        const parsed = typeof parseSurveyCoord === "function" ? parseSurveyCoord(row.coord) : null;
+        if (!parsed) return false;
+        const rowKota = row.kota || "";
+        const rowPoldaKey = row.poldaKey || (rowKota ? kotaPolda(rowKota) : "");
+        if (selPolres !== "all" && rowKota && rowKota !== selPolres) return false;
+        if (selPolda !== "all") {
+          if (selPolda === "Jakarta Raya") {
+            const isMetro = rowPoldaKey === "Jakarta Raya" || (typeof METRO_KOTA !== "undefined" && METRO_KOTA.includes(rowKota));
+            if (!isMetro) return false;
+          } else if (rowPoldaKey && rowPoldaKey !== selPolda) {
+            return false;
+          }
+        }
+        const ymd = typeof surveyRowYmd === "function" ? surveyRowYmd(row) : (row.kegiatanDate || "");
+        if (ymd && /^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+          const [ry, rm] = ymd.split("-");
+          if (selYear !== "all" && ry !== String(selYear)) return false;
+          if (selMonth !== "all" && Number(rm) !== Number(selMonth)) return false;
+        }
+        return true;
+      });
+
+      if (countEl) countEl.textContent = String(visible.length);
+
+      visible.forEach((row) => {
+        const parsed = parseSurveyCoord(row.coord);
+        if (!parsed) return;
+        const color = operatorPinColor(row.tingkat);
+        const wrap = document.createElement("div");
+        wrap.className = "arsy-op-pin-wrap";
+        wrap.innerHTML = "<button type=\"button\" class=\"arsy-op-pin\" title=\"" + esc((row.tingkat || "PG") + " · " + (row.road || "Laporan Operator")) + "\" aria-label=\"" + esc(row.road || "Laporan Operator") + "\">"
+          + "<span class=\"arsy-op-pulse\" style=\"background:" + color + "\"></span>"
+          + "<span class=\"arsy-op-head\" style=\"background:" + color + "\">" + esc(row.tingkat || "PG") + "</span>"
+          + "<span class=\"arsy-op-tail\"></span>"
+          + "</button>";
+        wrap.addEventListener("click", (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          openOperatorReportPopup(row);
+        });
+        wrap.addEventListener("mouseenter", () => {
+          placeMapBorderTip(null, "");
+        });
+        const marker = new window.maplibregl.Marker({ element: wrap, anchor: "bottom" })
+          .setLngLat([parsed.lng, parsed.lat])
+          .addTo(map);
+        operatorReportMarkers.push(marker);
+      });
+    }
+
+    window.paintOperatorReportMarkers = paintOperatorReportMarkers;
+    window.openOperatorReportPopup = openOperatorReportPopup;
 
     const PULSE_KINDS = { blackspot: 1, laka: 1, rawanlaka: 1, rawanbencana: 1, contingency: 1, macet: 1 };
 

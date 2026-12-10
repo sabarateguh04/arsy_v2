@@ -91,7 +91,10 @@ async function enterSession(found) {
     const response = await fetch("/api/state");
     if (response.ok) {
       const data = await response.json();
-      if (Array.isArray(data.reports)) surveyReports = data.reports;
+      if (Array.isArray(data.reports)) {
+        surveyReports = data.reports;
+        if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
+      }
       if (data.grants && typeof data.grants === "object") applySavedGrants(data.grants);
     }
   } catch (error) {
@@ -211,7 +214,10 @@ if (bootUser) {
 const stateReady = fetch("/api/state", { credentials: "same-origin" }).then(async (response) => {
   if (!response.ok) return;
   const data = await response.json();
-  if (Array.isArray(data.reports)) surveyReports = data.reports;
+  if (Array.isArray(data.reports)) {
+    surveyReports = data.reports;
+    if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
+  }
   if (data.grants && typeof data.grants === "object") applySavedGrants(data.grants);
   if (data.user && data.user.id) bootUser = data.user;
   else bootUser = null;

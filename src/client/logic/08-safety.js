@@ -1589,6 +1589,7 @@
       done.classList.remove("hidden");
       note.classList.add("hidden");
       paintSurvey();
+      if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
     });
     document.getElementById("surveyRows").addEventListener("click", (event) => {
       const photo = event.target.closest("[data-survey-photo]");
@@ -1600,9 +1601,7 @@
       const del = event.target.closest("[data-survey-del]");
       if (open) {
         const id = Number(open.dataset.surveyOpen);
-        if (surveyOpen.has(id)) surveyOpen.delete(id);
-        else surveyOpen.add(id);
-        renderSurveyTable();
+        if (typeof openSurveyDetail === "function") openSurveyDetail(id);
       }
       if (del) {
         const id = Number(del.dataset.surveyDel);
@@ -1613,6 +1612,7 @@
           surveyReports = surveyReports.filter((item) => item.id !== id);
           surveyOpen.delete(id);
           renderSurveyTable();
+          if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
         });
       }
     });

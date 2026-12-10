@@ -591,46 +591,8 @@
 
       body.innerHTML = rows.map((row) => {
         const when = surveyWhen(row.at);
-        const open = surveyOpen.has(row.id);
         const poldaLabel = surveyRowPoldaName(row);
         const polresLabel = surveyRowPolresName(row);
-        const gallery = (row.photos || []).length
-          ? `<div class="border-t border-[#eef3f8] px-4 py-4">
-              <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Dokumentasi</p>
-              <p class="mt-0.5 text-xs text-slate-500">Klik foto untuk memperbesar.</p>
-              <div class="mt-3 grid grid-cols-3 gap-2 sm:max-w-lg">${(row.photos || []).map((photo) => surveyPhotoThumb(photo, "lg")).join("")}</div>
-            </div>`
-          : "";
-        const detail = open ? `
-          <tr class="border-b border-[#eef3f8] bg-[#eef3fa]">
-            <td colspan="${cols.length}" class="px-3 py-4 sm:px-4">
-              <div class="overflow-hidden rounded-2xl border border-[#d7e3f3] bg-white shadow-sm">
-                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#eef3f8] px-4 py-3">
-                  <div class="min-w-0">
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f97316]">Detail laporan</p>
-                    <h4 class="mt-1 text-base font-semibold text-[#0b1f4a]">${esc(row.road)}</h4>
-                    <p class="mt-0.5 text-xs text-slate-500">${esc(when.day)} · ${esc(when.time)} · ${esc(row.officer)}</p>
-                  </div>
-                  <span class="${SURVEY_BADGE[row.tingkat] || "survey-pg"} rounded-full px-3 py-1 text-xs font-semibold">${esc(row.tingkat)} · ${esc(SURVEY_LEVEL[row.tingkat] || row.tingkat)}</span>
-                </div>
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3">
-                  ${surveyField("Jenis giat", row.giat)}
-                  ${surveyField("Tanggal kegiatan", surveyKegiatanLabel(row.kegiatanDate) || "—")}
-                  ${surveyField("Status kerawanan", row.rawan)}
-                  ${surveyField("Faktor / penyebab", (row.faktor || "") + (row.penyebab ? " · " + row.penyebab : ""))}
-                  ${surveyField("Polda", poldaLabel)}
-                  ${surveyField("Polres", polresLabel)}
-                  ${surveyField("Koordinat", row.coord)}
-                </div>
-                <div class="border-t border-[#eef3f8] px-4 py-3">
-                  <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Keterangan</p>
-                  <p class="mt-1 text-sm leading-relaxed text-slate-700">${esc(row.detail)}</p>
-                </div>
-                ${gallery}
-              </div>
-            </td>
-          </tr>` : "";
-
         const cellHtml = {
           polda: `<td class="whitespace-nowrap px-4 py-3 font-medium text-[#0b1f4a]">${esc(poldaLabel)}</td>`,
           polres: `<td class="whitespace-nowrap px-4 py-3 font-medium text-[#0b1f4a]">${esc(polresLabel)}</td>`,
@@ -656,14 +618,103 @@
             <span class="${SURVEY_BADGE[row.tingkat] || "survey-pg"} rounded-full px-2.5 py-1 text-xs font-semibold" title="${esc(SURVEY_LEVEL[row.tingkat] || row.tingkat)}">${esc(row.tingkat || "—")}</span>
           </td>`,
           action: `<td class="whitespace-nowrap px-4 py-3 text-right">
-            <button type="button" data-survey-open="${row.id}" class="rounded-lg px-2.5 py-1 text-xs font-semibold text-brand-blue hover:bg-[#e7eef8]">${open ? "Tutup" : "Detail"}</button>
-            ${canDelete ? `<button type="button" data-survey-del="${row.id}" class="rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 hover:bg-red-50 hover:text-red-600">Hapus</button>` : ""}
+            <button type="button" data-survey-open="${row.id}" class="inline-flex items-center gap-1 rounded-lg bg-[#eef4ff] px-2.5 py-1 text-xs font-semibold text-brand-blue transition hover:bg-[#dce8ff]"><i class="fa-regular fa-file-lines text-[11px]"></i> Detail</button>
+            ${canDelete ? `<button type="button" data-survey-del="${row.id}" class="ml-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 transition hover:bg-red-50 hover:text-red-600">Hapus</button>` : ""}
           </td>`
         };
 
-        return `<tr class="border-b border-[#eef3f8] align-top ${open ? "bg-[#f7f9fc]" : "hover:bg-slate-50/80"}">${cols.map((c) => cellHtml[c]).join("")}</tr>${detail}`;
+        return `<tr class="border-b border-[#eef3f8] align-top hover:bg-slate-50/80">${cols.map((c) => cellHtml[c]).join("")}</tr>`;
       }).join("");
     }
+
+    let surveyDetailActiveId = null;
+
+    function openSurveyDetail(id) {
+      const row = surveyReports.find((item) => Number(item.id) === Number(id));
+      const modal = document.getElementById("surveyDetailModal");
+      if (!row || !modal) return;
+      surveyDetailActiveId = row.id;
+      const when = surveyWhen(row.at);
+      const poldaLabel = surveyRowPoldaName(row);
+      const polresLabel = surveyRowPolresName(row);
+      const tingkatFull = (row.tingkat || "—") + (SURVEY_LEVEL[row.tingkat] ? " · " + SURVEY_LEVEL[row.tingkat] : "");
+      const set = (elId, val) => { const el = document.getElementById(elId); if (el) el.textContent = val || "—"; };
+
+      set("sdHeaderTitle", row.road || "Detail Laporan Lapangan");
+      set("sdHeaderMeta", "ID #" + row.id + " · Dilaporkan " + when.day + " · " + when.time);
+      const hBadge = document.getElementById("sdHeaderBadge");
+      if (hBadge) {
+        hBadge.className = (SURVEY_BADGE[row.tingkat] || "survey-pg") + " rounded-full px-2.5 py-1 text-[11px] font-extrabold";
+        hBadge.textContent = row.tingkat || "—";
+      }
+
+      set("sdPolda", poldaLabel);
+      set("sdPolres", polresLabel);
+      set("sdPetugas", row.officer || "—");
+      set("sdTanggal", surveyKegiatanLabel(row.kegiatanDate) || (when.day + " · " + when.time));
+      set("sdJenis", row.giat || "—");
+      set("sdKoordinat", row.coord || "—");
+      set("sdLokasi", row.road || "—");
+
+      const stEl = document.getElementById("sdStatus");
+      if (stEl) {
+        stEl.innerHTML = row.rawan
+          ? `<span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800">${esc(row.rawan)}</span>`
+          : "—";
+      }
+      const tkEl = document.getElementById("sdTingkat");
+      if (tkEl) {
+        tkEl.innerHTML = `<span class="${SURVEY_BADGE[row.tingkat] || "survey-pg"} inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold">${esc(tingkatFull)}</span>`;
+      }
+      set("sdFaktor", row.faktor || "—");
+      set("sdPenyebab", row.penyebab || "—");
+      set("sdKeterangan", row.detail || "—");
+
+      const photoBox = document.getElementById("sdPhotos");
+      if (photoBox) {
+        const photos = Array.isArray(row.photos) ? row.photos : [];
+        photoBox.innerHTML = photos.length
+          ? `<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">${photos.map((photo) => surveyPhotoThumb(photo, "lg")).join("")}</div><p class="mt-1.5 text-[11px] text-slate-400">Klik foto untuk memperbesar.</p>`
+          : `<span class="text-slate-400">Tidak ada foto dokumentasi</span>`;
+      }
+
+      const mapBtn = document.getElementById("sdShowOnMapBtn");
+      if (mapBtn) {
+        const hasCoord = Boolean(parseSurveyCoord(row.coord));
+        mapBtn.classList.toggle("hidden", !hasCoord);
+      }
+
+      modal.classList.remove("hidden-section");
+    }
+
+    function closeSurveyDetail() {
+      const modal = document.getElementById("surveyDetailModal");
+      if (modal) modal.classList.add("hidden-section");
+      surveyDetailActiveId = null;
+    }
+
+    function focusSurveyReportOnMap(id) {
+      const row = surveyReports.find((item) => Number(item.id) === Number(id));
+      if (!row) return;
+      const parsed = parseSurveyCoord(row.coord);
+      const switching = typeof activeView !== "undefined" && activeView !== "viewMap";
+      closeSurveyDetail();
+      if (switching && typeof switchOperatorView === "function") switchOperatorView("viewMap");
+      const delay = switching ? 380 : 60;
+      setTimeout(() => {
+        if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
+        if (parsed && map && typeof map.flyTo === "function") {
+          map.flyTo({ center: [parsed.lng, parsed.lat], zoom: 14, duration: 900, essential: true });
+          if (typeof openOperatorReportPopup === "function") {
+            setTimeout(() => openOperatorReportPopup(row), 460);
+          }
+        }
+      }, delay);
+    }
+
+    window.openSurveyDetail = openSurveyDetail;
+    window.closeSurveyDetail = closeSurveyDetail;
+    window.focusSurveyReportOnMap = focusSurveyReportOnMap;
 
     function fillSurveyCause() {
       const factor = document.getElementById("surveyFaktor").value;
@@ -898,4 +949,42 @@
     });
     document.querySelectorAll("[data-close-survey-photo]").forEach((el) => {
       el.addEventListener("click", closeSurveyPhoto);
+    });
+    document.querySelectorAll("[data-close-survey-detail]").forEach((el) => {
+      el.addEventListener("click", closeSurveyDetail);
+    });
+    const sdModalEl = document.getElementById("surveyDetailModal");
+    if (sdModalEl) {
+      sdModalEl.addEventListener("click", (event) => {
+        const photo = event.target.closest("[data-survey-photo]");
+        if (photo) {
+          openSurveyPhoto(photo.dataset.surveyPhoto, photo.dataset.surveyPhotoName || "");
+        }
+      });
+    }
+    const sdMapBtnEl = document.getElementById("sdShowOnMapBtn");
+    if (sdMapBtnEl) {
+      sdMapBtnEl.addEventListener("click", () => {
+        if (surveyDetailActiveId != null) focusSurveyReportOnMap(surveyDetailActiveId);
+      });
+    }
+    const sdPrintBtnEl = document.getElementById("sdPrintBtn");
+    if (sdPrintBtnEl) {
+      sdPrintBtnEl.addEventListener("click", () => {
+        const body = document.getElementById("sdPortraitBody");
+        const title = document.getElementById("sdHeaderTitle")?.textContent || "Laporan Data Gangguan";
+        if (!body) return;
+        const win = window.open("", "_blank", "width=740,height=960");
+        if (!win) { window.print(); return; }
+        win.document.write("<!doctype html><html lang='id'><head><meta charset='utf-8'><title>" + esc(title) + "</title>"
+          + "<style>body{font-family:Poppins,Segoe UI,sans-serif;color:#0f172a;padding:28px;max-width:640px;margin:0 auto;}h1{font-size:18px;margin:0 0 4px;color:#071433;}p.sub{margin:0 0 18px;font-size:12px;color:#64748b;}.sd-doc-list{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;}.sd-row{display:grid;grid-template-columns:165px 14px 1fr;gap:6px;padding:9px 14px;border-bottom:1px solid #e2e8f0;font-size:12.5px;}.sd-row:last-child{border-bottom:0;}.sd-row:nth-child(even){background:#f8fafc;}.sd-lbl{font-weight:700;color:#1e3a8a;}.sd-colon{text-align:center;color:#64748b;}img{max-width:160px;height:110px;object-fit:cover;border-radius:8px;margin:4px 6px 4px 0;}@media print{body{padding:0;}}</style></head><body>"
+          + "<h1>LAPORAN DATA GANGGUAN — ARSY</h1><p class='sub'>" + esc(document.getElementById("sdHeaderMeta")?.textContent || "") + "</p>"
+          + body.innerHTML + "</body></html>");
+        win.document.close();
+        win.focus();
+        setTimeout(() => win.print(), 250);
+      });
+    }
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && surveyDetailActiveId != null) closeSurveyDetail();
     });

@@ -167,6 +167,58 @@
       </div>
     </div>
   </div>
+  <div id="surveyDetailModal" class="hidden-section fixed inset-0 z-[88] flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-label="Detail Laporan Data Gangguan">
+    <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs" data-close-survey-detail></div>
+    <article class="survey-portrait-sheet relative flex max-h-[92vh] w-full max-w-[35rem] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div class="relative shrink-0 overflow-hidden bg-gradient-to-r from-[#071433] via-[#0e2a63] to-[#143980] px-5 py-4 text-white">
+        <div class="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-[#f97316]/25 blur-2xl"></div>
+        <div class="relative flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-orange-300">Laporan Data Gangguan</p>
+            <h3 id="sdHeaderTitle" class="mt-0.5 truncate text-base font-bold leading-snug text-white">Detail Laporan Lapangan</h3>
+            <p id="sdHeaderMeta" class="mt-0.5 text-[11px] text-sky-200/80">—</p>
+          </div>
+          <div class="flex shrink-0 items-center gap-1.5">
+            <span id="sdHeaderBadge" class="rounded-full px-2.5 py-1 text-[11px] font-extrabold">—</span>
+            <button type="button" data-close-survey-detail class="grid h-8 w-8 place-items-center rounded-xl bg-white/10 text-white/85 transition hover:bg-white/20" aria-label="Tutup detail">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="sdPortraitBody" class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <div class="sd-doc-list">
+          <div class="sd-row"><span class="sd-lbl">Polda</span><span class="sd-colon">:</span><span id="sdPolda" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Polres</span><span class="sd-colon">:</span><span id="sdPolres" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Petugas</span><span class="sd-colon">:</span><span id="sdPetugas" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Tanggal Giat</span><span class="sd-colon">:</span><span id="sdTanggal" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Jenis Giat</span><span class="sd-colon">:</span><span id="sdJenis" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Koordinat</span><span class="sd-colon">:</span><span id="sdKoordinat" class="sd-val tabular-nums">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Lokasi Giat</span><span class="sd-colon">:</span><span id="sdLokasi" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Status Kerawanan</span><span class="sd-colon">:</span><span id="sdStatus" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Tingkat Gangguan</span><span class="sd-colon">:</span><span id="sdTingkat" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Identifikasi Faktor</span><span class="sd-colon">:</span><span id="sdFaktor" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Identifikasi Penyebab</span><span class="sd-colon">:</span><span id="sdPenyebab" class="sd-val">—</span></div>
+          <div class="sd-row sd-row-block"><span class="sd-lbl">Keterangan</span><span class="sd-colon">:</span><span id="sdKeterangan" class="sd-val leading-relaxed">—</span></div>
+          <div class="sd-row sd-row-block"><span class="sd-lbl">Foto Doc</span><span class="sd-colon">:</span><div id="sdPhotos" class="sd-val">—</div></div>
+        </div>
+      </div>
+
+      <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
+        <button type="button" id="sdShowOnMapBtn" class="inline-flex items-center gap-2 rounded-xl bg-[#0c2348] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#163a86]">
+          <i class="fa-solid fa-location-dot text-orange-400"></i> Lihat di Peta
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="sdPrintBtn" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100">
+            <i class="fa-solid fa-print text-slate-500"></i> Cetak
+          </button>
+          <button type="button" data-close-survey-detail class="rounded-xl bg-slate-200/80 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-300">Tutup</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
   <div id="surveyPhotoModal" class="hidden-section fixed inset-0 z-[95] flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-slate-950/80" data-close-survey-photo></div>
     <button type="button" data-close-survey-photo class="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-slate-700 shadow-md hover:bg-white" aria-label="Tutup foto">
