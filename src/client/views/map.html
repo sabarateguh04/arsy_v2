@@ -394,8 +394,8 @@
 
                 <div class="dp-groups">
                   <!-- 0. Data Gangguan (Inputan Real Operator) -->
-                  <section class="dp-group is-open" data-dp-group="gangguan">
-                    <button type="button" class="dp-group-head" data-dp-toggle="gangguan" aria-expanded="true">
+                  <section class="dp-group" data-dp-group="gangguan">
+                    <button type="button" class="dp-group-head" data-dp-toggle="gangguan" aria-expanded="false">
                       <span class="dp-group-icon" style="background:#fff7ed;color:#ea580c"><i class="fa-solid fa-triangle-exclamation"></i></span>
                       <span class="dp-group-label"><b>Data Gangguan</b><small>Laporan real lapangan operator (PG · AG · GN)</small></span>
                       <span id="dpGroupCountGangguan" class="dp-group-count">0</span>
@@ -405,7 +405,7 @@
                       <div class="supp-jpl-wrap" data-dp-has-map="1">
                         <div class="dp-row" data-dp-leaf="mobile" data-dp-has-map="1">
                           <label class="dp-check" title="Tampilkan titik real Data Gangguan Operator di peta">
-                            <input type="checkbox" id="gisGangguan" checked>
+                            <input type="checkbox" id="gisGangguan">
                             <span class="supp-box"><i class="fa-solid fa-check"></i></span>
                             <span class="supp-dot" style="background:#f97316"></span>
                           </label>
@@ -415,7 +415,7 @@
                           </div>
                           <button type="button" class="dp-detail-btn" data-primary-detail="mobile">Detail <i class="fa-solid fa-arrow-right"></i></button>
                         </div>
-                        <div id="suppGangguanChips" class="supp-jpl-chips">
+                        <div id="suppGangguanChips" class="supp-jpl-chips hidden-section">
                           <button type="button" data-op-tingkat="PG" class="is-on"><i style="background:#f97316"></i>PG <b id="opCountPG">0</b></button>
                           <button type="button" data-op-tingkat="AG" class="is-on"><i style="background:#f59e0b"></i>AG <b id="opCountAG">0</b></button>
                           <button type="button" data-op-tingkat="GN" class="is-on"><i style="background:#e11d48"></i>GN <b id="opCountGN">0</b></button>

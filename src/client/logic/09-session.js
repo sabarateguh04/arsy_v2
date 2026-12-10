@@ -86,6 +86,8 @@ async function enterSession(found) {
   if (!menuGrants) menuGrants = buildDefaultGrants();
   session = found;
   mapFitToken = "";
+  document.querySelectorAll("#drawerTabRingkasan input[type=\"checkbox\"]").forEach((box) => { box.checked = false; });
+  if (typeof closePoint === "function") closePoint();
   await loadCatalog();
   try {
     const response = await fetch("/api/state");
