@@ -342,6 +342,27 @@ async function requestPasswordReset(email) {
   return { ok: true, code, message: localCopy };
 }
 
+async function changePassword(session, body) {
+  if (!session || !session.id) return { error: "Masuk dulu.", status: 401 };
+  const current = String((body && body.current) || "");
+  const password = String((body && body.password) || "").trim();
+  const confirm = String((body && body.confirm) || "").trim();
+  if (!current) return { error: "Kata sandi saat ini wajib diisi." };
+  if (password.length < 4) return { error: "Kata sandi baru minimal 4 karakter." };
+  if (password.length > 80) return { error: "Kata sandi baru terlalu panjang." };
+  if (password !== confirm) return { error: "Konfirmasi kata sandi tidak sama." };
+  const user = await findById(session.id);
+  if (!user || user.status !== "Aktif") return { error: "Akun tidak bisa mengubah kata sandi.", status: 403 };
+  if (!user.password_hash || !bcrypt.compareSync(current, user.password_hash)) {
+    return { error: "Kata sandi saat ini tidak cocok.", status: 401 };
+  }
+  if (bcrypt.compareSync(password, user.password_hash)) {
+    return { error: "Kata sandi baru harus berbeda dari kata sandi saat ini." };
+  }
+  await query("UPDATE users SET password_hash = ? WHERE id = ?", [bcrypt.hashSync(password, 10), user.id]);
+  return { ok: true, message: "Kata sandi berhasil diubah." };
+}
+
 async function resetPassword(body) {
   const email = String((body && body.email) || "").trim().toLowerCase().slice(0, 190);
   const code = String((body && body.code) || "").trim();
@@ -416,6 +437,7 @@ module.exports = {
   register,
   registerAreas,
   requestPasswordReset,
+  changePassword,
   resetPassword,
   reportVisible
 };

@@ -217,6 +217,21 @@ router.post("/password/forgot", async (req, res) => {
   }
 });
 
+router.post("/password/change", async (req, res) => {
+  const session = requireUser(req, res);
+  if (!session) return;
+  try {
+    const result = await users.changePassword(session, req.body || {});
+    if (result.error) {
+      res.status(result.status || 400).json({ error: result.error });
+      return;
+    }
+    res.json(result);
+  } catch (error) {
+    res.status(503).json({ error: "Kata sandi belum bisa diubah. Coba lagi." });
+  }
+});
+
 router.post("/password/reset", async (req, res) => {
   try {
     const result = await users.resetPassword(req.body || {});

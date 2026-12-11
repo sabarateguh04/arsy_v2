@@ -421,6 +421,7 @@ if (mapFilters) {
   if (typeof paintMapHud === "function") paintMapHud();
   mapFilters.addEventListener("change", (event) => {
     if (event.target && event.target.id === "mapPolda") fillMapPolres();
+    if (typeof syncKinerjaPanelToFilter === "function") syncKinerjaPanelToFilter(event.target && event.target.id);
     if (typeof flyMapToFilter === "function") flyMapToFilter();
     if (event.target && typeof paintMapFilterCombo === "function") paintMapFilterCombo(event.target);
     if (typeof syncSafeFiltersFromMap === "function") syncSafeFiltersFromMap();
@@ -431,6 +432,48 @@ if (mapFilters) {
     if (typeof fillKinerjaScope === "function") {
       fillKinerjaScope("tertibPageScope");
       fillKinerjaScope("lancarPageScope");
+    }
+  });
+}
+const profilePassForm = document.getElementById("profilePassForm");
+if (profilePassForm) {
+  profilePassForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const note = document.getElementById("profilePassNote");
+    const current = document.getElementById("profilePassCurrent").value;
+    const password = document.getElementById("profilePassNew").value;
+    const confirm = document.getElementById("profilePassConfirm").value;
+    const showNote = (message, ok) => {
+      note.textContent = message;
+      note.className = "mt-3 rounded-xl px-4 py-3 text-sm " + (ok ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-700");
+    };
+    if (password.length < 4) {
+      showNote("Kata sandi baru minimal 4 karakter.", false);
+      return;
+    }
+    if (password !== confirm) {
+      showNote("Konfirmasi kata sandi tidak sama.", false);
+      return;
+    }
+    const submit = profilePassForm.querySelector("button[type=\"submit\"]");
+    if (submit) submit.disabled = true;
+    try {
+      const response = await fetch("/api/password/change", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ current, password, confirm })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        showNote(data.error || "Kata sandi belum bisa diubah.", false);
+        return;
+      }
+      profilePassForm.reset();
+      showNote(data.message || "Kata sandi berhasil diubah.", true);
+    } catch (error) {
+      showNote("Koneksi gagal. Coba lagi.", false);
+    } finally {
+      if (submit) submit.disabled = false;
     }
   });
 }

@@ -157,8 +157,10 @@
       document.getElementById("profileName").textContent = session.name;
       document.getElementById("profileJabatan").textContent = session.jabatan || session.role;
       document.getElementById("profileRoleName").textContent = session.role;
-      document.getElementById("profileStatus").textContent = session.status || "Aktif";
-      document.getElementById("profileStatus").className = "mt-3 text-xs " + ((session.status || "Aktif") === "Aktif" ? "text-emerald-200" : "text-amber-200");
+      const profileStatus = document.getElementById("profileStatus");
+      const statusOn = (session.status || "Aktif") === "Aktif";
+      profileStatus.textContent = session.status || "Aktif";
+      profileStatus.className = "mt-0.5 inline-flex items-center gap-1.5 text-sm font-semibold " + (statusOn ? "text-emerald-700" : "text-amber-700");
       document.getElementById("profileId").textContent = session.id;
       document.getElementById("profileEmail").textContent = session.email;
       document.getElementById("profileRoleDetail").textContent = session.role;

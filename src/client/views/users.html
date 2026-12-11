@@ -1,9 +1,16 @@
 <section id="viewUsers" data-view class="absolute inset-0 hidden-section overflow-auto p-4 md:p-6">
-          <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div class="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
               <p class="text-sm font-semibold text-brand-orange">Administrasi</p>
-              <h2 class="text-2xl font-semibold text-slate-900">User Management</h2>
-              <p class="mt-1 text-sm text-slate-500">Kelola akun operator, termasuk persetujuan pendaftaran publik. Perubahan tetap tersimpan setelah halaman dimuat ulang.</p>
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-2xl font-semibold leading-tight text-slate-900">User Management</h2>
+                <span class="profile-tip">
+                  <button type="button" class="profile-tip-btn" aria-label="Keterangan user">
+                    <i class="fa-solid fa-circle-info"></i>
+                  </button>
+                  <span class="profile-tip-pop" role="tooltip">Kelola akun operator, termasuk persetujuan pendaftaran publik. Perubahan tetap tersimpan setelah halaman dimuat ulang.</span>
+                </span>
+              </div>
             </div>
             <button type="button" id="addUserBtn" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg">
               <i class="fa-solid fa-plus"></i> Tambah user

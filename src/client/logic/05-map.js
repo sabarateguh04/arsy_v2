@@ -755,6 +755,15 @@
       coords.forEach((item) => walkMapCoords(item, bounds));
     }
 
+    function mapFocusRightPad(drawerPad, newsPad, closedPad) {
+      if (window.innerWidth < 900) return 36;
+      const drawer = document.getElementById("mapDrawer");
+      const news = document.getElementById("newsFeedPanel");
+      if (drawer && drawer.classList.contains("is-open")) return drawerPad;
+      if (news && news.classList.contains("is-open")) return newsPad;
+      return closedPad;
+    }
+
     function fitPoldaGeo(name, polresName) {
       const pGeo = buildPolresVoronoiGeo();
       if (polresName && typeof polresName === "string" && polresName !== "all" && pGeo && map && window.maplibregl) {
@@ -763,10 +772,9 @@
           const pBounds = new window.maplibregl.LngLatBounds();
           walkMapCoords(pf.geometry.coordinates, pBounds);
           if (!pBounds.isEmpty()) {
-            const drawer = document.getElementById("mapDrawer");
-            const rightPad = drawer && drawer.classList.contains("is-open") && window.innerWidth >= 900 ? 400 : 88;
-            const leftPad = window.innerWidth >= 900 ? 225 : 44;
-            map.fitBounds(pBounds, {
+      const rightPad = mapFocusRightPad(400, 392, 88);
+      const leftPad = window.innerWidth >= 900 ? 225 : 44;
+      map.fitBounds(pBounds, {
               padding: { top: 112, right: rightPad, bottom: 162, left: leftPad },
               pitch: map3dOn ? 28 : 0,
               bearing: map3dOn ? -6 : 0,
@@ -783,8 +791,7 @@
           const mBounds = new window.maplibregl.LngLatBounds();
           metroFeatures.forEach((mf) => walkMapCoords(mf.geometry.coordinates, mBounds));
           if (!mBounds.isEmpty()) {
-            const drawer = document.getElementById("mapDrawer");
-            const rightPad = drawer && drawer.classList.contains("is-open") && window.innerWidth >= 900 ? 400 : 88;
+            const rightPad = mapFocusRightPad(400, 392, 88);
             const leftPad = window.innerWidth >= 900 ? 225 : 44;
             map.fitBounds(mBounds, {
               padding: { top: 114, right: rightPad, bottom: 162, left: leftPad },
@@ -804,8 +811,7 @@
       const bounds = new window.maplibregl.LngLatBounds();
       walkMapCoords(feature.geometry.coordinates, bounds);
       if (bounds.isEmpty()) return false;
-      const drawer = document.getElementById("mapDrawer");
-      const rightPad = drawer && drawer.classList.contains("is-open") && window.innerWidth >= 900 ? 400 : 88;
+      const rightPad = mapFocusRightPad(400, 392, 88);
       const span = Math.max(bounds.getEast() - bounds.getWest(), bounds.getNorth() - bounds.getSouth());
       const targetMaxZoom = polresName ? 11.4 : (span < 0.8 ? 10.5 : (span < 2.0 ? 9.2 : 8.2));
       map.fitBounds(bounds, {
@@ -1263,6 +1269,7 @@
       if (typeof safeGeo !== "undefined" && safeGeo) paintRadarHotspots(safeGeo);
       paintMapHud();
       applyGisScope();
+      if (typeof refreshKinerjaPanelForPillar === "function") refreshKinerjaPanelForPillar();
     }
 
     let rawPoldaGeo = null;
@@ -2109,10 +2116,11 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "arsy-score-badge" + (it.isPolres ? " is-polres" : "") + (it.isSelected ? " is-selected" : "");
-        btn.title = (it.isPolres ? it.polres + " · " : "") + mapBorderLabel(it.polda) + " (" + MAP_PILLAR_META[hudRankPillar].label + ": " + it.valText + ")";
+        btn.title = (it.isPolres ? it.polres + " · " : "") + mapBorderLabel(it.polda) + " (" + MAP_PILLAR_META[hudRankPillar].label + ": " + it.valText + ") · Klik untuk info kinerja";
         btn.innerHTML = "<i style=\"background:" + it.fill + "\"></i><span>" + esc(it.label) + "</span><strong>" + esc(it.valText) + "</strong>";
         btn.addEventListener("click", (ev) => {
           ev.stopPropagation();
+          openMapKinerjaPanel({ polda: it.polda, polres: it.isPolres ? it.polres : "", lngLat: it.lngLat, isPolres: it.isPolres });
           const pSel = document.getElementById("mapPolda");
           const rSel = document.getElementById("mapPolres");
           if (!it.isPolres && pSel && !pSel.disabled) {
@@ -2121,6 +2129,8 @@
           } else if (it.isPolres && rSel && !rSel.disabled && [...rSel.options].some((o) => o.value === it.polres)) {
             rSel.value = it.polres;
             rSel.dispatchEvent(new Event("change", { bubbles: true }));
+          } else if (it.lngLat && map && typeof map.flyTo === "function") {
+            map.flyTo({ center: it.lngLat, zoom: it.isPolres ? 10.4 : 7.4, offset: [-150, 10], duration: 850, essential: true });
           }
         });
         wrap.appendChild(btn);
@@ -3686,6 +3696,7 @@
               const pName = (e.features[0].properties || {}).name;
               const select = document.getElementById("mapPolda");
               if (!pName || !select || select.disabled) return;
+              openMapKinerjaPanel({ polda: pName, polres: "" });
               select.value = pName;
               select.dispatchEvent(new Event("change", { bubbles: true }));
             });
@@ -3745,6 +3756,7 @@
               const select = document.getElementById("mapPolda");
               const polSel = document.getElementById("mapPolres");
               if (!name || !select) return;
+              openMapKinerjaPanel({ polda: name, polres: polresName || "" });
               if (!select.disabled && select.value !== name) {
                 select.value = name;
                 select.dispatchEvent(new Event("change", { bubbles: true }));
@@ -5943,6 +5955,136 @@
     let nfHeroIdx = 0;
     let nfExpanded = false;
     let irsmmActivePopId = null;
+    let nfKinerja = null;
+
+    const KINERJA_COPY = {
+      aman: {
+        about: "Risiko kecelakaan di wilayah ini. Angka lebih rendah berarti kondisi lebih aman.",
+        aboutEn: "Crash-risk score for this area. A lower figure means a safer condition."
+      },
+      tertib: {
+        about: "Rasio pelanggaran berisiko (HRVR). Angka lebih rendah berarti lalu lintas lebih tertib.",
+        aboutEn: "High-risk violation ratio (HRVR). A lower figure means more orderly traffic."
+      },
+      selamat: {
+        about: "Fatalitas kecelakaan (CFR). Angka lebih rendah berarti korban fatal lebih terkendali.",
+        aboutEn: "Crash fatality ratio (CFR). A lower figure means fatalities are better contained."
+      },
+      lancar: {
+        about: "Rasio arus jalan (VCR). Angka lebih rendah berarti pelayanan jalan lebih lancar.",
+        aboutEn: "Road volume-capacity ratio (VCR). A lower figure means smoother traffic flow."
+      }
+    };
+
+    function openMapKinerjaPanel(target) {
+      if (!target || !target.polda) return;
+      nfKinerja = {
+        polda: target.polda,
+        polres: target.polres || "",
+        pillar: MAP_PILLAR_META[hudRankPillar] ? hudRankPillar : "aman"
+      };
+      renderNewsFeedPanel();
+      if (typeof setNewsFeedOpen === "function") setNewsFeedOpen(true, true);
+    }
+
+    function syncKinerjaPanelToFilter(sourceId) {
+      const polda = (document.getElementById("mapPolda") || {}).value || "all";
+      const polres = (document.getElementById("mapPolres") || {}).value || "all";
+      if (sourceId === "mapYear" || sourceId === "mapMonth") {
+        if (nfKinerja) renderNewsFeedPanel();
+        return;
+      }
+      if (sourceId !== "mapPolda" && sourceId !== "mapPolres") return;
+      if (polda === "all") {
+        if (!nfKinerja) return;
+        nfKinerja = null;
+        renderNewsFeedPanel();
+        return;
+      }
+      openMapKinerjaPanel({ polda, polres: polres !== "all" ? polres : "" });
+    }
+    function refreshKinerjaPanelForPillar() {
+      const polda = (document.getElementById("mapPolda") || {}).value || "all";
+      const polres = (document.getElementById("mapPolres") || {}).value || "all";
+      if (polda === "all") return;
+      openMapKinerjaPanel({ polda, polres: polres !== "all" ? polres : "" });
+    }
+
+    window.syncKinerjaPanelToFilter = syncKinerjaPanelToFilter;
+    window.refreshKinerjaPanelForPillar = refreshKinerjaPanelForPillar;
+
+    function paintKinerjaBrief() {
+      const host = document.getElementById("nfKinerja");
+      const panel = document.getElementById("newsFeedPanel");
+      if (!host || !nfKinerja) return;
+      if (panel) panel.classList.add("is-kinerja");
+      const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
+      const scope = mapHudScope();
+      const pillar = MAP_PILLAR_META[nfKinerja.pillar] ? nfKinerja.pillar : "aman";
+      const meta = MAP_PILLAR_META[pillar];
+      const cur = nfKinerja.polres
+        ? polresPillarEval(pillar, nfKinerja.polda, nfKinerja.polres, scope.yearFactor)
+        : mapPillarEval(pillar, nfKinerja.polda, scope.yearFactor);
+      const place = nfKinerja.polres
+        ? nfKinerja.polres
+        : mapBorderLabel(nfKinerja.polda);
+      const parent = nfKinerja.polres ? mapBorderLabel(nfKinerja.polda) : (isEn ? "National scope" : "Cakupan nasional");
+      const monthSel = document.getElementById("mapMonth");
+      const monthText = monthSel && monthSel.selectedOptions[0] ? monthSel.selectedOptions[0].textContent : (isEn ? "All months" : "Semua bulan");
+      const copy = KINERJA_COPY[pillar] || KINERJA_COPY.aman;
+      const titleEl = panel ? panel.querySelector(".nf-head-title h3") : null;
+      const iconEl = panel ? panel.querySelector(".nf-head-title i") : null;
+      if (titleEl) titleEl.textContent = isEn ? "Performance Brief" : "Info Kinerja";
+      if (iconEl) iconEl.className = "fa-solid fa-chart-column";
+      const allBtn = document.getElementById("nfToggleAll");
+      if (allBtn) {
+        allBtn.classList.remove("is-expanded");
+        allBtn.innerHTML = (isEn ? "Back to News" : "Kembali ke Berita") + " <i class=\"fa-solid fa-arrow-left\"></i>";
+      }
+      const scaleCaps = { aman: 8, tertib: 100, selamat: 40, lancar: 0.48 };
+      const scalePct = Math.max(6, Math.min(94, ((Number(cur.value) || 0) / (scaleCaps[pillar] || 8)) * 100));
+      const pillars = ["aman", "tertib", "selamat", "lancar"].map((key) => {
+        const rowMeta = MAP_PILLAR_META[key];
+        const ev = nfKinerja.polres
+          ? polresPillarEval(key, nfKinerja.polda, nfKinerja.polres, scope.yearFactor)
+          : mapPillarEval(key, nfKinerja.polda, scope.yearFactor);
+        return { key, meta: rowMeta, ev };
+      });
+      host.innerHTML = ""
+        + "<section class=\"nf-k-card\">"
+        +   "<div class=\"nf-k-place\">"
+        +     "<span class=\"nf-k-pin\" style=\"background:" + cur.fill + "\"></span>"
+        +     "<div>"
+        +       "<h4>" + esc(place) + "</h4>"
+        +       "<p>" + esc(parent) + " · " + esc(String(scope.year)) + " · " + esc(monthText) + "</p>"
+        +     "</div>"
+        +   "</div>"
+        +   "<div class=\"nf-k-focus\">"
+        +     "<span class=\"nf-k-eyebrow\">" + esc(isEn ? "Map color now" : "Warna peta saat ini") + "</span>"
+        +     "<div class=\"nf-k-focus-head\">"
+        +       "<div>"
+        +         "<b>" + esc(meta.label) + "</b>"
+        +         "<small>" + esc(meta.short) + "</small>"
+        +       "</div>"
+        +       "<span class=\"nf-k-status\" style=\"background:" + cur.fill + "\">" + esc(cur.status) + "</span>"
+        +     "</div>"
+        +     "<div class=\"nf-k-score\" style=\"color:" + cur.fill + "\">" + esc(cur.valText) + "</div>"
+        +     "<div class=\"nf-k-scale\" aria-hidden=\"true\"><i style=\"left:" + scalePct.toFixed(1) + "%;background:" + cur.fill + "\"></i></div>"
+        +     "<div class=\"nf-k-scale-labels\"><span>" + esc(meta.low) + "</span><span>" + esc(isEn ? "Better on the left" : "Lebih baik di kiri") + "</span><span>" + esc(meta.high) + "</span></div>"
+        +     "<p class=\"nf-k-meaning\">" + esc(isEn ? copy.aboutEn : copy.about) + "</p>"
+        +   "</div>"
+        + "</section>"
+        + "<p class=\"nf-k-sec\">" + esc(isEn ? "Switch the map color" : "Ganti warna peta") + "</p>"
+        + "<div class=\"nf-k-list\">"
+        +   pillars.map((row) => (
+          "<button type=\"button\" class=\"nf-k-row" + (row.key === pillar ? " is-on" : "") + "\" data-k-pillar=\"" + row.key + "\">"
+          + "<i style=\"background:" + row.ev.fill + "\"></i>"
+          + "<span><b>" + esc(row.meta.label) + "</b><small>" + esc(row.meta.short) + (row.key === pillar ? (isEn ? " · On the map" : " · Tampil di peta") : "") + "</small></span>"
+          + "<strong>" + esc(row.ev.valText) + "</strong>"
+          + "</button>"
+        )).join("")
+        + "</div>";
+    }
 
     function irsmmLoc(item) {
       if (!item) return item;
@@ -5954,7 +6096,18 @@
       const heroEl = document.getElementById("nfHero");
       const listEl = document.getElementById("nfList");
       if (!heroEl || !listEl) return;
-      const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
+      if (nfKinerja) {
+        paintKinerjaBrief();
+        return;
+      }
+      const panel = document.getElementById("newsFeedPanel");
+      if (panel) panel.classList.remove("is-kinerja");
+      const titleEl = panel ? panel.querySelector(".nf-head-title h3") : null;
+      const iconEl = panel ? panel.querySelector(".nf-head-title i") : null;
+      const isEnHead = typeof window.arsyIsEn === "function" && window.arsyIsEn();
+      if (titleEl) titleEl.textContent = isEnHead ? "News & Campaigns" : "Berita & Kampanye";
+      if (iconEl) iconEl.className = "fa-regular fa-newspaper";
+      const isEn = isEnHead;
       const pool = nfCat === "all" ? IRSMM_INSIGHTS : IRSMM_INSIGHTS.filter((row) => row.cat === nfCat);
       const items = pool.length ? pool : IRSMM_INSIGHTS;
       const safeIdx = ((nfHeroIdx % items.length) + items.length) % items.length;
@@ -6012,8 +6165,13 @@
       if (open) {
         const drawer = document.getElementById("mapDrawer");
         if (drawer && drawer.classList.contains("is-open") && typeof setMapDrawer === "function") {
-          setMapDrawer(false);
+          setMapDrawer(false, !!silentRefit);
         }
+      }
+      if (!open && nfKinerja) {
+        nfKinerja = null;
+        const panelEl = document.getElementById("newsFeedPanel");
+        if (panelEl) panelEl.classList.remove("is-kinerja");
       }
       panel.classList.toggle("is-open", open);
       panel.setAttribute("aria-hidden", open ? "false" : "true");
@@ -6149,11 +6307,23 @@
       const newsPanel = document.getElementById("newsFeedPanel");
       if (newsPanel) {
         newsPanel.addEventListener("click", (event) => {
+          const kPillar = event.target.closest("[data-k-pillar]");
+          if (kPillar && typeof setMapPillar === "function") {
+            setMapPillar(kPillar.getAttribute("data-k-pillar") || "aman", true);
+            return;
+          }
           if (event.target.closest("#nfCloseBtn")) {
+            nfKinerja = null;
             setNewsFeedOpen(false);
+            renderNewsFeedPanel();
             return;
           }
           if (event.target.closest("#nfToggleAll")) {
+            if (nfKinerja) {
+              nfKinerja = null;
+              renderNewsFeedPanel();
+              return;
+            }
             nfExpanded = !nfExpanded;
             renderNewsFeedPanel();
             return;
