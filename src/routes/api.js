@@ -8,6 +8,7 @@ const publicContent = require("../publicContent");
 const documents = require("../documents");
 const reportStore = require("../reports");
 const lse = require("../lse");
+const iku = require("../iku");
 
 const router = express.Router();
 const TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp", "image/gif": "gif" };
@@ -684,6 +685,20 @@ router.delete("/documents/:id", async (req, res) => {
     res.json({ ok: true });
   } catch (error) {
     res.status(500).json({ error: "Dokumen belum terhapus." });
+  }
+});
+
+router.get("/iku", async (req, res) => {
+  try {
+    const data = await iku.getIkuData({
+      tahun: req.query.tahun || req.query.year,
+      bulan: req.query.bulan || req.query.month,
+      polda: req.query.polda,
+      polres: req.query.polres,
+    });
+    res.json(data);
+  } catch (error) {
+    res.status(502).json({ ok: false, error: error.message || "Gagal memuat data IKU dari SM-Connect." });
   }
 });
 

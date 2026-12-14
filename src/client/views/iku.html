@@ -1,0 +1,259 @@
+        <section id="viewIku" data-view class="hidden-section iku-page">
+          <div class="iku-page-bg" aria-hidden="true"></div>
+          <div class="iku-shell">
+            <header class="iku-header">
+              <div class="iku-brand-wrap">
+                <div class="iku-bullseye-badge" aria-hidden="true">
+                  <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                  <h1 class="iku-title">IKU DITKAMSEL</h1>
+                  <p class="iku-subtitle">Berdasarkan Renstra Polri 2025–2029</p>
+                </div>
+              </div>
+
+              <div class="iku-header-divider" aria-hidden="true"></div>
+
+              <p class="iku-tagline">
+                Kinerja Keselamatan, Edukasi, dan Interaksi Masyarakat<br class="hidden sm:inline">
+                dalam Mendukung Zero Accident dan Budaya Tertib Berlalu Lintas
+              </p>
+
+              <div class="iku-header-controls">
+                <button type="button" id="ikuBackMapBtn" class="iku-back-btn" title="Kembali ke Peta Utama">
+                  <i class="fa-solid fa-map"></i>
+                  <span>Peta</span>
+                </button>
+                <label class="iku-year-box">
+                  <i class="fa-regular fa-calendar"></i>
+                  <span>Tahun:</span>
+                  <select id="ikuYearSelect" aria-label="Pilih Tahun IKU">
+                    <option value="2024">2024</option>
+                    <option value="2025">2025</option>
+                    <option value="2026" selected>2026</option>
+                  </select>
+                </label>
+                <label class="iku-year-box">
+                  <i class="fa-regular fa-calendar-days"></i>
+                  <span>Bulan:</span>
+                  <select id="ikuMonthSelect" aria-label="Pilih Bulan IKU">
+                    <option value="all" selected>Semua</option>
+                    <option value="1">Januari</option>
+                    <option value="2">Februari</option>
+                    <option value="3">Maret</option>
+                    <option value="4">April</option>
+                    <option value="5">Mei</option>
+                    <option value="6">Juni</option>
+                    <option value="7">Juli</option>
+                    <option value="8">Agustus</option>
+                    <option value="9">September</option>
+                    <option value="10">Oktober</option>
+                    <option value="11">November</option>
+                    <option value="12">Desember</option>
+                  </select>
+                </label>
+              </div>
+            </header>
+
+            <!-- Row 1: 3 Hero KPI Cards -->
+            <div class="iku-kpi-grid">
+              <!-- Card 1: RSI (Blue) -->
+              <article class="iku-kpi-card is-blue">
+                <div class="iku-kpi-head">
+                  <div class="iku-kpi-head-left">
+                    <span class="iku-kpi-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                    <h2>Road Safety Index (RSI)</h2>
+                  </div>
+                  <button type="button" class="iku-info-btn" title="Indeks komposit keselamatan lalu lintas nasional berbasis Renstra Polri 2025–2029">
+                    <i class="fa-solid fa-info"></i>
+                  </button>
+                </div>
+                <div class="iku-kpi-body">
+                  <div class="iku-kpi-val-wrap">
+                    <div id="ikuHeroRsiVal" class="iku-kpi-val">3,70</div>
+                    <p id="ikuHeroRsiDelta" class="iku-kpi-delta"><i class="fa-solid fa-caret-up"></i> +5,7% dari 2025</p>
+                  </div>
+                  <div class="iku-gauge-wrap">
+                    <svg class="iku-semi-gauge" viewBox="0 0 180 108" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="ikuGaugeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#ef4444" />
+                          <stop offset="48%" stop-color="#facc15" />
+                          <stop offset="100%" stop-color="#22c55e" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M 22 92 A 68 68 0 0 1 158 92" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="16" stroke-linecap="round" />
+                      <path d="M 22 92 A 68 68 0 0 1 158 92" fill="none" stroke="url(#ikuGaugeGrad)" stroke-width="16" stroke-linecap="round" />
+                      <g id="ikuGaugeNeedle" transform="rotate(42 90 92)">
+                        <polygon points="87,92 93,92 90,34" fill="#ffffff" />
+                        <circle cx="90" cy="92" r="7" fill="#0b1f4a" stroke="#ffffff" stroke-width="3" />
+                      </g>
+                    </svg>
+                    <div class="iku-gauge-caption">
+                      <span>Target</span>
+                      <strong id="ikuHeroRsiTarget">3,55–4,00</strong>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 2: Edukasi Budaya Keselamatan (Emerald) -->
+              <article class="iku-kpi-card is-green">
+                <div class="iku-kpi-head">
+                  <div class="iku-kpi-head-left">
+                    <span class="iku-kpi-icon"><i class="fa-solid fa-users"></i></span>
+                    <h2>Persentase Edukasi Budaya Keselamatan</h2>
+                  </div>
+                  <button type="button" class="iku-info-btn" title="Realisasi penyampaian informasi dan kampanye budaya tertib berlalu lintas">
+                    <i class="fa-solid fa-info"></i>
+                  </button>
+                </div>
+                <div class="iku-kpi-body">
+                  <div class="iku-kpi-val-wrap">
+                    <div id="ikuHeroEduVal" class="iku-kpi-val">78,40%</div>
+                    <p id="ikuHeroEduDelta" class="iku-kpi-delta"><i class="fa-solid fa-caret-up"></i> +6,2% dari 2025</p>
+                  </div>
+                  <div class="iku-ring-wrap">
+                    <svg class="iku-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                      <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="12" />
+                      <circle id="ikuEduRingArc" cx="60" cy="60" r="46" fill="none" stroke="#4ade80" stroke-width="12" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="62" transform="rotate(-90 60 60)" />
+                    </svg>
+                    <div class="iku-ring-center">
+                      <i class="fa-solid fa-bullhorn"></i>
+                      <span>Target</span>
+                      <strong id="ikuHeroEduTarget">≥ 79%</strong>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Card 3: Feedback / Interaksi Masyarakat (Purple) -->
+              <article class="iku-kpi-card is-purple">
+                <div class="iku-kpi-head">
+                  <div class="iku-kpi-head-left">
+                    <span class="iku-kpi-icon"><i class="fa-solid fa-comments"></i></span>
+                    <h2>Feedback / Interaksi Masyarakat</h2>
+                  </div>
+                  <button type="button" class="iku-info-btn" title="Rasio interaksi dan umpan balik masyarakat terhadap konten edukasi media sosial">
+                    <i class="fa-solid fa-info"></i>
+                  </button>
+                </div>
+                <div class="iku-kpi-body">
+                  <div class="iku-kpi-val-wrap">
+                    <div id="ikuHeroFbVal" class="iku-kpi-val">72,41%</div>
+                    <p id="ikuHeroFbDelta" class="iku-kpi-delta"><i class="fa-solid fa-caret-up"></i> +10,7% dari 2025</p>
+                  </div>
+                  <div class="iku-ring-wrap">
+                    <svg class="iku-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                      <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="12" />
+                      <circle id="ikuFbRingArc" cx="60" cy="60" r="46" fill="none" stroke="#c084fc" stroke-width="12" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="80" transform="rotate(-90 60 60)" />
+                    </svg>
+                    <div class="iku-ring-center">
+                      <i class="fa-solid fa-thumbs-up"></i>
+                      <span>Target</span>
+                      <strong id="ikuHeroFbTarget">≥ 70%</strong>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Row 2: 3 Trend Charts -->
+            <div class="iku-chart-grid">
+              <article class="iku-white-card">
+                <div class="iku-card-title-row">
+                  <h3>Tren RSI (Road Safety Index)</h3>
+                  <span id="ikuTrendRsiBadge" class="iku-peak-pill is-blue">3,70</span>
+                </div>
+                <div class="iku-chart-canvas-wrap">
+                  <canvas id="ikuChartRsi"></canvas>
+                </div>
+              </article>
+
+              <article class="iku-white-card">
+                <div class="iku-card-title-row">
+                  <h3>Tren Edukasi Budaya Keselamatan</h3>
+                  <span id="ikuTrendEduBadge" class="iku-peak-pill is-green">78,40%</span>
+                </div>
+                <div class="iku-chart-canvas-wrap">
+                  <canvas id="ikuChartEdu"></canvas>
+                </div>
+              </article>
+
+              <article class="iku-white-card">
+                <div class="iku-card-title-row">
+                  <h3>Tren Feedback Masyarakat</h3>
+                  <span id="ikuTrendFbBadge" class="iku-peak-pill is-purple">12.458</span>
+                </div>
+                <div class="iku-chart-canvas-wrap">
+                  <canvas id="ikuChartFb"></canvas>
+                </div>
+              </article>
+            </div>
+
+            <!-- Row 3: 3 Top-5 Ranking Tables -->
+            <div class="iku-rank-grid">
+              <article class="iku-rank-card is-blue">
+                <div class="iku-rank-head">
+                  <div class="iku-rank-head-left">
+                    <span class="iku-rank-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                    <div>
+                      <h3>Ranking RSI per Polda</h3>
+                      <p>Top 5 (Nilai Tertinggi)</p>
+                    </div>
+                  </div>
+                  <span class="iku-info-btn" title="5 Polda dengan capaian Road Safety Index tertinggi"><i class="fa-solid fa-info"></i></span>
+                </div>
+                <div class="iku-rank-table-wrap">
+                  <div class="iku-rank-cols"><span>No</span><span>Polda</span><span>RSI</span></div>
+                  <div id="ikuRankRsi" class="iku-rank-rows"></div>
+                </div>
+              </article>
+
+              <article class="iku-rank-card is-green">
+                <div class="iku-rank-head">
+                  <div class="iku-rank-head-left">
+                    <span class="iku-rank-icon"><i class="fa-solid fa-users"></i></span>
+                    <div>
+                      <h3>Ranking Total Posting Edukasi</h3>
+                      <p>Top 5 per Polda</p>
+                    </div>
+                  </div>
+                  <span class="iku-info-btn" title="5 Polda dengan publikasi konten edukasi terbanyak"><i class="fa-solid fa-info"></i></span>
+                </div>
+                <div class="iku-rank-table-wrap">
+                  <div class="iku-rank-cols"><span>No</span><span>Polda</span><span>Total Postingan</span></div>
+                  <div id="ikuRankEdu" class="iku-rank-rows"></div>
+                </div>
+              </article>
+
+              <article class="iku-rank-card is-purple">
+                <div class="iku-rank-head">
+                  <div class="iku-rank-head-left">
+                    <span class="iku-rank-icon"><i class="fa-solid fa-comments"></i></span>
+                    <div>
+                      <h3>Ranking Feedback Terbanyak</h3>
+                      <p>Top 5 per Polda</p>
+                    </div>
+                  </div>
+                  <span class="iku-info-btn" title="5 Polda dengan interaksi dan feedback masyarakat tertinggi"><i class="fa-solid fa-info"></i></span>
+                </div>
+                <div class="iku-rank-table-wrap">
+                  <div class="iku-rank-cols"><span>No</span><span>Polda</span><span>Total Feedback</span></div>
+                  <div id="ikuRankFb" class="iku-rank-rows"></div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Bottom Slogan Banner -->
+            <footer class="iku-footer-bar">
+              <div class="iku-slogan-ribbon">
+                Tertib Berlalu Lintas, Selamat Sampai Tujuan
+              </div>
+              <div class="iku-zero-pill">
+                <i class="fa-regular fa-circle-check"></i>
+                <span>Zero Accident</span>
+              </div>
+            </footer>
+          </div>
+        </section>

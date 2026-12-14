@@ -25,6 +25,49 @@ const PLATFORM_META = {
 
 const TONE_CYCLE = ["kampanye", "edukasi", "zero", "info"];
 
+// Verified inland capital-city coordinates for all 38 Indonesian provinces
+// (prevents archipelago bounding-box centroids like Kepulauan Riau / Maluku / NTT from landing in the sea)
+const PROVINCE_LAND_COORDS = {
+  "Aceh": { lng: 95.3238, lat: 5.5483 },
+  "Sumatera Utara": { lng: 98.6722, lat: 3.5952 },
+  "Sumatera Barat": { lng: 100.4172, lat: -0.9471 },
+  "Riau": { lng: 101.4478, lat: 0.5071 },
+  "Kepulauan Riau": { lng: 104.4583, lat: 0.9186 },
+  "Jambi": { lng: 103.6131, lat: -1.6101 },
+  "Sumatera Selatan": { lng: 104.7754, lat: -2.9761 },
+  "Kepulauan Bangka Belitung": { lng: 106.1167, lat: -2.1316 },
+  "Bengkulu": { lng: 102.2655, lat: -3.7928 },
+  "Lampung": { lng: 105.2667, lat: -5.4292 },
+  "Jakarta Raya": { lng: 106.8272, lat: -6.1754 },
+  "Banten": { lng: 106.1503, lat: -6.1200 },
+  "Jawa Barat": { lng: 107.6191, lat: -6.9175 },
+  "Jawa Tengah": { lng: 110.4167, lat: -6.9932 },
+  "Yogyakarta": { lng: 110.3695, lat: -7.7956 },
+  "Jawa Timur": { lng: 112.7521, lat: -7.2575 },
+  "Bali": { lng: 115.2126, lat: -8.6500 },
+  "Nusa Tenggara Barat": { lng: 116.1165, lat: -8.5833 },
+  "Nusa Tenggara Timur": { lng: 123.6070, lat: -10.1772 },
+  "Kalimantan Barat": { lng: 109.3425, lat: -0.0263 },
+  "Kalimantan Tengah": { lng: 113.9213, lat: -2.2161 },
+  "Kalimantan Selatan": { lng: 114.8315, lat: -3.4422 },
+  "Kalimantan Timur": { lng: 117.1536, lat: -0.5022 },
+  "Kalimantan Utara": { lng: 117.3667, lat: 2.8375 },
+  "Sulawesi Utara": { lng: 124.8421, lat: 1.4748 },
+  "Gorontalo": { lng: 123.0595, lat: 0.5435 },
+  "Sulawesi Tengah": { lng: 119.8707, lat: -0.8917 },
+  "Sulawesi Barat": { lng: 118.8973, lat: -2.6748 },
+  "Sulawesi Selatan": { lng: 119.4550, lat: -5.1477 },
+  "Sulawesi Tenggara": { lng: 122.5151, lat: -3.9985 },
+  "Maluku": { lng: 128.1814, lat: -3.6954 },
+  "Maluku Utara": { lng: 127.5600, lat: 0.7350 },
+  "Papua Barat": { lng: 134.0620, lat: -0.8615 },
+  "Papua Barat Daya": { lng: 131.3200, lat: -0.8762 },
+  "Papua Tengah": { lng: 135.5300, lat: -3.3950 },
+  "Papua Pegunungan": { lng: 138.9436, lat: -4.0981 },
+  "Papua Selatan": { lng: 140.4018, lat: -8.4932 },
+  "Papua": { lng: 140.6600, lat: -2.6000 }
+};
+
 // Canonical Polda (Provinsi) aliases matching indonesia-simplified.json `properties.name`
 const POLDA_ALIASES = [
   ["Jakarta Raya", ["jakarta raya", "dki jakarta", "polda metro jaya", "metro jaya", "jakarta"]],
@@ -132,10 +175,10 @@ const EXTRA_PLACES = [
   { polda: "Jawa Timur", polres: "Trenggalek", aliases: ["trenggalek"], lng: 111.7069, lat: -8.0500 },
   { polda: "Jawa Timur", polres: "Lumajang", aliases: ["lumajang"], lng: 113.2248, lat: -8.1335 },
   { polda: "Jawa Timur", polres: "Jember", aliases: ["jember"], lng: 113.7031, lat: -8.1724 },
-  { polda: "Jawa Timur", polres: "Banyuwangi", aliases: ["banyuwangi", "ketapang"], lng: 114.3691, lat: -8.2192 },
+  { polda: "Jawa Timur", polres: "Banyuwangi", aliases: ["banyuwangi", "ketapang"], lng: 114.2800, lat: -8.2200 },
   { polda: "Jawa Timur", polres: "Bondowoso", aliases: ["bondowoso"], lng: 113.8214, lat: -7.9135 },
   { polda: "Jawa Timur", polres: "Situbondo", aliases: ["situbondo"], lng: 114.0098, lat: -7.7063 },
-  { polda: "Jawa Timur", polres: "Bangkalan", aliases: ["bangkalan", "suramadu", "madura"], lng: 112.7351, lat: -7.0455 },
+  { polda: "Jawa Timur", polres: "Bangkalan", aliases: ["bangkalan", "suramadu", "madura"], lng: 112.7650, lat: -7.0550 },
   { polda: "Jawa Timur", polres: "Pamekasan", aliases: ["pamekasan"], lng: 113.4746, lat: -7.1568 },
   { polda: "Jawa Timur", polres: "Sumenep", aliases: ["sumenep"], lng: 113.8602, lat: -7.0083 },
   { polda: "Jawa Timur", polres: "Sampang", aliases: ["sampang"], lng: 113.2394, lat: -7.1872 },
@@ -143,8 +186,8 @@ const EXTRA_PLACES = [
   { polda: "Bali", polres: "Badung", aliases: ["badung", "kuta", "canggu", "nusa dua"], lng: 115.1749, lat: -8.5819 },
   { polda: "Bali", polres: "Gianyar", aliases: ["gianyar", "ubud"], lng: 115.3255, lat: -8.5441 },
   { polda: "Bali", polres: "Tabanan", aliases: ["tabanan"], lng: 115.1252, lat: -8.5413 },
-  { polda: "Bali", polres: "Buleleng", aliases: ["buleleng", "singaraja"], lng: 115.0882, lat: -8.1120 },
-  { polda: "Bali", polres: "Jembrana", aliases: ["jembrana", "gilimanuk"], lng: 114.6275, lat: -8.3568 },
+  { polda: "Bali", polres: "Buleleng", aliases: ["buleleng", "singaraja"], lng: 115.0882, lat: -8.1400 },
+  { polda: "Bali", polres: "Jembrana", aliases: ["jembrana", "gilimanuk", "pekutatan"], lng: 114.6600, lat: -8.3300 },
   { polda: "Riau", polres: "Siak", aliases: ["siak", "perawang"], lng: 101.6095, lat: 0.7850 },
   { polda: "Riau", polres: "Kampar", aliases: ["kampar", "bangkinang"], lng: 101.0250, lat: 0.3367 },
   { polda: "Riau", polres: "Bengkalis", aliases: ["bengkalis", "duri"], lng: 102.1167, lat: 1.4833 },
@@ -199,7 +242,7 @@ const EXTRA_PLACES = [
   { polda: "Sulawesi Selatan", polres: "Maros", aliases: ["maros"], lng: 119.5720, lat: -5.0056 },
   { polda: "Sulawesi Selatan", polres: "Bone", aliases: ["bone", "watampone"], lng: 120.3279, lat: -4.5386 },
   { polda: "Sulawesi Selatan", polres: "Bulukumba", aliases: ["bulukumba"], lng: 120.1913, lat: -5.5544 },
-  { polda: "Sulawesi Utara", polres: "Kepulauan Sitaro", aliases: ["kepulauan sitaro", "sitaro", "makalehi", "siau"], lng: 125.3770, lat: 2.7420 },
+  { polda: "Sulawesi Utara", polres: "Kepulauan Sitaro", aliases: ["kepulauan sitaro", "sitaro", "makalehi", "siau"], lng: 124.8800, lat: 1.4600 },
   { polda: "Sulawesi Utara", polres: "Minahasa", aliases: ["minahasa", "tondano"], lng: 124.9114, lat: 1.3046 },
   { polda: "Sulawesi Tenggara", polres: "Konawe", aliases: ["konawe"], lng: 122.0544, lat: -3.8542 },
   { polda: "Sulawesi Tengah", polres: "Morowali", aliases: ["morowali"], lng: 121.9647, lat: -2.5489 },
@@ -207,7 +250,7 @@ const EXTRA_PLACES = [
   { polda: "Kalimantan Timur", polres: "Kutai Kartanegara", aliases: ["kutai kartanegara", "kukar", "tenggarong"], lng: 116.9814, lat: -0.4402 },
   { polda: "Kalimantan Timur", polres: "Penajam Paser Utara", aliases: ["penajam", "ikn", "nusantara"], lng: 116.7167, lat: -1.2500 },
   { polda: "Kalimantan Selatan", polres: "Banjar", aliases: ["martapura", "kabupaten banjar"], lng: 114.8489, lat: -3.4106 },
-  { polda: "Papua Tengah", polres: "Nabire", aliases: ["nabire"], lng: 135.4950, lat: -3.3667 },
+  { polda: "Papua Tengah", polres: "Nabire", aliases: ["nabire"], lng: 135.5300, lat: -3.3950 },
   { polda: "Papua Tengah", polres: "Mimika", aliases: ["mimika", "timika"], lng: 136.8895, lat: -4.5468 },
   { polda: "Papua Pegunungan", polres: "Jayawijaya", aliases: ["jayawijaya", "wamena"], lng: 138.9436, lat: -4.0981 },
   { polda: "Papua Selatan", polres: "Merauke", aliases: ["merauke"], lng: 140.4018, lat: -8.4932 }
@@ -300,7 +343,8 @@ function buildGeoIndex() {
         const name = f && f.properties && f.properties.name;
         const c = geometryCentroid(f && f.geometry);
         if (name && c) {
-          provCoords.set(name, { lng: c.lng, lat: c.lat });
+          const safeLand = PROVINCE_LAND_COORDS[name] || { lng: c.lng, lat: c.lat };
+          provCoords.set(name, safeLand);
           provFeatures.push({ name, geom: f.geometry, centroid: c });
         }
       });
@@ -386,8 +430,46 @@ function buildGeoIndex() {
   });
   poldaEntries.sort((a, b) => b.aliasNorm.length - a.aliasNorm.length);
 
-  geoIndex = { provCoords, polresEntries, poldaEntries };
+  geoIndex = { provCoords, provFeatures, polresEntries, poldaEntries };
   return geoIndex;
+}
+
+function isOnIndonesiaLand(idx, lng, lat) {
+  if (!idx || !Array.isArray(idx.provFeatures)) return true;
+  for (let i = 0; i < idx.provFeatures.length; i += 1) {
+    const pf = idx.provFeatures[i];
+    const b = pf.centroid && pf.centroid.bbox;
+    if (b && (lng < b[0] || lng > b[2] || lat < b[1] || lat > b[3])) continue;
+    if (pointInGeometry(lng, lat, pf.geom)) return true;
+  }
+  return false;
+}
+
+function snapCoordToLand(idx, baseLng, baseLat, jitter, poldaName) {
+  const jLng = Number((baseLng + jitter.dLng).toFixed(5));
+  const jLat = Number((baseLat + jitter.dLat).toFixed(5));
+  if (isOnIndonesiaLand(idx, jLng, jLat)) return { lng: jLng, lat: jLat };
+  if (isOnIndonesiaLand(idx, baseLng, baseLat)) return { lng: Number(baseLng.toFixed(5)), lat: Number(baseLat.toFixed(5)) };
+
+  // Nudge gently in 8 compass directions (0.04°..0.12°) to pull coastal points safely inland
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+  for (const step of [0.04, 0.08, 0.14]) {
+    for (let i = 0; i < dirs.length; i += 1) {
+      const cLng = Number((baseLng + dirs[i][0] * step).toFixed(5));
+      const cLat = Number((baseLat + dirs[i][1] * step).toFixed(5));
+      if (isOnIndonesiaLand(idx, cLng, cLat)) return { lng: cLng, lat: cLat };
+    }
+  }
+
+  // Fallback to verified inland province capital
+  const cap = PROVINCE_LAND_COORDS[poldaName] || (idx.provCoords && idx.provCoords.get(poldaName));
+  if (cap) {
+    const cLng = Number((cap.lng + jitter.dLng * 0.4).toFixed(5));
+    const cLat = Number((cap.lat + jitter.dLat * 0.4).toFixed(5));
+    if (isOnIndonesiaLand(idx, cLng, cLat)) return { lng: cLng, lat: cLat };
+    return { lng: Number(cap.lng.toFixed(5)), lat: Number(cap.lat.toFixed(5)) };
+  }
+  return { lng: Number(baseLng.toFixed(5)), lat: Number(baseLat.toFixed(5)) };
 }
 
 function hasWholePhrase(haystackPadded, phraseNorm) {
@@ -413,6 +495,9 @@ function poldaDisplayLabel(polda) {
 
 function stripLeadingDateline(text) {
   return String(text || "")
+    // Strip inline related-article promos ("Baca juga: ...") and photo agency credits ("ANTARA FOTO/Rivan Awal Lingga")
+    .replace(/^\s*(?:baca\s+juga|lihat\s+juga|simak\s+juga|berita\s+terkait)\s*[:\-–—].*$/gim, "")
+    .replace(/\b(?:ANTARA\s+FOTO|FOTO\s+ANTARA|KOMPAS\.COM|DETIK\.COM)\s*\/\s*[A-Za-z][A-Za-z.\-']*(?:\s+[A-Za-z][A-Za-z.\-']*){0,4}/gi, "")
     // Strip Indonesian news agency datelines e.g. "MEDAN (Waspada.id): ", "JAKARTA, KOMPAS.com - ", "SURABAYA - "
     .replace(/^\s*[A-Z][A-Z\s.,-]{2,28}\s*\([^)]{2,48}\)\s*[:–—-]\s*/, "")
     .replace(/^\s*[A-Z][A-Z\s]{2,24}\s*,\s*[A-Za-z0-9._-]{2,32}\s*[:–—-]\s*/, "")
@@ -426,13 +511,14 @@ function matchGeoInText(idx, rawText, jitter) {
   for (let i = 0; i < idx.polresEntries.length; i += 1) {
     const entry = idx.polresEntries[i];
     if (hasWholePhrase(norm, entry.aliasNorm)) {
+      const safe = snapCoordToLand(idx, entry.lng, entry.lat, jitter, entry.polda);
       return {
         polda: entry.polda,
         poldaLabel: poldaDisplayLabel(entry.polda),
         polres: entry.polres,
         locationLabel: entry.polres + " · " + entry.polda,
-        lng: Number((entry.lng + jitter.dLng).toFixed(5)),
-        lat: Number((entry.lat + jitter.dLat).toFixed(5))
+        lng: safe.lng,
+        lat: safe.lat
       };
     }
   }
@@ -440,13 +526,14 @@ function matchGeoInText(idx, rawText, jitter) {
   for (let i = 0; i < idx.poldaEntries.length; i += 1) {
     const entry = idx.poldaEntries[i];
     if (hasWholePhrase(norm, entry.aliasNorm)) {
+      const safe = snapCoordToLand(idx, entry.lng, entry.lat, { dLng: jitter.dLng * 1.4, dLat: jitter.dLat * 1.4 }, entry.polda);
       return {
         polda: entry.polda,
         poldaLabel: poldaDisplayLabel(entry.polda),
         polres: "",
         locationLabel: poldaDisplayLabel(entry.polda),
-        lng: Number((entry.lng + jitter.dLng * 2.4).toFixed(5)),
-        lat: Number((entry.lat + jitter.dLat * 2.4).toFixed(5))
+        lng: safe.lng,
+        lat: safe.lat
       };
     }
   }
