@@ -56,28 +56,13 @@ const SOURCES = [
     key: 'PENDUDUK',
     label: 'Penduduk',
     table: 'tbl_import_penduduk',
-    where: textFilter,
-    snapshot: {
-      value: 'jumlah_penduduk',
-      grain: [],
-      from: `SELECT coalesce(nullif(btrim(polda::text), ''), '—') AS polda,
-                    coalesce(nullif(btrim(polres::text), ''), '—') AS polres,
-                    tanggal,
-                    jumlah_penduduk::float8 AS jumlah,
-                    ctddate, ctdtime, ctdupd, rowid
-               FROM tbl_import_penduduk
-              WHERE is_deleted = '0'
-                AND is_valid = 0
-                AND tanggal >= $1::date
-                AND tanggal <= $2::date
-                AND (${POLDA_SCOPE_SQL})`,
-    },
+    where: `is_deleted = '0' AND is_valid::text = '0' AND tanggal BETWEEN $1::date AND $2::date`,
     group: ['tanggal', 'polda', 'polres'],
     columns: [
       dateColumn('tanggal', 'Tanggal'),
       column('polda', 'Polda', 'polda'),
       column('polres', 'Polres', 'polres'),
-      column('jumlah_data', 'Jumlah', 'sum(jumlah_penduduk)::float8 AS jumlah_data', true),
+      column('jumlah_data', 'Jumlah', 'sum(coalesce(pria, 0) + coalesce(wanita, 0))::float8 AS jumlah_data', true),
     ],
   },
   {
@@ -751,4 +736,411 @@ async function loadPeriodRows(start, end, level) {
   }).filter((row) => row.total_rows > 0);
 }
 
-module.exports = { loadSourceSummary, loadSourceDetail, loadPeriodRows, SOURCES };
+const POLDA_NAME_ALIASES = {
+  "JAKARTA RAYA": ["POLDA METRO JAYA"],
+  "METRO JAYA": ["POLDA METRO JAYA"],
+  "YOGYAKARTA": ["POLDA DI YOGYAKARTA"],
+  "DI YOGYAKARTA": ["POLDA DI YOGYAKARTA"],
+  "KEPULAUAN BANGKA BELITUNG": [
+    "POLDA KEPULAUAN BANGKA BELITUNG",
+    "POLDA KEP. BABEL",
+    "POLDA BABEL",
+  ],
+  BABEL: ["POLDA BABEL", "POLDA KEP. BABEL", "POLDA KEPULAUAN BANGKA BELITUNG"],
+};
+
+function officialPoldaNames(mapPolda) {
+  const raw = String(mapPolda || "").trim();
+  if (!raw || raw === "all") return null;
+  let key = raw.toUpperCase().replace(/\s+/g, " ");
+  key = key.replace(/^POLDA\s+/, "");
+  if (POLDA_NAME_ALIASES[key]) return POLDA_NAME_ALIASES[key];
+  return ["POLDA " + key];
+}
+
+function normalizePolresName(value) {
+  return String(value || "")
+    .toUpperCase()
+    .replace(/^(POLRESTABES|POLRESTA|POLRES)\s+/, "")
+    .replace(/^(METROPOLITAN|METRO)\s+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function hudScopeSql(poldaNames, polres, startIndex) {
+  const params = [];
+  const parts = [];
+  let i = startIndex;
+  if (poldaNames && poldaNames.length) {
+    const keys = [...new Set(poldaNames.map((name) => String(name).replace(/^POLDA\s+/i, "").replace(/\./g, "").replace(/\s+/g, " ").trim().toUpperCase()).filter(Boolean))];
+    params.push(poldaNames);
+    params.push(keys);
+    parts.push(`(
+      upper(btrim(polda::text)) = ANY($${i}::text[])
+      OR regexp_replace(regexp_replace(upper(btrim(polda::text)), '^POLDA\\s+', ''), '\\.', '', 'g') = ANY($${i + 1}::text[])
+    )`);
+    i += 2;
+  } else {
+    parts.push(`(${POLDA_SCOPE_SQL})`);
+  }
+  if (polres) {
+    params.push(normalizePolresName(polres));
+    parts.push(`(
+      upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA|POLRES)\\s+(METROPOLITAN\\s+|METRO\\s+)?', '', 'i')) = $${i}
+      OR upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA|POLRES)\\s+', '', 'i')) = $${i}
+      OR upper(btrim(polres::text)) = $${i}
+    )`);
+    i += 1;
+  }
+  return { sql: parts.join(" AND "), params };
+}
+
+function numRow(row, key) {
+  const value = Number(row && row[key]);
+  return Number.isFinite(value) ? value : 0;
+}
+
+const RAWN_JALAN_SQL = `nullif(btrim(nama_jalan), '') IS NOT NULL AND btrim(nama_jalan) <> '-'`;
+
+function coordExpr(alias, column) {
+  return `CASE WHEN replace(btrim(${alias}.${column}::text), ',', '.') ~ '^-?[0-9]+(\\.[0-9]+)?$'
+               THEN replace(btrim(${alias}.${column}::text), ',', '.')::float8 END`;
+}
+
+const COORD_OK_SQL = `lat IS NOT NULL AND lng IS NOT NULL
+          AND abs(lat) > 0.000001 AND abs(lng) > 0.000001
+          AND lat BETWEEN -11.5 AND 6.5
+          AND lng BETWEEN 94.5 AND 141.5`;
+
+function mapCoordPin(row) {
+  return {
+    id: String(row.id || ""),
+    lat: Number(row.lat),
+    lng: Number(row.lng),
+    polda: String(row.polda || "").trim(),
+    polres: String(row.polres || "").trim(),
+    title: String(row.title || "").trim(),
+    desc: String(row.desc || "").trim(),
+    status: String(row.status || "").trim(),
+  };
+}
+
+function packPins(rows) {
+  const pins = (rows || [])
+    .map((row) => ({
+      polda: String(row.polda || "").trim(),
+      polres: String(row.polres || "").trim(),
+      value: numRow(row, "jumlah"),
+    }))
+    .filter((row) => row.value > 0 && row.polres);
+  return {
+    total: pins.reduce((sum, row) => sum + row.value, 0),
+    points: pins.length,
+    pins,
+  };
+}
+
+function hudGroupSql(valueExpr) {
+  return `SELECT coalesce(nullif(btrim(polda::text), ''), '') AS polda,
+                 coalesce(nullif(btrim(polres::text), ''), '') AS polres,
+                 ${valueExpr} AS jumlah`;
+}
+
+async function safeQuery(sql, params) {
+  try {
+    return await query(sql, params);
+  } catch (err) {
+    console.error("map-summary query", err && err.message);
+    return { rows: [] };
+  }
+}
+
+function lineMatchesScope(line, poldaNames, polres) {
+  if (poldaNames && poldaNames.length) {
+    const name = String(line.polda || "").trim().toUpperCase();
+    if (!poldaNames.includes(name)) return false;
+  }
+  if (polres) {
+    const want = normalizePolresName(polres);
+    const got = normalizePolresName(line.polres);
+    const raw = String(line.polres || "").trim().toUpperCase();
+    if (got !== want && raw !== want) return false;
+  }
+  return true;
+}
+
+async function loadMapHudSummary({ start, end, polda, polres }) {
+  const poldaNames = officialPoldaNames(polda);
+  const polresName = !polres || polres === "all" ? "" : String(polres).trim();
+  const snapshotParams = [yearStart(end), end];
+  const rangeParams = [start, end];
+  const rangeScope = hudScopeSql(poldaNames, polresName, rangeParams.length + 1);
+  const accidentScope = hudScopeSql(poldaNames, polresName, rangeParams.length + 1);
+
+  const scoped = rangeParams.concat(rangeScope.params);
+  const accidentParams = rangeParams.concat(accidentScope.params);
+  const importWhere = `is_deleted = '0' AND is_valid = 0 AND tanggal BETWEEN $1::date AND $2::date AND ${rangeScope.sql}`;
+
+  const [pendudukResult, vehicleLines, licenseResult, blackspotResult, accidentResult, violationResult, troublespotResult, extraRows] = await Promise.all([
+    query(
+      `SELECT coalesce(sum(coalesce(pria, 0) + coalesce(wanita, 0)), 0)::float8 AS jumlah,
+              to_char(min(tanggal), 'YYYY-MM-DD') AS tanggal_min,
+              to_char(max(tanggal), 'YYYY-MM-DD') AS tanggal_max
+         FROM tbl_import_penduduk
+        WHERE is_deleted = '0'
+          AND is_valid::text = '0'
+          AND tanggal BETWEEN $1::date AND $2::date
+          AND ${rangeScope.sql}`,
+      scoped
+    ),
+    vehicleSnapshotLines(end),
+    query(
+      `SELECT coalesce(sum(jumlah), 0)::float8 AS jumlah
+         FROM tbl_import_driving_license
+        WHERE is_deleted = '0'
+          AND is_valid = 0
+          AND tanggal BETWEEN $1::date AND $2::date
+          AND ${rangeScope.sql}`,
+      scoped
+    ),
+    query(
+      `SELECT count(*)::int AS total,
+              count(*) FILTER (WHERE upper(btrim(status_blackspot::text)) = 'ACTIVE')::int AS active,
+              count(*) FILTER (WHERE upper(btrim(status_blackspot::text)) = 'NON ACTIVE')::int AS non_active,
+              count(*) FILTER (
+                WHERE coalesce(upper(btrim(status_blackspot::text)), '') <> 'ACTIVE'
+                  AND coalesce(upper(btrim(status_blackspot::text)), '') <> 'NON ACTIVE'
+              )::int AS invalid
+         FROM tbl_import_blackspot
+        WHERE is_deleted = '0'
+          AND is_valid = 0
+          AND tanggal BETWEEN $1::date AND $2::date
+          AND ${rangeScope.sql}`,
+      scoped
+    ),
+    query(
+      `SELECT count(*)::int AS laka,
+              coalesce(sum(jumlah_md), 0)::float8 AS md
+         FROM tbl_import_data_kecelakaan_irsms
+        WHERE is_delete::text = '0'
+          AND is_valid = 1
+          AND tanggal_kejadian BETWEEN $1::date AND $2::date
+          AND ${accidentScope.sql}`,
+      accidentParams
+    ),
+    query(
+      `SELECT coalesce(sum(jumlah) FILTER (WHERE upper(btrim(sub_kategori::text)) = 'TILANG'), 0)::float8 AS tilang
+         FROM tbl_summary_dakgar_polres
+        WHERE tanggal BETWEEN $1::date AND $2::date
+          AND ${rangeScope.sql}`,
+      scoped
+    ),
+    query(
+      `SELECT count(*)::int AS total,
+              count(*) FILTER (WHERE upper(btrim(status_troublespot::text)) = 'ACTIVE')::int AS active,
+              count(*) FILTER (WHERE upper(btrim(status_troublespot::text)) = 'NON ACTIVE')::int AS non_active,
+              count(*) FILTER (
+                WHERE coalesce(upper(btrim(status_troublespot::text)), '') <> 'ACTIVE'
+                  AND coalesce(upper(btrim(status_troublespot::text)), '') <> 'NON ACTIVE'
+              )::int AS invalid
+         FROM tbl_import_troublespot
+        WHERE is_deleted = '0'
+          AND is_valid = 0
+          AND tanggal BETWEEN $1::date AND $2::date
+          AND ${rangeScope.sql}`,
+      scoped
+    ),
+    Promise.all([
+      safeQuery(`${hudGroupSql("sum(coalesce(pria, 0) + coalesce(wanita, 0))::float8")} FROM tbl_import_penduduk WHERE is_deleted = '0' AND is_valid::text = '0' AND tanggal BETWEEN $1::date AND $2::date AND ${rangeScope.sql} GROUP BY 1, 2`, scoped),
+      safeQuery(`${hudGroupSql("sum(coalesce(pengunjung_lk_datang, 0) + coalesce(pengunjung_pr_datang, 0) + coalesce(pengunjung_lk_berangkat, 0) + coalesce(pengunjung_pr_berangkat, 0))::float8")} FROM tbl_import_people_mobility WHERE ${importWhere} GROUP BY 1, 2`, scoped),
+      safeQuery(`${hudGroupSql("sum(coalesce(jumlah, 0))::float8")} FROM tbl_import_traffic_data WHERE ${importWhere} GROUP BY 1, 2`, scoped),
+      safeQuery(`${hudGroupSql("count(*)::int")} FROM tbl_import_contigency_service WHERE ${importWhere} GROUP BY 1, 2`, scoped),
+      safeQuery(`${hudGroupSql("count(*)::int")} FROM tbl_import_operation_control WHERE ${importWhere} GROUP BY 1, 2`, scoped),
+      safeQuery(`${hudGroupSql("count(*)::int")} FROM tbl_import_data_jalan WHERE ${importWhere} GROUP BY 1, 2`, scoped),
+      safeQuery(`${hudGroupSql("count(*)::int")} FROM tbl_import_data_kecelakaan_irsms WHERE is_delete::text = '0' AND is_valid = 1 AND tanggal_kejadian BETWEEN $1::date AND $2::date AND ${accidentScope.sql} GROUP BY 1, 2`, accidentParams),
+      safeQuery(`${hudGroupSql("coalesce(sum(jumlah) FILTER (WHERE upper(btrim(sub_kategori::text)) = 'TILANG'), 0)::float8")} FROM tbl_summary_dakgar_polres WHERE tanggal BETWEEN $1::date AND $2::date AND ${rangeScope.sql} GROUP BY 1, 2`, scoped),
+      safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_rawan_laka WHERE ${importWhere} AND ${RAWN_JALAN_SQL}`, scoped),
+      safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_rawan_langgar WHERE ${importWhere} AND ${RAWN_JALAN_SQL} AND tanggal <= CURRENT_DATE`, scoped),
+      safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_rawan_macet WHERE ${importWhere} AND ${RAWN_JALAN_SQL} AND tanggal <= CURRENT_DATE`, scoped),
+      safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_rawan_tindak_pidana WHERE ${importWhere} AND ${RAWN_JALAN_SQL}`, scoped),
+      safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_rawan_bencana WHERE ${importWhere} AND ${RAWN_JALAN_SQL}`, scoped),
+      safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_object_vital WHERE ${importWhere}`, scoped),
+      safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_media_activity WHERE ${importWhere}`, scoped),
+    ]),
+  ]);
+
+  const vehicleMatched = vehicleLines.filter((line) => lineMatchesScope(line, poldaNames, polresName));
+  const vehicles = vehicleMatched.reduce((sum, line) => sum + (Number(line.jumlah) || 0), 0);
+  const vehicleDates = vehicleMatched.map((line) => line.tanggal).filter(Boolean).sort();
+
+  const peopleRow = pendudukResult.rows[0] || {};
+  const blackRow = blackspotResult.rows[0] || {};
+  const crashRow = accidentResult.rows[0] || {};
+  const troubleRow = troublespotResult.rows[0] || {};
+  const emptyResult = { rows: [] };
+  const [
+    pendudukPins,
+    mobilityPins,
+    trafficPins,
+    contingencyPins,
+    operasiPins,
+    jalanPins,
+    lakaPins,
+    tilangPins,
+    rawanLakaResult,
+    rawanLanggarResult,
+    rawanMacetResult,
+    rawanPidanaResult,
+    rawanBencanaResult,
+    obvResult,
+    mediaResult,
+  ] = extraRows || Array.from({ length: 15 }, () => emptyResult);
+
+  const pendudukMetric = packPins(pendudukPins.rows);
+  const mobilityMetric = packPins(mobilityPins.rows);
+  const trafficMetric = packPins(trafficPins.rows);
+  const contingencyMetric = packPins(contingencyPins.rows);
+  const operasiMetric = packPins(operasiPins.rows);
+  const jalanMetric = packPins(jalanPins.rows);
+  const lakaMetric = packPins(lakaPins.rows);
+  const tilangMetric = packPins(tilangPins.rows);
+
+  return {
+    ok: true,
+    start,
+    end,
+    people: numRow(peopleRow, "jumlah"),
+    people_as_of: peopleRow.tanggal_max || null,
+    vehicles,
+    vehicles_as_of: vehicleDates.length ? vehicleDates[vehicleDates.length - 1] : null,
+    drivers: numRow(licenseResult.rows[0], "jumlah"),
+    blackspot: {
+      total: numRow(blackRow, "total"),
+      active: numRow(blackRow, "active"),
+      non_active: numRow(blackRow, "non_active"),
+      invalid: numRow(blackRow, "invalid"),
+    },
+    laka: numRow(crashRow, "laka"),
+    md: numRow(crashRow, "md"),
+    tilang: numRow(violationResult.rows[0], "tilang"),
+    troublespot: {
+      total: numRow(troubleRow, "total"),
+      active: numRow(troubleRow, "active"),
+      non_active: numRow(troubleRow, "non_active"),
+      invalid: numRow(troubleRow, "invalid"),
+    },
+    primary: {
+      mobilitas: mobilityMetric,
+      lalin: trafficMetric,
+      kontingensi: contingencyMetric,
+      operasional: operasiMetric,
+      jalan: jalanMetric,
+      laka: lakaMetric,
+      langgar: tilangMetric,
+      penduduk: pendudukMetric,
+      rawanlaka: numRow(rawanLakaResult.rows[0], "jumlah"),
+      rawanlanggar: numRow(rawanLanggarResult.rows[0], "jumlah"),
+      rawanlambat: numRow(rawanMacetResult.rows[0], "jumlah"),
+      rawanpidana: numRow(rawanPidanaResult.rows[0], "jumlah"),
+      rawanbencana: numRow(rawanBencanaResult.rows[0], "jumlah"),
+      obv: numRow(obvResult.rows[0], "jumlah"),
+      aktifitas: numRow(mediaResult.rows[0], "jumlah"),
+    },
+  };
+}
+
+async function loadMapHudPins({ start, end, polda, polres }) {
+  const poldaNames = officialPoldaNames(polda);
+  const polresName = !polres || polres === "all" ? "" : String(polres).trim();
+  const rangeParams = [start, end];
+  const rangeScope = hudScopeSql(poldaNames, polresName, rangeParams.length + 1);
+  const scoped = rangeParams.concat(rangeScope.params);
+  const baseWhere = `x.is_deleted = '0' AND x.is_valid = 0 AND x.tanggal BETWEEN $1::date AND $2::date AND ${rangeScope.sql}`;
+  const latSql = coordExpr("x", "lat");
+  const lngSql = coordExpr("x", "lng");
+  const coreCols = `x.rowid::text AS id,
+            ${latSql} AS lat,
+            ${lngSql} AS lng,
+            coalesce(nullif(btrim(x.polda::text), ''), '') AS polda,
+            coalesce(nullif(btrim(x.polres::text), ''), '') AS polres`;
+
+  const wrap = (fromSql) => `SELECT * FROM (${fromSql}) pin WHERE ${COORD_OK_SQL}`;
+
+  const [
+    blackspot,
+    troublespot,
+    rawanlaka,
+    rawanlanggar,
+    rawanmacet,
+    rawanpidana,
+    rawanbencana,
+    obv,
+  ] = await Promise.all([
+    safeQuery(wrap(`SELECT ${coreCols},
+              coalesce(nullif(btrim(x.nama_jalan), ''), 'BlackSpot') AS title,
+              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
+              coalesce(nullif(btrim(x.status_blackspot::text), ''), '') AS status
+         FROM tbl_import_blackspot x
+        WHERE ${baseWhere}`), scoped),
+    safeQuery(wrap(`SELECT ${coreCols},
+              coalesce(nullif(btrim(x.nama_jalan), ''), 'TroubleSpot') AS title,
+              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
+              coalesce(nullif(btrim(x.status_troublespot::text), ''), '') AS status
+         FROM tbl_import_troublespot x
+        WHERE ${baseWhere}`), scoped),
+    safeQuery(wrap(`SELECT ${coreCols},
+              coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Laka') AS title,
+              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
+              '' AS status
+         FROM tbl_import_rawan_laka x
+        WHERE ${baseWhere} AND ${RAWN_JALAN_SQL}`), scoped),
+    safeQuery(wrap(`SELECT ${coreCols},
+              coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Langgar') AS title,
+              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
+              '' AS status
+         FROM tbl_import_rawan_langgar x
+        WHERE ${baseWhere} AND ${RAWN_JALAN_SQL} AND x.tanggal <= CURRENT_DATE`), scoped),
+    safeQuery(wrap(`SELECT ${coreCols},
+              coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Perlambatan') AS title,
+              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
+              '' AS status
+         FROM tbl_import_rawan_macet x
+        WHERE ${baseWhere} AND ${RAWN_JALAN_SQL} AND x.tanggal <= CURRENT_DATE`), scoped),
+    safeQuery(wrap(`SELECT ${coreCols},
+              coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Tindak Pidana') AS title,
+              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
+              '' AS status
+         FROM tbl_import_rawan_tindak_pidana x
+        WHERE ${baseWhere} AND ${RAWN_JALAN_SQL}`), scoped),
+    safeQuery(wrap(`SELECT ${coreCols},
+              coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Bencana') AS title,
+              coalesce(nullif(btrim(x.jenis_bencana::text), ''), nullif(btrim(x.penyebab), ''), '') AS desc,
+              '' AS status
+         FROM tbl_import_rawan_bencana x
+        WHERE ${baseWhere} AND ${RAWN_JALAN_SQL}`), scoped),
+    safeQuery(wrap(`SELECT ${coreCols},
+              coalesce(nullif(btrim(x.nama_fasilitas), ''), nullif(btrim(y.fasilitas), ''), nullif(btrim(x.jenis_fasilitas), ''), 'Objek Vital') AS title,
+              coalesce(nullif(btrim(x.keterangan_fasilitas), ''), nullif(btrim(x.jenis_fasilitas), ''), '') AS desc,
+              coalesce(nullif(btrim(x.kategori_fasilitas), ''), '') AS status
+         FROM tbl_import_object_vital x
+         LEFT JOIN mstr_fasilitas y
+           ON upper(btrim(y.fasilitas)) = upper(btrim(x.jenis_fasilitas))
+        WHERE ${baseWhere}`), scoped),
+  ]);
+
+  return {
+    ok: true,
+    start,
+    end,
+    blackspot: blackspot.rows.map(mapCoordPin),
+    troublespot: troublespot.rows.map(mapCoordPin),
+    rawanlaka: rawanlaka.rows.map(mapCoordPin),
+    rawanlanggar: rawanlanggar.rows.map(mapCoordPin),
+    rawanlambat: rawanmacet.rows.map(mapCoordPin),
+    rawanpidana: rawanpidana.rows.map(mapCoordPin),
+    rawanbencana: rawanbencana.rows.map(mapCoordPin),
+    obv: obv.rows.map(mapCoordPin),
+  };
+}
+
+module.exports = { loadSourceSummary, loadSourceDetail, loadPeriodRows, loadMapHudSummary, loadMapHudPins, SOURCES };

@@ -1,7 +1,7 @@
 const express = require('express');
 const { query, ensureInfo, mapDbError } = require('./db');
 const { CATEGORIES, LEVELS, isVisibleCategory, kompulirScopeSql } = require('./categories');
-const { loadSourceSummary, loadSourceDetail, loadPeriodRows, SOURCES } = require('./sources');
+const { loadSourceSummary, loadSourceDetail, loadPeriodRows, loadMapHudSummary, loadMapHudPins, SOURCES } = require('./sources');
 const { PERIODS, periodOf, filtersFor } = require('./periode');
 
 const router = express.Router();
@@ -373,6 +373,79 @@ router.get('/kompulir/sumber/detail', asyncRoute(async (req, res) => {
     () => loadSourceDetail(range.mulai, range.sampai, level, key)
   );
   res.json({ tanggal: range.sampai, mulai: range.mulai, sampai: range.sampai, level, category });
+}));
+
+function mapFilterRange(year, month) {
+  const y = Number(year);
+  if (!Number.isInteger(y) || y < 2000 || y > 2100) return null;
+  if (!month || month === 'all' || month === 'Semua') {
+    return { start: `${y}-01-01`, end: `${y}-12-31` };
+  }
+  const m = Number(month);
+  if (!Number.isInteger(m) || m < 1 || m > 12) return null;
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const mm = String(m).padStart(2, '0');
+  return { start: `${y}-${mm}-01`, end: `${y}-${mm}-${String(last).padStart(2, '0')}` };
+}
+
+router.get('/kompulir/map-summary', asyncRoute(async (req, res) => {
+  const year = String(req.query.year || '').trim();
+  const month = String(req.query.month || 'all').trim() || 'all';
+  const polda = String(req.query.polda || 'all').trim() || 'all';
+  const polres = String(req.query.polres || 'all').trim() || 'all';
+  const range = mapFilterRange(year, month);
+  if (!range) {
+    return res.status(400).json({
+      error: 'Parameter tahun/bulan tidak valid',
+      detail: 'Gunakan year=YYYY dan month=all atau 1–12.',
+    });
+  }
+  const payload = await cachedSource(
+    `map-hud|${range.start}|${range.end}|${polda}|${polres}`,
+    () => loadMapHudSummary({
+      start: range.start,
+      end: range.end,
+      polda,
+      polres,
+    })
+  );
+  res.json({
+    ...payload,
+    year: Number(year),
+    month,
+    polda,
+    polres,
+  });
+}));
+
+router.get('/kompulir/map-pins', asyncRoute(async (req, res) => {
+  const year = String(req.query.year || '').trim();
+  const month = String(req.query.month || 'all').trim() || 'all';
+  const polda = String(req.query.polda || 'all').trim() || 'all';
+  const polres = String(req.query.polres || 'all').trim() || 'all';
+  const range = mapFilterRange(year, month);
+  if (!range) {
+    return res.status(400).json({
+      error: 'Parameter tahun/bulan tidak valid',
+      detail: 'Gunakan year=YYYY dan month=all atau 1–12.',
+    });
+  }
+  const payload = await cachedSource(
+    `map-pins|${range.start}|${range.end}|${polda}|${polres}`,
+    () => loadMapHudPins({
+      start: range.start,
+      end: range.end,
+      polda,
+      polres,
+    })
+  );
+  res.json({
+    ...payload,
+    year: Number(year),
+    month,
+    polda,
+    polres,
+  });
 }));
 
 router.get('/kompulir/sumber', asyncRoute(async (req, res) => {

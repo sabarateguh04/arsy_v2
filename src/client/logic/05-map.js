@@ -35,7 +35,7 @@
       petugas: { label: "Operasional & Pengendalian", color: "#0d9488", icon: "fa-user-shield" },
       laka: { label: "Kecelakaan", color: "#dc2626", icon: "fa-car-burst" },
       langgar: { label: "Penindakan Pelanggaran", color: "#10b981", icon: "fa-gavel" },
-      jpl: { label: "Data Jalan · JPL KA", color: "#9333ea", icon: "fa-train" },
+      jpl: { label: "Data Jalan · JPL KA", color: "#9333ea", icon: "fa-road" },
       blackspot: { label: "BlackSpot", color: "#e11d48", icon: "fa-burst" },
       macet: { label: "TroubleSpot", color: "#f59e0b", icon: "fa-traffic-light" },
       rawanlaka: { label: "Rawan Laka", color: "#b91c1c", icon: "fa-triangle-exclamation" },
@@ -44,7 +44,7 @@
       rawanpidana: { label: "Rawan Tindak Pidana", color: "#7e22ce", icon: "fa-user-secret" },
       rawanbencana: { label: "Rawan Bencana", color: "#0369a1", icon: "fa-cloud-showers-heavy" },
       obv: { label: "Objek Vital", color: "#ea580c", icon: "fa-building-shield" },
-      kota: { label: "Data Penduduk · Kab/Kota", color: "#4f46e5", icon: "fa-city" },
+      kota: { label: "Data Penduduk · Kab/Kota", color: "#4f46e5", icon: "fa-users" },
       perangkat: { label: "Perangkat", color: "#16a34a", icon: "fa-walkie-talkie" },
       rutin: { label: "Lapgiat Rutin", color: "#7c3aed", icon: "fa-clipboard-list" }
     };
@@ -471,21 +471,24 @@
     }
 
     const GIS_GLYPHS = {
-      mobilitas: '<path d="M13 21c2-4 5-6 9-6M19 12l3 3-3 3M13 13h3v3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-      cctv: '<rect x="11.5" y="13.5" width="9" height="6.2" rx="1.6" fill="#fff"/><path d="M20.5 15.2l3.8-1.8v6.2l-3.8-1.8z" fill="#fff"/>',
-      contingency: '<path d="M18.8 11.2L13.2 17.6h4.2l-.9 5.2 6.3-6.6h-4.4z" fill="#fff"/>',
-      petugas: '<path d="M18 11.2l5.6 2.1v3.8c0 3.2-2.2 5.4-5.6 6.5-3.4-1.1-5.6-3.3-5.6-6.5v-3.8z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/><path d="M18 14.3l.8 1.6 1.8.2-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.2z" fill="#fff"/>',
-      laka: '<path d="M18 11l1.4 3.4 3.6-.8-1.8 3.2 3.1 1.9-3.6.9.5 3.4-3.2-2-3.2 2 .5-3.4-3.6-.9 3.1-1.9-1.8-3.2 3.6.8z" fill="#fff"/>',
-      langgar: '<path d="M13 20.5h10M15 17.2l4.5-4.5 2.4 2.4-4.5 4.5zM18.8 11.4l2.9 2.9" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
-      blackspot: '<circle cx="18" cy="17" r="5.2" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="18" cy="17" r="2.1" fill="#fff"/><path d="M18 10.2v2.2M18 21.6v2.2M11.2 17h2.2M22.6 17h2.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
-      macet: '<rect x="14.5" y="11" width="7" height="12" rx="2.4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="18" cy="13.8" r="1.2" fill="#fff"/><circle cx="18" cy="17" r="1.2" fill="#fff"/><circle cx="18" cy="20.2" r="1.2" fill="#fff"/>',
-      rawanlaka: '<path d="M18 11.4l6.2 10.6H11.8z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/><path d="M18 15v3.2" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><circle cx="18" cy="20.1" r="1" fill="#fff"/>',
-      rawanlanggar: '<circle cx="18" cy="17" r="5.6" fill="none" stroke="#fff" stroke-width="2"/><path d="M14.2 13.2l7.6 7.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
-      rawanlambat: '<path d="M14 11.8h8M14 22.2h8M15 11.8c0 3 3 3.4 3 5.2s-3 2.2-3 5.2M21 11.8c0 3-3 3.4-3 5.2s3 2.2 3 5.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
-      rawanpidana: '<path d="M18 12.6c-4 0-6.5 4.4-6.5 4.4s2.5 4.4 6.5 4.4 6.5-4.4 6.5-4.4-2.5-4.4-6.5-4.4z" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="18" cy="17" r="2.2" fill="#fff"/>',
-      rawanbencana: '<path d="M13.5 18.8h9.2a2.6 2.6 0 0 0 .3-5.2 3.8 3.8 0 0 0-7.2-1 2.8 2.8 0 0 0-2.3 6.2z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 21.4l-.8 1.6M18.3 21.4l-.8 1.6M21.1 21.4l-.8 1.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>',
-      obv: '<path d="M12.2 14.5L18 11.2l5.8 3.3H12.2zM13.6 15.6v5.2M16.5 15.6v5.2M19.5 15.6v5.2M22.4 15.6v5.2M12 21.6h12" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
-      kota: '<path d="M12.5 21.8V14.5l3.5-2v9.3M16 21.8V11.8l4.5 1.8v8.2M20.5 21.8v-5.6l3 1.2v4.4M11.5 21.8h13" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>'
+      kota: '<circle cx="15.2" cy="12.6" r="2.55" fill="#fff"/><path d="M11.2 21.6c.15-3.5 1.85-5.35 4-5.35s3.85 1.85 4 5.35z" fill="#fff"/><circle cx="21.4" cy="13.4" r="2.05" fill="#fff"/><path d="M18.35 21.6c.12-2.7 1.4-4.15 3.05-4.15s2.93 1.45 3.05 4.15z" fill="#fff"/>',
+      mobilitas: '<circle cx="18.6" cy="11.6" r="2.15" fill="#fff"/><path d="M15.4 22.2l1.5-4.1-2.3-1.7 1.1-1.5 3.4 1.7 1.6 3.3 2.4 1.2-.7 1.4-2.6-1.1-1.1 2.8z" fill="#fff"/>',
+      cctv: '<rect x="10.8" y="13.2" width="9.2" height="6.6" rx="1.5" fill="#fff"/><path d="M20 15l4.2-2v8.2L20 19.4z" fill="#fff"/><circle cx="15.2" cy="16.5" r="1.55" fill="#071433"/>',
+      contingency: '<path d="M19.2 10.6L12.8 17.8h4.4l-1.1 5.6 7.2-7.4h-4.6z" fill="#fff"/>',
+      petugas: '<circle cx="18" cy="12.4" r="2.3" fill="#fff"/><path d="M12.6 21.8c.2-3.6 2.4-5.5 5.4-5.5s5.2 1.9 5.4 5.5z" fill="#fff"/><path d="M18 8.8l6.2 2.2v3.2c0 .2-.4.4-6.2.4s-6.2-.2-6.2-.4v-3.2z" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>',
+      laka: '<path d="M12.2 18.2h11.6l-.8 3.4H13z" fill="#fff"/><path d="M13.4 18.2l1.5-3.6h6.2l1.6 3.6" fill="#fff"/><circle cx="14.6" cy="21.8" r="1.35" fill="#fff"/><circle cx="21.4" cy="21.8" r="1.35" fill="#fff"/><path d="M16.2 12.2l1.8 3.4 1.8-3.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+      langgar: '<path d="M13.2 20.8h9.6M14.8 17.4l4.6-4.7 2.5 2.5-4.6 4.7z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.2 11.4l2.8 2.8" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>',
+      jpl: '<path d="M11.5 21.6l4.2-11.2h4.6l4.2 11.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/><path d="M12.4 17.2h11.2M13.6 14.2h8.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+      blackspot: '<circle cx="18" cy="17" r="5.1" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="18" cy="17" r="2.05" fill="#fff"/><path d="M18 9.8v2.4M18 21.8v2.4M10.8 17h2.4M22.8 17h2.4M12.6 11.6l1.7 1.7M21.7 20.7l1.7 1.7M21.7 11.6l-1.7 1.7M12.6 20.7l-1.7 1.7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+      macet: '<rect x="14.4" y="10.6" width="7.2" height="12.6" rx="2.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="18" cy="13.6" r="1.15" fill="#fff"/><circle cx="18" cy="16.9" r="1.15" fill="#fff"/><circle cx="18" cy="20.2" r="1.15" fill="#fff"/>',
+      rawanlaka: '<path d="M18 10.8l6.4 11.2H11.6z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/><path d="M18 14.6v3.6" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><circle cx="18" cy="20.2" r="1.05" fill="#fff"/>',
+      rawanlanggar: '<circle cx="18" cy="17" r="5.7" fill="none" stroke="#fff" stroke-width="2"/><path d="M14 13.1l8 7.8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+      rawanlambat: '<circle cx="18" cy="16.8" r="5.5" fill="none" stroke="#fff" stroke-width="1.9"/><path d="M18 13.4v3.6l2.4 1.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+      rawanpidana: '<circle cx="18" cy="12.6" r="2.2" fill="#fff"/><path d="M13.4 16.2h9.2c.2 2.6-1.6 5.6-4.6 5.6h0c-3 0-4.8-3-4.6-5.6z" fill="#fff"/><path d="M15.2 16.4c.6 1.4 1.6 2.2 2.8 2.2s2.2-.8 2.8-2.2" fill="none" stroke="#071433" stroke-width="1.2" stroke-linecap="round"/>',
+      rawanbencana: '<path d="M13.2 18.2h9.6a2.7 2.7 0 0 0 .2-5.3 3.9 3.9 0 0 0-7.4-1.1 2.9 2.9 0 0 0-2.4 6.4z" fill="#fff"/><path d="M15.4 20.6l-.7 2M18.2 20.6l-.7 2M21 20.6l-.7 2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>',
+      obv: '<path d="M12 15.1L18 11.4l6 3.7v6.6H12z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><path d="M16.4 21.8v-3.2h3.2v3.2M15.2 16.4h1.4M19.4 16.4h1.4M15.2 18.4h1.4M19.4 18.4h1.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+      perangkat: '<rect x="13.2" y="11.2" width="9.6" height="11.2" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M16.2 11.2v-1.6h3.6v1.6M15.4 14.6h5.2M15.4 17.2h5.2M15.4 19.8h3.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+      rutin: '<path d="M13.2 12.2h9.6v10.4H13.2z" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M15.2 10.8h5.6v2.4H15.2z" fill="#fff"/><path d="M15.4 16.2h5.2M15.4 18.8h3.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>'
     };
 
     const gisIconCache = {};
@@ -539,11 +542,11 @@
     }
 
     function gisMarkerIcon(point, on) {
-      if (point.kind === "jpl" || point.gisKind === "jpl") {
-        const status = point.status || point.gisStatus || "lain";
-        return gisJplIcon((JPL_STATUS[status] || JPL_STATUS.lain).color, on);
-      }
       const kind = point.kind || point.gisKind;
+      const status = point.status || point.gisStatus || "";
+      if (kind === "jpl" && status && JPL_STATUS[status]) {
+        return gisJplIcon(JPL_STATUS[status].color, on);
+      }
       return gisPinIcon((GIS_KIND[kind] || GIS_KIND.kota).color, on, kind);
     }
 
@@ -578,6 +581,8 @@
         title: row.title,
         desc: row.desc,
         kota: row.kota,
+        polres: row.polres || row.kota,
+        mapPolda: row.mapPolda || "",
         lat: row.lat,
         lng: row.lng,
         photo: row.photo || GIS_PHOTO[row.kind] || "/img/stock/d82d11e8105e.jpg",
@@ -1026,6 +1031,7 @@
     function buildPro3dStyle() {
       return {
         version: 8,
+        glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
         light: {
           anchor: "viewport",
           color: "#ffffff",
@@ -1433,8 +1439,10 @@
             }
           });
           realPolresGeoMap = dict;
+          polresCentroidIndex = null;
           rawPolresCacheKey = "";
           rawPolresGeo = null;
+          if (typeof syncGisFromLive === "function") syncGisFromLive(true);
           if (map && mapStyleLoaded && mapBorderReady) {
             styleMapBorders();
             const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
@@ -1453,6 +1461,85 @@
         s += (ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1]);
       }
       return s * 0.5;
+    }
+
+    function ringCentroidLngLat(ring) {
+      if (!Array.isArray(ring) || ring.length < 3) return null;
+      let a = 0;
+      let cx = 0;
+      let cy = 0;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const cross = ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+        a += cross;
+        cx += (ring[j][0] + ring[i][0]) * cross;
+        cy += (ring[j][1] + ring[i][1]) * cross;
+      }
+      if (Math.abs(a) < 1e-12) return [ring[0][0], ring[0][1]];
+      return [cx / (3 * a), cy / (3 * a)];
+    }
+
+    function geometryCentroidLngLat(geom) {
+      if (!geom) return null;
+      const rings = [];
+      if (geom.type === "Polygon") rings.push(geom.coordinates[0]);
+      else if (geom.type === "MultiPolygon") {
+        geom.coordinates.forEach((poly) => { if (poly && poly[0]) rings.push(poly[0]); });
+      }
+      let best = null;
+      let bestAbs = -1;
+      rings.forEach((ring) => {
+        const area = Math.abs(ringSignedArea(ring));
+        if (area > bestAbs) {
+          bestAbs = area;
+          best = ringCentroidLngLat(ring);
+        }
+      });
+      return best;
+    }
+
+    function normalizePolresKey(name) {
+      return String(name || "")
+        .toUpperCase()
+        .replace(/^(POLRESTABES|POLRESTA|POLRES)\s+/, "")
+        .replace(/^(METROPOLITAN|METRO)\s+/, "")
+        .replace(/^KOTA\s+/, "")
+        .replace(/^KABUPATEN\s+/, "KAB. ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function mapPoldaFromKompulir(polda) {
+      let key = String(polda || "").toUpperCase().replace(/\s+/g, " ").trim();
+      key = key.replace(/^POLDA\s+/, "").replace(/\./g, "").trim();
+      if (!key) return "";
+      if (key === "METRO JAYA" || key === "DKI JAKARTA") return "Jakarta Raya";
+      if (key === "DI YOGYAKARTA" || key === "DAERAH ISTIMEWA YOGYAKARTA") return "Yogyakarta";
+      if (key === "KEP BABEL" || key === "BABEL" || key === "KEPULAUAN BANGKA BELITUNG") return "Kepulauan Bangka Belitung";
+      if (key === "KEP RIAU" || key === "KEPRIAU") return "Kepulauan Riau";
+      return key.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
+    }
+
+    let polresCentroidIndex = null;
+
+    function rebuildPolresCentroidIndex() {
+      const index = {};
+      Object.keys(POLRES_COORDS).forEach((name) => {
+        index[normalizePolresKey(name)] = POLRES_COORDS[name];
+      });
+      if (realPolresGeoMap) {
+        Object.keys(realPolresGeoMap).forEach((name) => {
+          const key = normalizePolresKey(name);
+          if (index[key]) return;
+          const center = geometryCentroidLngLat(realPolresGeoMap[name]);
+          if (center) index[key] = center;
+        });
+      }
+      polresCentroidIndex = index;
+    }
+
+    function lookupPolresCentroid(polres) {
+      if (!polresCentroidIndex) rebuildPolresCentroidIndex();
+      return polresCentroidIndex[normalizePolresKey(polres)] || null;
     }
 
     function buildPolresSpotlightMask(feature) {
@@ -2654,6 +2741,12 @@
       node.className = "map-kpi-delta " + (Math.abs(pct) < 1.5 && higherIsWorse ? "is-warn" : (bad ? "is-bad" : "is-good"));
     }
 
+    function setHudHelpChrome(open) {
+      const hud = document.getElementById("mapHud");
+      if (hud) hud.classList.toggle("help-open", open);
+      if (open && typeof closeLegendMenu === "function") closeLegendMenu();
+    }
+
     function closeHudHelp() {
       hudHelpActive = "";
       const pop = document.getElementById("hudHelpPop");
@@ -2662,6 +2755,7 @@
         pop.setAttribute("aria-hidden", "true");
       }
       document.querySelectorAll("[data-hud-help]").forEach((btn) => btn.classList.remove("is-on"));
+      setHudHelpChrome(false);
     }
 
     function openHudHelp(key, trigger) {
@@ -2723,12 +2817,78 @@
       }
       pop.classList.add("is-open");
       pop.setAttribute("aria-hidden", "false");
+      setHudHelpChrome(true);
+    }
+
+    let mapHudLive = null;
+    let mapHudLiveKey = "";
+    let mapHudLivePending = "";
+    let mapHudLiveReq = 0;
+    let mapHudPins = null;
+    let mapHudPinsKey = "";
+    let coordPinClickBound = false;
+
+    function mapHudFilterKey(scope) {
+      return [scope.year, scope.month || "all", scope.polda || "all", scope.polres || "all"].join("|");
+    }
+
+    function ensureMapHudLive(scope) {
+      const key = mapHudFilterKey(scope);
+      if (key === mapHudLiveKey && mapHudLive && mapHudLive.ok) return;
+      if (key === mapHudLivePending) return;
+      mapHudLivePending = key;
+      const req = ++mapHudLiveReq;
+      const params = new URLSearchParams({
+        year: String(scope.year),
+        month: scope.month || "all",
+        polda: scope.polda || "all",
+        polres: scope.polres || "all"
+      });
+      fetch("/api/kompulir/map-summary?" + params.toString(), { credentials: "same-origin" })
+        .then((response) => response.json())
+        .then((data) => {
+          if (req !== mapHudLiveReq) return;
+          mapHudLivePending = "";
+          mapHudLiveKey = key;
+          mapHudLive = data && data.ok ? data : null;
+          paintMapHud();
+          syncGisFromLive(true);
+        })
+        .catch(() => {
+          if (req !== mapHudLiveReq) return;
+          mapHudLivePending = "";
+          mapHudLiveKey = key;
+          mapHudLive = null;
+          paintMapHud();
+          syncGisFromLive(true);
+        });
+      fetch("/api/kompulir/map-pins?" + params.toString(), { credentials: "same-origin" })
+        .then((response) => response.json())
+        .then((data) => {
+          if (req !== mapHudLiveReq) return;
+          mapHudPinsKey = key;
+          mapHudPins = data && data.ok ? data : null;
+          syncGisFromLive(true);
+        })
+        .catch(() => {
+          if (req !== mapHudLiveReq) return;
+          mapHudPinsKey = key;
+          mapHudPins = null;
+          syncGisFromLive(true);
+        });
+    }
+
+    function spotStatusLine(spot) {
+      if (!spot) return "Active 0 · Non Active 0 · Invalid 0";
+      return "Active " + hudNum(spot.active) + " · Non Active " + hudNum(spot.non_active) + " · Invalid " + hudNum(spot.invalid);
     }
 
     function paintMapHud() {
       const host = document.getElementById("mapHud");
       if (!host) return;
       const scope = mapHudScope();
+      ensureMapHudLive(scope);
+      const live = mapHudLive && mapHudLive.ok && mapHudLiveKey === mapHudFilterKey(scope) ? mapHudLive : null;
       const safety = mapHudSafety(scope);
       const amanRisk = amanNationalRisk(scope);
       const tertib = tertibStats(scope);
@@ -2855,93 +3015,133 @@
         const node = document.getElementById(id);
         if (node) node.title = text;
       };
-      setText("hudSumPeople", hudCompact(scopePeople));
-      setTitle("hudSumPeopleBox", "Penduduk " + place + ": " + hudNum(scopePeople) + " jiwa");
-      setText("hudSumVehicles", hudCompact(scopeVehicles));
-      setTitle("hudSumVehiclesBox", "Kendaraan terdaftar " + place + ": " + hudNum(scopeVehicles) + " unit");
-      setText("hudSumDrivers", hudCompact(scopeDrivers));
-      setTitle("hudSumDriversBox", "Pengemudi aktif " + place + ": " + hudNum(scopeDrivers) + " orang");
+      const people = live ? live.people : null;
+      const vehicles = live ? live.vehicles : null;
+      const drivers = live ? live.drivers : null;
+      const blackspots = live ? live.blackspot.total : null;
+      const lakaCount = live ? live.laka : null;
+      const mdCount = live ? live.md : null;
+      const tilangCount = live ? live.tilang : null;
+      const troublespots = live ? live.troublespot.total : null;
+      const pending = "…";
 
-      const blackspots = scope.polda === "all" && scope.month === "all" && scope.year === 2026
-        ? 1284
-        : Math.max(4, Math.round(1284 * scope.share * (amanRisk / 7)));
-      setText("hudSumBlackspot", hudNum(blackspots) + " titik");
-      setText("hudSumBlackspotSub", kmLow + "–" + (kmLow + 1) + " km zona rawan · " + amanLabel);
-      setTitle("hudSumBlackspotBox", "Keamanan · " + hudNum(blackspots) + " titik blackspot (" + place + ")");
+      setText("hudSumPeople", people == null ? pending : hudCompact(people));
+      setTitle("hudSumPeopleBox", people == null ? "Memuat data penduduk" : ("Penduduk " + place + ": " + hudNum(people) + " jiwa"));
+      setText("hudSumVehicles", vehicles == null ? pending : hudCompact(vehicles));
+      setTitle("hudSumVehiclesBox", vehicles == null ? "Memuat data kendaraan" : ("Kendaraan terdaftar " + place + ": " + hudNum(vehicles) + " unit"));
+      setText("hudSumDrivers", drivers == null ? pending : hudCompact(drivers));
+      setTitle("hudSumDriversBox", drivers == null ? "Memuat data pengemudi" : ("Pengemudi (SIM diinput) " + place + ": " + hudNum(drivers)));
 
-      setText("hudSumCrash", hudCompact(safety.laka));
-      setText("hudSumCrashSub", hudNum(safety.md) + " meninggal dunia");
-      setTitle("hudSumCrashBox", "Keselamatan · " + hudNum(safety.laka) + " kecelakaan, " + hudNum(safety.md) + " korban meninggal dunia");
+      setText("hudSumBlackspot", blackspots == null ? pending : hudNum(blackspots) + " titik");
+      setText("hudSumBlackspotSub", live ? spotStatusLine(live.blackspot) : "sesuai filter");
+      setTitle("hudSumBlackspotBox", blackspots == null ? "Memuat blackspot" : ("Blackspot · " + hudNum(blackspots) + " titik (" + place + ")"));
 
-      setText("hudSumViol", hudCompact(tertib.risk));
-      setText("hudSumViolSub", "dari " + hudCompact(tertib.total) + " pelanggaran");
-      setTitle("hudSumViolBox", "Ketertiban · " + hudNum(tertib.risk) + " pelanggaran berisiko dari " + hudNum(tertib.total) + " total");
+      setText("hudSumCrash", lakaCount == null ? pending : hudCompact(lakaCount));
+      setText("hudSumCrashSub", mdCount == null ? "sesuai filter" : hudNum(mdCount) + " meninggal dunia");
+      setTitle("hudSumCrashBox", lakaCount == null ? "Memuat data laka" : ("Keselamatan · " + hudNum(lakaCount) + " kecelakaan, " + hudNum(mdCount) + " korban meninggal dunia"));
 
-      setText("hudSumFlow", hudCompact(lancar.flow));
-      setText("hudSumFlowSub", "kap. " + hudCompact(lancar.capacity) + " · LOS " + lancar.los.code);
-      setTitle("hudSumFlowBox", "Kelancaran · Arus " + hudNum(lancar.flow) + " vs kapasitas " + hudNum(lancar.capacity) + " (LOS " + lancar.los.code + ")");
+      setText("hudSumViol", tilangCount == null ? pending : hudCompact(tilangCount));
+      setText("hudSumViolSub", tilangCount == null ? "sesuai filter" : "tilang · sesuai filter");
+      setTitle("hudSumViolBox", tilangCount == null ? "Memuat data tilang" : ("Ketertiban · " + hudNum(tilangCount) + " tilang (" + place + ")"));
 
-      setText("dpSumSim", hudCompact(scopeDrivers) + " aktif · baru & perpanjang");
-      setText("dpSumEri", hudCompact(scopeVehicles) + " unit · STNK terverifikasi");
-      setText("dpSumLaka", hudCompact(safety.laka) + " kejadian · " + hudNum(safety.md) + " MD");
-      setText("dpSumLanggar", hudCompact(tertib.risk) + " berisiko · " + tertibText);
-      setText("dpSumBlackspot", hudNum(blackspots) + " titik · " + kmLow + "–" + (kmLow + 1) + " km rawan");
-      setText("dpSumPenduduk", hudCompact(scopePeople) + " jiwa · " + place);
+      setText("hudSumFlow", troublespots == null ? pending : hudNum(troublespots) + " titik");
+      setText("hudSumFlowSub", live ? spotStatusLine(live.troublespot) : "sesuai filter");
+      setTitle("hudSumFlowBox", troublespots == null ? "Memuat troublespot" : ("TroubleSpot · " + hudNum(troublespots) + " titik (" + place + ")"));
+
+      setText("dpSumSim", drivers == null ? pending : hudCompact(drivers) + " SIM diinput periode");
+      setText("dpSumEri", vehicles == null ? pending : hudCompact(vehicles) + " unit · stok terakhir");
+      setText("dpSumLaka", lakaCount == null ? pending : hudCompact(lakaCount) + " kejadian · " + hudNum(mdCount) + " MD");
+      setText("dpSumLanggar", tilangCount == null ? pending : hudCompact(tilangCount) + " tilang");
+      setText("dpSumBlackspot", blackspots == null ? pending : hudNum(blackspots) + " titik · " + spotStatusLine(live && live.blackspot));
+      setText("dpSumPenduduk", people == null ? pending : hudCompact(people) + " jiwa · sesuai filter");
+      setText("dpSumTroublespot", troublespots == null ? pending : hudNum(troublespots) + " titik · " + spotStatusLine(live && live.troublespot));
+      const primary = live && live.primary ? live.primary : null;
+      const metricLine = (metric, suffix) => {
+        if (!primary) return pending;
+        if (metric && typeof metric === "object") return hudCompact(metric.total) + " " + suffix;
+        return hudNum(metric) + " " + suffix;
+      };
+      setText("dpSumMobilitas", metricLine(primary && primary.mobilitas, "perjalanan"));
+      setText("dpSumLalulintas", metricLine(primary && primary.lalin, "kendaraan"));
+      setText("dpSumKontingensi", metricLine(primary && primary.kontingensi, "layanan"));
+      setText("dpSumOperasional", metricLine(primary && primary.operasional, "kegiatan"));
+      setText("dpSumJalan", metricLine(primary && primary.jalan, "ruas"));
+      setText("dpSumRawanLaka", metricLine(primary && primary.rawanlaka, "titik"));
+      setText("dpSumRawanLanggar", metricLine(primary && primary.rawanlanggar, "titik"));
+      setText("dpSumRawanLambat", metricLine(primary && primary.rawanlambat, "titik"));
+      setText("dpSumRawanPidana", metricLine(primary && primary.rawanpidana, "titik"));
+      setText("dpSumRawanBencana", metricLine(primary && primary.rawanbencana, "titik"));
+      setText("dpSumObv", metricLine(primary && primary.obv, "objek"));
+      setText("dpSumAktifitas", metricLine(primary && primary.aktifitas, "aktivitas"));
 
       hudHelpMap.sumDemo = {
         kicker: "Profil Demografi & Mobilitas · " + place,
         title: "Penduduk, Kendaraan & Pengemudi",
-        value: hudCompact(scopePeople),
-        status: "Basis Data",
+        value: people == null ? "…" : hudCompact(people),
+        status: "Data Kompulir",
         tone: "is-good",
         view: "viewKeselamatan",
-        meaning: "Di " + place + " tercatat " + hudNum(scopePeople) + " jiwa penduduk, " + hudNum(scopeVehicles) + " unit kendaraan terdaftar, dan " + hudNum(scopeDrivers) + " pengemudi aktif.",
-        scale: "Ketiga angka ini menjadi penyebut (baseline) untuk menghitung indeks populasi, indeks kendaraan, dan perbandingan risiko antarwilayah secara adil.",
-        compare: "Gunakan filter Polda atau Polres di kiri atas untuk melihat perbandingan basis mobilitas per wilayah."
+        meaning: live
+          ? ("Di " + place + " tercatat " + hudNum(people) + " jiwa penduduk (penjumlahan pria + wanita pada periode filter), " + hudNum(vehicles) + " unit kendaraan (stok terakhir" + (live.vehicles_as_of ? " per " + live.vehicles_as_of : "") + "), dan " + hudNum(drivers) + " SIM yang diinput pada periode filter.")
+          : "Angka diambil dari Kompulir Data sesuai filter Tahun, Bulan, Polda, dan Polres.",
+        scale: "Penduduk dijumlah dari kolom pria dan wanita pada rentang Tahun/Bulan (dan Polda/Polres bila dipilih). Kendaraan tetap memakai stok terakhir tiap Polres. Pengemudi adalah penjumlahan data SIM pada rentang yang sama.",
+        compare: "Ganti filter di kiri atas untuk melihat angka wilayah atau periode lain."
       };
       hudHelpMap.sumBlackspot = {
         kicker: "Ringkasan Keamanan · " + place,
         title: "Jumlah Titik Blackspot",
-        value: hudNum(blackspots) + " titik",
-        status: amanLabel,
+        value: blackspots == null ? "…" : hudNum(blackspots) + " titik",
+        status: live ? "Semua status" : amanLabel,
         tone: amanTone,
         view: "viewKeamanan",
-        meaning: "Blackspot adalah titik atau penggal jalan dengan frekuensi kecelakaan berulang di " + place + ". Saat ini sekitar " + kmLow + "–" + (kmLow + 1) + " km ruas jalan berada di zona rawan kecelakaan.",
-        scale: "Makin banyak titik blackspot, makin tinggi prioritas rekayasa lalu lintas, pemasangan rambu/CCTV, dan patroli pencegahan di wilayah tersebut.",
-        compare: "Skor risiko keamanan saat ini " + hudDec(amanRisk, 1) + " / 10 (" + (amanYoy >= 0 ? "meningkat " : "menurun ") + hudDec(Math.abs(amanYoy), 1) + "% dibanding " + prevYear + ")."
+        meaning: live
+          ? ("Blackspot di " + place + " pada periode filter berjumlah " + hudNum(blackspots) + " titik (semua status).")
+          : "Blackspot dihitung dari data Kompulir sesuai filter.",
+        scale: live
+          ? spotStatusLine(live.blackspot) + ". Kartu menampilkan total semua status; rincian Active / Non Active / Invalid ada di sini."
+          : "Total adalah seluruh baris blackspot pada rentang tanggal filter.",
+        compare: "Sumber sama dengan Kompulir Data · kategori Blackspot."
       };
       hudHelpMap.sumCrash = {
         kicker: "Ringkasan Keselamatan · " + place,
         title: "Total Kecelakaan & Korban MD",
-        value: hudNum(safety.laka) + " laka",
+        value: lakaCount == null ? "…" : hudNum(lakaCount) + " laka",
         status: cfrLabel,
         tone: cfrTone,
         view: "viewKeselamatan",
-        meaning: "Tercatat " + hudNum(safety.laka) + " kejadian kecelakaan lalu lintas dengan " + hudNum(safety.md) + " korban meninggal dunia (MD) di " + place + ".",
-        scale: "Rasio fatalitas (CFR) sebesar " + cfrText + " — artinya sekitar " + (cfrLow === cfrHigh ? cfrLow : cfrLow + "–" + cfrHigh) + " dari 100 kecelakaan berakibat meninggal dunia.",
-        compare: "Dibanding " + prevYear + ", rasio fatalitas menurun " + hudDec(Math.abs(cfrYoy), 1) + "%."
+        meaning: live
+          ? ("Tercatat " + hudNum(lakaCount) + " kejadian kecelakaan lalu lintas dengan " + hudNum(mdCount) + " korban meninggal dunia (MD) di " + place + " pada periode filter.")
+          : "Data laka dan MD diambil dari Kompulir sesuai filter.",
+        scale: "Hitungan kejadian IRSMS yang valid (is_valid = 1) pada tanggal kejadian di rentang Tahun/Bulan, Polda, dan Polres.",
+        compare: "Sumber sama dengan Kompulir Data · kategori Accident."
       };
       hudHelpMap.sumViol = {
         kicker: "Ringkasan Ketertiban · " + place,
-        title: "Total Pelanggaran Berisiko",
-        value: hudNum(tertib.risk),
-        status: tertibLabel,
+        title: "Jumlah Tilang",
+        value: tilangCount == null ? "…" : hudNum(tilangCount),
+        status: "Tilang",
         tone: tertibTone,
         view: "viewKetertiban",
-        meaning: "Dari total " + hudNum(tertib.total) + " pelanggaran di " + place + ", sebanyak " + hudNum(tertib.risk) + " (" + tertibText + ") termasuk 7 pelanggaran berisiko tinggi pemicu kecelakaan fatal.",
-        scale: "7 kategori berisiko: tanpa helm, tanpa sabuk pengaman, batas kecepatan, pakai ponsel, melawan arus, truk angkut orang, dan berkendara di bawah pengaruh alkohol (DUI).",
-        compare: "Dibanding " + prevYear + ", rasio pelanggaran berisiko " + (tertibYoy >= 0 ? "meningkat " : "menurun ") + hudDec(Math.abs(tertibYoy), 1) + "%."
+        meaning: live
+          ? ("Pada periode filter di " + place + " tercatat " + hudNum(tilangCount) + " pelanggaran dengan sub kategori TILANG.")
+          : "Angka tilang diambil dari Kompulir sesuai filter.",
+        scale: "Hanya sub kategori TILANG yang dijumlahkan, sama seperti laporan Kompulir Data.",
+        compare: "Sumber sama dengan Kompulir Data · kategori Violation (TILANG)."
       };
       hudHelpMap.sumFlow = {
         kicker: "Ringkasan Kelancaran · " + place,
-        title: "Volume Arus & Kapasitas Jalan",
-        value: hudCompact(lancar.flow) + " arus",
-        status: "LOS " + lancar.los.code + " · " + lancar.los.label,
+        title: "Jumlah Titik TroubleSpot",
+        value: troublespots == null ? "…" : hudNum(troublespots) + " titik",
+        status: live ? "Semua status" : lancar.los.label,
         tone: lancarTone,
         view: "viewKelancaran",
-        meaning: "Total arus lalu lintas di " + place + " mencapai " + hudNum(lancar.flow) + " dibanding kapasitas jalan " + hudNum(lancar.capacity) + ", menghasilkan rasio VCR " + lancarText + ".",
-        scale: "VCR mengukur kepadatan jalan (0,000 – 1,000). LOS A–B berarti lancar, LOS C–D mulai ramai, dan LOS E–F menunjukkan ruas jalan padat hingga macet.",
-        compare: "Dibanding " + prevYear + ", nilai VCR meningkat " + hudDec(Math.abs(lancarYoy), 1) + "%."
+        meaning: live
+          ? ("TroubleSpot di " + place + " pada periode filter berjumlah " + hudNum(troublespots) + " titik (semua status).")
+          : "TroubleSpot dihitung dari data Kompulir sesuai filter.",
+        scale: live
+          ? spotStatusLine(live.troublespot) + ". Kartu menampilkan total semua status; rincian Active / Non Active / Invalid ada di sini."
+          : "Total adalah seluruh baris troublespot pada rentang tanggal filter.",
+        compare: "Sumber sama dengan Kompulir Data · kategori Troublespot."
       };
 
       const months = ["Semua bulan", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -4085,14 +4285,22 @@
       const jplCounts = { aktif: 0, liar: 0, ditutup: 0, flyover: 0, lain: 0 };
       const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
       const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
-      const markerMatchesFilter = (kota) => {
-        if (!markerAllowed(kota)) return false;
-        if (selPolres !== "all") return kota === selPolres;
+      const markerMatchesFilter = (kota, item) => {
+        const polresName = (item && item.polres) || kota;
+        if (selPolres !== "all") {
+          return normalizePolresKey(kota) === normalizePolresKey(selPolres)
+            || normalizePolresKey(polresName) === normalizePolresKey(selPolres);
+        }
         if (selPolda !== "all") {
+          if (item && item.mapPolda) return item.mapPolda === selPolda;
           if (selPolda === "Jakarta Raya") return typeof METRO_KOTA !== "undefined" ? METRO_KOTA.includes(kota) : kotaPolda(kota) === selPolda;
           return kotaPolda(kota) === selPolda;
         }
-        return true;
+        if (item && item.mapPolda && typeof sessionPoldaKey === "function" && session && roleLevel(session) === "provinsi") {
+          return item.mapPolda === sessionPoldaKey();
+        }
+        if (kota && typeof markerAllowed === "function" && !item) return markerAllowed(kota);
+        return !kota || markerAllowed(kota);
       };
       activeGisEntries = [];
       Object.entries(gisGroups).forEach(([kind, items]) => {
@@ -4100,7 +4308,7 @@
         const layerOn = box ? box.checked : false;
         const meta = GIS_KIND[kind] || GIS_KIND.kota;
         items.forEach((item) => {
-          const allowed = markerMatchesFilter(item.kota);
+          const allowed = markerMatchesFilter(item.kota, item);
           if (allowed) {
             counts[kind] = (counts[kind] || 0) + 1;
             if (kind === "jpl") {
@@ -4127,6 +4335,7 @@
           }
         });
       });
+      paintCoordPinLayer(counts, markerMatchesFilter);
       paintGisCounts(counts, jplCounts);
 
       const jplBox = document.getElementById("gisJpl");
@@ -4588,6 +4797,271 @@
     window.openOperatorReportPopup = openOperatorReportPopup;
 
     const PULSE_KINDS = { blackspot: 1, laka: 1, rawanlaka: 1, rawanbencana: 1, contingency: 1, macet: 1 };
+    const GIS_CENTROID_LAYERS = {
+      mobilitas: { metric: "mobilitas", unit: "perjalanan" },
+      cctv: { metric: "lalin", unit: "kendaraan" },
+      contingency: { metric: "kontingensi", unit: "layanan" },
+      petugas: { metric: "operasional", unit: "kegiatan" },
+      laka: { metric: "laka", unit: "kejadian" },
+      langgar: { metric: "langgar", unit: "tilang" },
+      jpl: { metric: "jalan", unit: "ruas" },
+      kota: { metric: "penduduk", unit: "jiwa" }
+    };
+    const GIS_COORD_LAYERS = {
+      blackspot: "blackspot",
+      macet: "troublespot",
+      rawanlaka: "rawanlaka",
+      rawanlanggar: "rawanlanggar",
+      rawanlambat: "rawanlambat",
+      rawanpidana: "rawanpidana",
+      rawanbencana: "rawanbencana",
+      obv: "obv"
+    };
+    let gisLivePaintKey = "";
+
+    function prettyPolresLabel(name) {
+      const short = shortPolresName(name);
+      if (!short) return name || "Polres";
+      if (short === short.toUpperCase()) {
+        return short.toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
+      }
+      return short;
+    }
+
+    function buildLiveGisCatalog() {
+      const live = mapHudLive && mapHudLive.ok ? mapHudLive : null;
+      const primary = live && live.primary ? live.primary : null;
+      const points = [];
+      if (!primary) return points;
+      Object.entries(GIS_CENTROID_LAYERS).forEach(([kind, spec]) => {
+        const metric = primary[spec.metric];
+        const pins = metric && Array.isArray(metric.pins) ? metric.pins : [];
+        pins.forEach((pin, index) => {
+          const center = lookupPolresCentroid(pin.polres);
+          if (!center) return;
+          const kota = prettyPolresLabel(pin.polres);
+          const meta = GIS_KIND[kind] || GIS_KIND.kota;
+          points.push({
+            id: kind.toUpperCase() + "-" + String(index + 1).padStart(3, "0"),
+            kind,
+            kota,
+            polres: pin.polres,
+            mapPolda: mapPoldaFromKompulir(pin.polda),
+            lat: center[1],
+            lng: center[0],
+            title: meta.label + " · " + kota,
+            desc: hudCompact(pin.value) + " " + spec.unit + " di " + kota + " (titik di centroid wilayah Polres, bukan koordinat kejadian).",
+            jam: "Sesuai filter peta"
+          });
+        });
+      });
+      return points;
+    }
+
+    function syncGisFromLive(force) {
+      if (!map || !window.maplibregl) return;
+      const key = (mapHudLiveKey || "") + "|" + (mapHudPinsKey || "") + "|" + (realPolresGeoMap ? "geo" : "nogeo");
+      if (!force && key === gisLivePaintKey) return;
+      gisLivePaintKey = key;
+      paintGisMarkers();
+      applyGisScope();
+    }
+
+    function loadCoordPinImages() {
+      if (!map) return Promise.resolve();
+      const kinds = Object.keys(GIS_COORD_LAYERS);
+      return Promise.all(kinds.map((kind) => new Promise((resolve) => {
+        const id = "gis-pin-" + kind;
+        if (map.hasImage(id)) {
+          resolve();
+          return;
+        }
+        const icon = gisPinIcon((GIS_KIND[kind] || GIS_KIND.kota).color, false, kind);
+        const img = new Image(44, 54);
+        img.onload = () => {
+          try {
+            if (map && !map.hasImage(id)) map.addImage(id, img, { pixelRatio: 1 });
+          } catch (err) { /* style may have reset */ }
+          resolve();
+        };
+        img.onerror = () => resolve();
+        img.src = icon.url;
+      })));
+    }
+
+    function ensureCoordPinLayers() {
+      if (!map || !map.getStyle || !map.isStyleLoaded()) return;
+      if (map.getSource("arsy-coord-pins") && !map.getLayer("arsy-coord-pins-count")) {
+        ["arsy-coord-pins-point", "arsy-coord-pins-cluster", "arsy-coord-pins-halo"].forEach((id) => {
+          if (map.getLayer(id)) map.removeLayer(id);
+        });
+        map.removeSource("arsy-coord-pins");
+      }
+      if (!map.getSource("arsy-coord-pins")) {
+        map.addSource("arsy-coord-pins", {
+          type: "geojson",
+          data: { type: "FeatureCollection", features: [] },
+          cluster: true,
+          clusterMaxZoom: 13,
+          clusterRadius: 34,
+          clusterProperties: {
+            color: ["coalesce", ["get", "color"]]
+          }
+        });
+      }
+      const clusterColor = ["coalesce", ["get", "color"], "#2563eb"];
+      if (!map.getLayer("arsy-coord-pins-halo")) {
+        map.addLayer({
+          id: "arsy-coord-pins-halo",
+          type: "circle",
+          source: "arsy-coord-pins",
+          filter: ["has", "point_count"],
+          paint: {
+            "circle-color": clusterColor,
+            "circle-opacity": 0.2,
+            "circle-radius": ["step", ["get", "point_count"], 16, 12, 18, 40, 21]
+          }
+        });
+      }
+      if (!map.getLayer("arsy-coord-pins-cluster")) {
+        map.addLayer({
+          id: "arsy-coord-pins-cluster",
+          type: "circle",
+          source: "arsy-coord-pins",
+          filter: ["has", "point_count"],
+          paint: {
+            "circle-color": clusterColor,
+            "circle-stroke-color": "#ffffff",
+            "circle-stroke-width": 2.4,
+            "circle-radius": ["step", ["get", "point_count"], 10, 12, 12, 40, 14]
+          }
+        });
+      }
+      if (!map.getLayer("arsy-coord-pins-count")) {
+        map.addLayer({
+          id: "arsy-coord-pins-count",
+          type: "symbol",
+          source: "arsy-coord-pins",
+          filter: ["has", "point_count"],
+          layout: {
+            "text-field": ["to-string", ["get", "point_count"]],
+            "text-size": 11,
+            "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
+            "text-allow-overlap": true,
+            "text-ignore-placement": true
+          },
+          paint: {
+            "text-color": "#ffffff",
+            "text-halo-color": "rgba(7,20,51,0.45)",
+            "text-halo-width": 0.6
+          }
+        });
+      }
+      loadCoordPinImages().then(() => {
+        if (!map || map.getLayer("arsy-coord-pins-point")) return;
+        const spec = {
+          id: "arsy-coord-pins-point",
+          type: "symbol",
+          source: "arsy-coord-pins",
+          filter: ["!", ["has", "point_count"]],
+          layout: {
+            "icon-image": ["concat", "gis-pin-", ["get", "kind"]],
+            "icon-size": 0.72,
+            "icon-anchor": "bottom",
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true
+          }
+        };
+        if (map.getLayer("arsy-coord-pins-halo")) map.addLayer(spec, "arsy-coord-pins-halo");
+        else map.addLayer(spec);
+      });
+      if (coordPinClickBound) return;
+      coordPinClickBound = true;
+      const zoomCoordCluster = (event) => {
+        const feature = event.features && event.features[0];
+        if (!feature || !feature.properties) return;
+        if (event.originalEvent) {
+          event.originalEvent.stopPropagation();
+          event.originalEvent.preventDefault();
+        }
+        const source = map.getSource("arsy-coord-pins");
+        if (!source || typeof source.getClusterExpansionZoom !== "function") return;
+        const clusterId = Number(feature.properties.cluster_id);
+        const center = feature.geometry && feature.geometry.coordinates;
+        if (!Number.isFinite(clusterId) || !center) return;
+        const bump = () => {
+          const next = Math.min((map.getZoom() || 4) + 2.2, 15);
+          map.easeTo({ center, zoom: next, duration: 480, essential: true });
+        };
+        Promise.resolve(source.getClusterExpansionZoom(clusterId)).then((zoom) => {
+          const current = map.getZoom() || 4;
+          const target = Math.max(Number(zoom) || current + 1.8, current + 1.4);
+          map.easeTo({ center, zoom: Math.min(target, 16), duration: 480, essential: true });
+        }).catch(bump);
+      };
+      map.on("click", "arsy-coord-pins-cluster", zoomCoordCluster);
+      map.on("click", "arsy-coord-pins-halo", zoomCoordCluster);
+      map.on("click", "arsy-coord-pins-count", zoomCoordCluster);
+      map.on("click", "arsy-coord-pins-point", (event) => {
+        const feature = event.features && event.features[0];
+        if (!feature) return;
+        const props = feature.properties || {};
+        const coords = feature.geometry.coordinates;
+        openPoint({
+          id: props.id || "",
+          gisKind: props.kind,
+          title: props.title || (GIS_KIND[props.kind] || {}).label || "Titik",
+          desc: props.desc || "",
+          kota: props.kota || "",
+          lat: coords[1],
+          lng: coords[0],
+          jam: props.status || "Koordinat real",
+          photo: GIS_PHOTO[props.kind]
+        }, null);
+      });
+      ["arsy-coord-pins-point", "arsy-coord-pins-cluster", "arsy-coord-pins-halo", "arsy-coord-pins-count"].forEach((layerId) => {
+        map.on("mouseenter", layerId, () => { map.getCanvas().style.cursor = "pointer"; });
+        map.on("mouseleave", layerId, () => { map.getCanvas().style.cursor = ""; });
+      });
+    }
+
+    function paintCoordPinLayer(counts, matchesFilter) {
+      ensureCoordPinLayers();
+      const source = map && map.getSource("arsy-coord-pins");
+      if (!source) return;
+      const features = [];
+      const pinsReady = mapHudPins && mapHudPins.ok;
+      const allow = typeof matchesFilter === "function" ? matchesFilter : () => true;
+      Object.entries(GIS_COORD_LAYERS).forEach(([kind, key]) => {
+        const box = document.getElementById(GIS_IDS[kind]);
+        const layerOn = box ? box.checked : false;
+        const pins = pinsReady && Array.isArray(mapHudPins[key]) ? mapHudPins[key] : [];
+        let visible = 0;
+        pins.forEach((pin) => {
+          const kota = prettyPolresLabel(pin.polres);
+          const item = { polres: pin.polres, mapPolda: mapPoldaFromKompulir(pin.polda), kota };
+          if (!allow(kota, item)) return;
+          visible += 1;
+          if (!layerOn) return;
+          const meta = GIS_KIND[kind] || GIS_KIND.kota;
+          features.push({
+            type: "Feature",
+            geometry: { type: "Point", coordinates: [pin.lng, pin.lat] },
+            properties: {
+              id: pin.id,
+              kind,
+              color: meta.color,
+              title: pin.title || meta.label,
+              desc: pin.desc || "",
+              kota,
+              status: pin.status || ""
+            }
+          });
+        });
+        counts[kind] = visible;
+      });
+      source.setData({ type: "FeatureCollection", features });
+    }
 
     function paintGisMarkers() {
       if (!map || !window.maplibregl) return;
@@ -4595,7 +5069,7 @@
         items.forEach((item) => { if (item && item.marker) item.marker.remove(); });
       });
       Object.keys(GIS_IDS).forEach((kind) => { gisGroups[kind] = []; });
-      buildGisCatalog().forEach((row) => {
+      buildLiveGisCatalog().forEach((row) => {
         const point = gisAsPoint(row);
         const icon = gisMarkerIcon(point, false);
         const meta = GIS_KIND[point.gisKind] || GIS_KIND.kota;
@@ -4620,6 +5094,8 @@
           el: wrap,
           onMap: false,
           kota: point.kota,
+          polres: point.polres || point.kota,
+          mapPolda: point.mapPolda || "",
           gisKind: point.gisKind,
           gisStatus: point.gisStatus || "",
           gisPoint: point

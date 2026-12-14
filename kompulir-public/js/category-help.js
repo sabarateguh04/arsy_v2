@@ -1,9 +1,8 @@
 window.CATEGORY_HELP = {
   PENDUDUK: {
     unit: 'jiwa',
-    snapshot: true,
-    definition: 'Jumlah penduduk terakhir yang tercatat pada tiap Polres.',
-    method: 'Jumlah data penduduk berdasarkan input terakhir tiap Polres sampai {acuan} pada tahun {tahun}. Bukan penjumlahan antar tanggal.',
+    definition: 'Jumlah penduduk pada periode ini, dihitung dari pria + wanita.',
+    method: 'Penjumlahan kolom pria dan wanita pada seluruh baris periode, sesuai filter tanggal dan Polda/Polres. Sama dengan Data Primary di peta.',
   },
   VEHICLE: {
     unit: 'kendaraan',
