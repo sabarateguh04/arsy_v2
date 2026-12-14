@@ -7,6 +7,7 @@ const master = require("../master");
 const publicContent = require("../publicContent");
 const documents = require("../documents");
 const reportStore = require("../reports");
+const lse = require("../lse");
 
 const router = express.Router();
 const TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp", "image/gif": "gif" };
@@ -366,6 +367,29 @@ router.get("/public", async (req, res) => {
     res.json(publicContent.defaultPublic());
   }
 });
+
+async function handleLseBerita(req, res) {
+  try {
+    const payload = await lse.getLseBerita({
+      keyword: text(req.query && req.query.keyword, 120),
+      limit: Number(req.query && req.query.limit) || 0,
+      refresh: String((req.query && req.query.refresh) || "") === "1"
+    });
+    res.json(payload);
+  } catch (error) {
+    res.status(502).json({
+      ok: false,
+      source: "lse",
+      fallback_image: lse.FALLBACK_IMAGE,
+      error: (error && error.message) || "Gagal mengambil data berita dari LSE.",
+      tabs: [],
+      items: []
+    });
+  }
+}
+
+router.get("/lse/berita", handleLseBerita);
+router.get("/lse/mentions", handleLseBerita);
 
 router.put("/public", async (req, res) => {
   if (!requireAdmin(req, res)) return;

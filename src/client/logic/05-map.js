@@ -5949,6 +5949,7 @@
       }
     ];
 
+    const ARSY_NEWS_FALLBACK_IMG = "/img/brand/arsy-news-fallback.svg";
     let irsmmCat = "all";
     let irsmmPaused = false;
     let nfCat = "all";
@@ -5956,6 +5957,132 @@
     let nfExpanded = false;
     let irsmmActivePopId = null;
     let nfKinerja = null;
+    let newsFeedItems = IRSMM_INSIGHTS.slice();
+    let newsFeedTabs = [
+      { key: "all", label: "Terbaru", labelEn: "Latest", tickerLabel: "Semua", tickerLabelEn: "All", count: IRSMM_INSIGHTS.length, tone: "info" },
+      { key: "zero", label: "Zero Accident", tickerLabel: "Zero Accident", count: IRSMM_INSIGHTS.filter((r) => r.cat === "zero").length, tone: "zero" },
+      { key: "edukasi", label: "Edukasi Visual", tickerLabel: "Edukasi Visual", count: IRSMM_INSIGHTS.filter((r) => r.cat === "edukasi").length, tone: "edukasi" },
+      { key: "kampanye", label: "Kampanye", tickerLabel: "Kampanye Musiman", count: IRSMM_INSIGHTS.filter((r) => r.cat === "kampanye").length, tone: "kampanye" }
+    ];
+    let lseRefreshTimer = null;
+
+    function faIconClass(icon) {
+      const raw = String(icon || "fa-newspaper").trim();
+      if (/^fa-(solid|regular|brands)\s+/i.test(raw)) return raw;
+      return "fa-solid " + raw;
+    }
+
+    function newsMatchesCat(item, catKey) {
+      if (!catKey || catKey === "all") return true;
+      if (!item) return false;
+      if (item.cat === catKey) return true;
+      return Array.isArray(item.cats) && item.cats.includes(catKey);
+    }
+
+    function renderNewsKeywordTabs() {
+      const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
+      const nfTabsEl = document.getElementById("nfTabs");
+      if (nfTabsEl) {
+        nfTabsEl.innerHTML = newsFeedTabs.map((tab) => {
+          const on = nfCat === tab.key;
+          const label = isEn && tab.labelEn ? tab.labelEn : tab.label;
+          const countHtml = typeof tab.count === "number" && tab.key !== "all"
+            ? "<span class=\"nf-tab-count\">" + esc(String(tab.count)) + "</span>"
+            : "";
+          return "<button type=\"button\" data-nf-cat=\"" + esc(tab.key) + "\" class=\"" + (on ? "is-on" : "") + "\" role=\"tab\" aria-selected=\"" + (on ? "true" : "false") + "\">"
+            + esc(label) + countHtml
+            + "</button>";
+        }).join("");
+      }
+      const tickerCatsEl = document.getElementById("irsmmTickerCats");
+      if (tickerCatsEl) {
+        tickerCatsEl.innerHTML = newsFeedTabs.map((tab) => {
+          const on = irsmmCat === tab.key;
+          const label = isEn && tab.tickerLabelEn ? tab.tickerLabelEn : (tab.tickerLabel || tab.label);
+          return "<button type=\"button\" data-irsmm-cat=\"" + esc(tab.key) + "\" class=\"" + (on ? "is-on" : "") + "\">"
+            + esc(label)
+            + "</button>";
+        }).join("");
+        updateTickerCatsNavState();
+      }
+    }
+
+    function updateTickerCatsNavState() {
+      const catsEl = document.getElementById("irsmmTickerCats");
+      const prevBtn = document.getElementById("irsmmCatsPrev");
+      const nextBtn = document.getElementById("irsmmCatsNext");
+      if (!catsEl) return;
+      const maxScroll = Math.max(0, catsEl.scrollWidth - catsEl.clientWidth);
+      if (prevBtn) prevBtn.classList.toggle("is-edge", catsEl.scrollLeft <= 2);
+      if (nextBtn) nextBtn.classList.toggle("is-edge", catsEl.scrollLeft >= maxScroll - 2);
+    }
+
+    function selectNewsKeywordTab(catKey, opts) {
+      const nextCat = catKey || "all";
+      const fromFooter = Boolean(opts && opts.fromFooter);
+      nfCat = nextCat;
+      irsmmCat = nextCat;
+      nfHeroIdx = 0;
+
+      if (fromFooter && nfKinerja) {
+        nfKinerja = null;
+      }
+
+      const newsPanel = document.getElementById("newsFeedPanel");
+      if (newsPanel) {
+        let activeNfBtn = null;
+        newsPanel.querySelectorAll("[data-nf-cat]").forEach((b) => {
+          const on = b.getAttribute("data-nf-cat") === nextCat;
+          b.classList.toggle("is-on", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+          if (on) activeNfBtn = b;
+        });
+        if (activeNfBtn && typeof activeNfBtn.scrollIntoView === "function") {
+          activeNfBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      }
+
+      const ticker = document.getElementById("irsmmTicker");
+      if (ticker) {
+        let activeTickBtn = null;
+        ticker.querySelectorAll("[data-irsmm-cat]").forEach((b) => {
+          const on = b.getAttribute("data-irsmm-cat") === nextCat;
+          b.classList.toggle("is-on", on);
+          if (on) activeTickBtn = b;
+        });
+        if (activeTickBtn && typeof activeTickBtn.scrollIntoView === "function") {
+          activeTickBtn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      }
+
+      renderNewsFeedPanel();
+      renderIrsmmTicker();
+
+      if (fromFooter && newsPanel && !newsPanel.classList.contains("is-open")) {
+        setNewsFeedOpen(true, true);
+      }
+    }
+
+    async function loadLseNewsFeed(forceRefresh) {
+      try {
+        const res = await fetch("/api/lse/berita" + (forceRefresh ? "?refresh=1" : ""), { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) return;
+        newsFeedItems = data.items;
+        if (Array.isArray(data.tabs) && data.tabs.length) {
+          newsFeedTabs = data.tabs;
+        }
+        const validKeys = new Set(newsFeedTabs.map((t) => t.key));
+        if (!validKeys.has(nfCat)) nfCat = "all";
+        if (!validKeys.has(irsmmCat)) irsmmCat = "all";
+        renderNewsKeywordTabs();
+        renderNewsFeedPanel();
+        renderIrsmmTicker();
+      } catch (error) {
+        /* keep existing seed or previously loaded feed */
+      }
+    }
 
     const KINERJA_COPY = {
       aman: {
@@ -6108,19 +6235,25 @@
       if (titleEl) titleEl.textContent = isEnHead ? "News & Campaigns" : "Berita & Kampanye";
       if (iconEl) iconEl.className = "fa-regular fa-newspaper";
       const isEn = isEnHead;
-      const pool = nfCat === "all" ? IRSMM_INSIGHTS : IRSMM_INSIGHTS.filter((row) => row.cat === nfCat);
-      const items = pool.length ? pool : IRSMM_INSIGHTS;
+      const pool = newsFeedItems.filter((row) => newsMatchesCat(row, nfCat));
+      const items = pool.length ? pool : newsFeedItems;
+      if (!items.length) {
+        heroEl.innerHTML = "";
+        listEl.innerHTML = "";
+        return;
+      }
       const safeIdx = ((nfHeroIdx % items.length) + items.length) % items.length;
       const hero = irsmmLoc(items[safeIdx]);
+      const heroPhoto = hero.photo || ARSY_NEWS_FALLBACK_IMG;
       const others = items.filter((row) => row.id !== hero.id).map(irsmmLoc);
-      const shown = nfExpanded ? others : others.slice(0, 3);
+      const shown = nfExpanded ? others.slice(0, 30) : others.slice(0, 4);
 
       heroEl.dataset.irsmmId = hero.id;
       heroEl.innerHTML = ""
-        + "<img class=\"nf-hero-img\" src=\"" + esc(hero.photo) + "\" alt=\"" + esc(hero.title) + "\" loading=\"lazy\">"
+        + "<img class=\"nf-hero-img\" src=\"" + esc(heroPhoto) + "\" alt=\"" + esc(hero.title) + "\" loading=\"lazy\" referrerpolicy=\"no-referrer\" onerror=\"this.onerror=null;this.src='" + ARSY_NEWS_FALLBACK_IMG + "';\">"
         + "<div class=\"nf-hero-scrim\">"
         +   "<div class=\"nf-hero-meta\">"
-        +     "<span class=\"nf-badge is-" + esc(hero.badgeTone) + "\">" + esc(hero.badgeLabel) + "</span>"
+        +     "<span class=\"nf-badge is-" + esc(hero.badgeTone || "info") + "\">" + esc(hero.badgeLabel || hero.chip) + "</span>"
         +     "<span class=\"nf-date\"><i class=\"fa-regular fa-calendar\"></i> " + esc(hero.date) + "</span>"
         +   "</div>"
         +   "<h4 class=\"nf-hero-title\">" + esc(hero.title) + "</h4>"
@@ -6131,15 +6264,16 @@
         + "</button>";
 
       listEl.innerHTML = shown.map((item) => {
+        const itemPhoto = item.photo || ARSY_NEWS_FALLBACK_IMG;
         const thumbHtml = item.isZeroGraphic
           ? "<div class=\"nf-thumb-zero\"><i class=\"fa-solid fa-helmet-safety\"></i><span>ZERO<br>ACCIDENT</span></div>"
-          : "<img src=\"" + esc(item.photo) + "\" alt=\"" + esc(item.title) + "\" loading=\"lazy\">"
+          : "<img src=\"" + esc(itemPhoto) + "\" alt=\"" + esc(item.title) + "\" loading=\"lazy\" referrerpolicy=\"no-referrer\" onerror=\"this.onerror=null;this.src='" + ARSY_NEWS_FALLBACK_IMG + "';\">"
             + (item.isVideo ? "<span class=\"nf-play\" aria-hidden=\"true\"><i class=\"fa-solid fa-play\"></i></span>" : "");
         return "<button type=\"button\" class=\"nf-item\" data-irsmm-id=\"" + esc(item.id) + "\">"
           + "<div class=\"nf-thumb\">" + thumbHtml + "</div>"
           + "<div class=\"nf-item-body\">"
           +   "<div class=\"nf-item-top\">"
-          +     "<span class=\"nf-badge is-" + esc(item.badgeTone) + "\">" + esc(item.badgeLabel) + "</span>"
+          +     "<span class=\"nf-badge is-" + esc(item.badgeTone || "info") + "\">" + esc(item.badgeLabel || item.chip) + "</span>"
           +     "<span class=\"nf-item-date\"><i class=\"fa-regular fa-calendar\"></i> " + esc(item.date) + "</span>"
           +   "</div>"
           +   "<h5 class=\"nf-item-title\">" + esc(item.title) + "</h5>"
@@ -6195,15 +6329,16 @@
       const track = document.getElementById("irsmmTrack");
       if (!track) return;
       const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
-      const list = irsmmCat === "all" ? IRSMM_INSIGHTS : IRSMM_INSIGHTS.filter((item) => item.cat === irsmmCat);
-      const items = (list.length ? list : IRSMM_INSIGHTS).map(irsmmLoc);
-      const buildChunk = () => items.map((item) => (
-        "<button type=\"button\" class=\"irsmm-item\" data-irsmm-id=\"" + esc(item.id) + "\" title=\"" + (isEn ? "Click to read brief" : "Klik untuk baca ringkasan berita") + "\">"
-        + "<span class=\"irsmm-chip is-" + esc(item.cat) + "\"><i class=\"fa-solid " + esc(item.icon) + "\"></i>" + esc(item.chip) + "</span>"
-        + "<span class=\"irsmm-fmt\"><i class=\"fa-solid " + esc(item.fmtIcon) + "\"></i>" + esc(item.format) + "</span>"
-        + "<span class=\"irsmm-headline\">" + esc(item.title) + "</span>"
-        + "</button><span class=\"irsmm-sep\" aria-hidden=\"true\"></span>"
-      )).join("");
+      const list = newsFeedItems.filter((item) => newsMatchesCat(item, irsmmCat));
+      const items = (list.length ? list : newsFeedItems).slice(0, 25).map(irsmmLoc);
+      const buildChunk = () => items.map((item) => {
+        const chipTone = item.badgeTone || "info";
+        return "<button type=\"button\" class=\"irsmm-item\" data-irsmm-id=\"" + esc(item.id) + "\" title=\"" + (isEn ? "Click to read brief" : "Klik untuk baca ringkasan berita") + "\">"
+          + "<span class=\"irsmm-chip is-" + esc(chipTone) + "\"><i class=\"" + esc(faIconClass(item.icon)) + "\"></i>" + esc(item.chip) + "</span>"
+          + "<span class=\"irsmm-fmt\"><i class=\"" + esc(faIconClass(item.fmtIcon)) + "\"></i>" + esc(item.format) + "</span>"
+          + "<span class=\"irsmm-headline\">" + esc(item.title) + "</span>"
+          + "</button><span class=\"irsmm-sep\" aria-hidden=\"true\"></span>";
+      }).join("");
       // Duplicate chunk for seamless infinite loop without any jump
       const chunk = buildChunk();
       const repeat = items.length <= 2 ? chunk + chunk : chunk;
@@ -6222,18 +6357,28 @@
     }
 
     function openIrsmmPopover(id) {
-      const raw = IRSMM_INSIGHTS.find((row) => row.id === id);
+      const raw = newsFeedItems.find((row) => row.id === id);
       const pop = document.getElementById("irsmmPopover");
       if (!raw || !pop) return;
       irsmmActivePopId = id;
       const item = irsmmLoc(raw);
+      const chipTone = item.badgeTone || "info";
       const catEl = document.getElementById("irsmmPopCat");
       if (catEl) {
-        catEl.className = "irsmm-chip is-" + item.cat;
-        catEl.innerHTML = "<i class=\"fa-solid " + esc(item.icon) + "\"></i>" + esc(item.catLabel);
+        catEl.className = "irsmm-chip is-" + chipTone;
+        catEl.innerHTML = "<i class=\"" + esc(faIconClass(item.icon)) + "\"></i>" + esc(item.catLabel);
       }
       const fmtEl = document.getElementById("irsmmPopFmt");
       if (fmtEl) fmtEl.innerHTML = "<i class=\"fa-regular fa-calendar\"></i> " + esc(item.date) + " · " + esc(item.format);
+      const imgEl = document.getElementById("irsmmPopImg");
+      if (imgEl) {
+        imgEl.onerror = function () {
+          this.onerror = null;
+          this.src = ARSY_NEWS_FALLBACK_IMG;
+        };
+        imgEl.src = item.photo || ARSY_NEWS_FALLBACK_IMG;
+        imgEl.alt = item.title || "ARSY Berita";
+      }
       const titleEl = document.getElementById("irsmmPopTitle");
       if (titleEl) titleEl.textContent = item.title;
       const sumEl = document.getElementById("irsmmPopSummary");
@@ -6242,6 +6387,16 @@
       if (refEl) refEl.innerHTML = "<i class=\"fa-solid fa-scale-balanced\"></i> " + esc(item.ref);
       const tagEl = document.getElementById("irsmmPopTag");
       if (tagEl) tagEl.textContent = item.tag;
+      const linkEl = document.getElementById("irsmmPopLink");
+      if (linkEl) {
+        if (item.url && /^https?:\/\//i.test(item.url)) {
+          linkEl.href = item.url;
+          linkEl.classList.remove("hidden-section");
+        } else {
+          linkEl.removeAttribute("href");
+          linkEl.classList.add("hidden-section");
+        }
+      }
       pop.classList.remove("hidden-section");
     }
 
@@ -6262,8 +6417,13 @@
       const ticker = document.getElementById("irsmmTicker");
       if (!ticker || ticker.dataset.bound === "1") return;
       ticker.dataset.bound = "1";
+      renderNewsKeywordTabs();
       renderIrsmmTicker();
       renderNewsFeedPanel();
+      loadLseNewsFeed(false);
+      if (!lseRefreshTimer) {
+        lseRefreshTimer = setInterval(() => loadLseNewsFeed(false), 300000);
+      }
       if (window.innerWidth >= 1180) {
         setNewsFeedOpen(true, true);
       }
@@ -6284,9 +6444,17 @@
         }
         const catBtn = event.target.closest("[data-irsmm-cat]");
         if (catBtn) {
-          irsmmCat = catBtn.getAttribute("data-irsmm-cat") || "all";
-          ticker.querySelectorAll("[data-irsmm-cat]").forEach((b) => b.classList.toggle("is-on", b === catBtn));
-          renderIrsmmTicker();
+          selectNewsKeywordTab(catBtn.getAttribute("data-irsmm-cat") || "all", { fromFooter: true });
+          return;
+        }
+        if (event.target.closest("#irsmmCatsPrev")) {
+          const catsEl = document.getElementById("irsmmTickerCats");
+          if (catsEl) catsEl.scrollBy({ left: -180, behavior: "smooth" });
+          return;
+        }
+        if (event.target.closest("#irsmmCatsNext")) {
+          const catsEl = document.getElementById("irsmmTickerCats");
+          if (catsEl) catsEl.scrollBy({ left: 180, behavior: "smooth" });
           return;
         }
         const pauseBtn = event.target.closest("#irsmmPauseBtn");
@@ -6336,14 +6504,7 @@
           }
           const tabBtn = event.target.closest("[data-nf-cat]");
           if (tabBtn) {
-            nfCat = tabBtn.getAttribute("data-nf-cat") || "all";
-            nfHeroIdx = 0;
-            newsPanel.querySelectorAll("[data-nf-cat]").forEach((b) => {
-              const on = b === tabBtn;
-              b.classList.toggle("is-on", on);
-              b.setAttribute("aria-selected", on ? "true" : "false");
-            });
-            renderNewsFeedPanel();
+            selectNewsKeywordTab(tabBtn.getAttribute("data-nf-cat") || "all", { fromFooter: false });
             return;
           }
           const itemEl = event.target.closest("[data-irsmm-id]");
@@ -6356,6 +6517,27 @@
 
       const closeBtn = document.getElementById("irsmmPopClose");
       if (closeBtn) closeBtn.addEventListener("click", closeIrsmmPopover);
+
+      const tickerCatsEl = document.getElementById("irsmmTickerCats");
+      if (tickerCatsEl) {
+        tickerCatsEl.addEventListener("scroll", updateTickerCatsNavState, { passive: true });
+        tickerCatsEl.addEventListener("wheel", (event) => {
+          if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+            event.preventDefault();
+            tickerCatsEl.scrollLeft += event.deltaY;
+          }
+        }, { passive: false });
+        window.addEventListener("resize", updateTickerCatsNavState);
+      }
+      const nfTabsEl = document.getElementById("nfTabs");
+      if (nfTabsEl) {
+        nfTabsEl.addEventListener("wheel", (event) => {
+          if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+            event.preventDefault();
+            nfTabsEl.scrollLeft += event.deltaY;
+          }
+        }, { passive: false });
+      }
       document.addEventListener("click", (event) => {
         if (!event.target.closest("#irsmmPopover") && !event.target.closest("[data-irsmm-id]")) {
           closeIrsmmPopover();

@@ -416,6 +416,7 @@
       document.documentElement.lang = arsyLang;
       updateLangButtonUi();
       if (typeof tickClock === "function") tickClock();
+      if (typeof renderNewsKeywordTabs === "function") renderNewsKeywordTabs();
       if (typeof renderIrsmmTicker === "function") renderIrsmmTicker();
       if (typeof renderNewsFeedPanel === "function") renderNewsFeedPanel();
       if (typeof refreshIrsmmPopover === "function") refreshIrsmmPopover();

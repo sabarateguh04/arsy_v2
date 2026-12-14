@@ -792,11 +792,8 @@
                 </div>
               </div>
 
-              <div class="nf-tabs" role="tablist" aria-label="Filter Berita dan Kampanye">
+              <div id="nfTabs" class="nf-tabs" role="tablist" aria-label="Filter Berita dan Kampanye">
                 <button type="button" data-nf-cat="all" class="is-on" role="tab" aria-selected="true">Terbaru</button>
-                <button type="button" data-nf-cat="zero" role="tab" aria-selected="false">Zero Accident</button>
-                <button type="button" data-nf-cat="edukasi" role="tab" aria-selected="false">Edukasi Visual</button>
-                <button type="button" data-nf-cat="kampanye" role="tab" aria-selected="false">Kampanye</button>
               </div>
 
               <div class="nf-body">
@@ -816,11 +813,17 @@
                   <i class="fa-solid fa-xmark"></i>
                 </button>
               </div>
+              <div class="irsmm-pop-media">
+                <img id="irsmmPopImg" class="irsmm-pop-thumb" src="/img/brand/arsy-news-fallback.svg" alt="ARSY Berita" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/img/brand/arsy-news-fallback.svg';">
+              </div>
               <h4 id="irsmmPopTitle">—</h4>
               <p id="irsmmPopSummary">—</p>
               <div class="irsmm-pop-foot">
-                <span id="irsmmPopRef"><i class="fa-solid fa-circle-info"></i> Sumber: IRSMM Korlantas Polri</span>
-                <span id="irsmmPopTag" class="irsmm-pop-tag">News Update</span>
+                <span id="irsmmPopRef"><i class="fa-solid fa-circle-info"></i> Sumber: LSE Korlantas Polri</span>
+                <div class="irsmm-pop-foot-right">
+                  <span id="irsmmPopTag" class="irsmm-pop-tag">News Update</span>
+                  <a id="irsmmPopLink" class="irsmm-pop-link hidden-section" href="#" target="_blank" rel="noopener noreferrer">Buka <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                </div>
               </div>
             </div>
 
@@ -830,11 +833,16 @@
                 <span class="irsmm-brand-text">NEWS</span>
                 <span class="irsmm-brand-sub">UPDATE</span>
               </button>
-              <div class="irsmm-ticker-cats" role="group" aria-label="Filter kategori News Update">
-                <button type="button" data-irsmm-cat="all" class="is-on">Semua</button>
-                <button type="button" data-irsmm-cat="zero">Zero Accident</button>
-                <button type="button" data-irsmm-cat="edukasi">Edukasi Visual</button>
-                <button type="button" data-irsmm-cat="kampanye">Kampanye Musiman</button>
+              <div class="irsmm-ticker-cats-wrap">
+                <button type="button" id="irsmmCatsPrev" class="irsmm-cats-nav" aria-label="Geser keyword ke kiri" title="Geser kiri">
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div id="irsmmTickerCats" class="irsmm-ticker-cats" role="group" aria-label="Filter kategori News Update">
+                  <button type="button" data-irsmm-cat="all" class="is-on">Semua</button>
+                </div>
+                <button type="button" id="irsmmCatsNext" class="irsmm-cats-nav" aria-label="Geser keyword ke kanan" title="Geser kanan">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
               </div>
               <div class="irsmm-ticker-viewport" id="irsmmViewport">
                 <div class="irsmm-ticker-track" id="irsmmTrack"></div>
