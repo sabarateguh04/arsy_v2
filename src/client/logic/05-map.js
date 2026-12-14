@@ -941,6 +941,11 @@
       const tip = document.getElementById("mapBorderTip");
       const host = document.getElementById("viewMap");
       if (!tip || !host) return;
+      const hud = document.getElementById("mapHud");
+      if (hud && hud.classList.contains("is-point-focus")) {
+        tip.classList.remove("is-on");
+        return;
+      }
       if (!name || !domEvent) {
         tip.classList.remove("is-on");
         return;
@@ -4405,6 +4410,7 @@
       }
       if (typeof closeLegendMenu === "function") closeLegendMenu();
       if (typeof closeHudHelp === "function") closeHudHelp();
+      if (typeof placeMapBorderTip === "function") placeMapBorderTip(null, "");
       if (hud) hud.classList.add("is-point-focus");
     }
 

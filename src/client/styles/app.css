@@ -4037,6 +4037,15 @@
       transform: translateY(14px) !important;
       pointer-events: none !important;
     }
+    #mapHud.is-point-focus #mapBorderTip,
+    #viewMap:has(#mapHud.is-point-focus) #mapBorderTip {
+      display: none !important;
+    }
+    #mapHud.is-point-focus #arsyBadgeOverlay,
+    #viewMap:has(#mapHud.is-point-focus) #arsyBadgeOverlay {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
 
     /* ===== Map Icon Clustering Orbs ===== */
     .arsy-cluster-wrap {
