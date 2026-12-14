@@ -205,20 +205,6 @@
       const d = ikuDatasetFor(year);
       const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
-      // Point 3 (Rasio Interaksi Masyarakat) tetap menggunakan data dummy sesuai arahan
-      let adj = 0;
-      const seedStr = polres !== "all" ? polres : (polda !== "all" ? polda : "");
-      if (seedStr) {
-        let h = 0;
-        for (let i = 0; i < seedStr.length; i += 1) h = (h * 31 + seedStr.charCodeAt(i)) % 997;
-        adj = ((h % 19) - 9) / 100;
-      }
-      const fbNum = Math.max(45, Math.min(96, d.fb.val + adj * 26));
-      const fbText = fmtDecimalId(fbNum, 2) + "%";
-      setEl("mapIkuFbVal", fbText);
-      setEl("mapIkuFbDelta", d.fb.delta);
-      setEl("mapIkuTargetFb", fbText);
-
       const monthNames = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
       const scopeParts = [];
       if (month !== "all") scopeParts.push(monthNames[Number(month)] || month);
@@ -252,15 +238,19 @@
         }
 
         const intData = live && live.interaksi;
-        if (intData && intData.has_real_data && intData.summary) {
-          const realFbText = fmtDecimalId(intData.summary.persentase, 2) + "%";
+        if (intData && intData.summary) {
+          const hasData = Boolean(intData.has_real_data);
+          const realFbText = hasData ? (fmtDecimalId(intData.summary.persentase, 2) + "%") : "0,00%";
+          const noDataLabel = (polres !== "all" || polda !== "all")
+            ? "Belum ada data wilayah ini"
+            : "Belum ada data periode ini";
           setEl("mapIkuFbVal", realFbText);
-          setEl("mapIkuFbDelta", intData.summary.delta_text || d.fb.delta);
+          setEl("mapIkuFbDelta", hasData ? (intData.summary.delta_text || "0,0%") : noDataLabel);
           setEl("mapIkuTargetFb", fmtDecimalId(intData.summary.target_pct || 70, 0) + "%");
         } else {
-          setEl("mapIkuFbVal", fbText);
-          setEl("mapIkuFbDelta", d.fb.delta);
-          setEl("mapIkuTargetFb", fbText);
+          setEl("mapIkuFbVal", "0,00%");
+          setEl("mapIkuFbDelta", "Belum ada data LSE");
+          setEl("mapIkuTargetFb", "70%");
         }
       } catch (_err) {
         if (seq !== ikuMapSeq) return;
@@ -269,11 +259,11 @@
         setEl("mapIkuRsiDelta", d.rsi.delta);
         setEl("mapIkuEduVal", d.edu.valText);
         setEl("mapIkuEduDelta", d.edu.delta);
-        setEl("mapIkuFbVal", fbText);
-        setEl("mapIkuFbDelta", d.fb.delta);
+        setEl("mapIkuFbVal", "0,00%");
+        setEl("mapIkuFbDelta", "LSE belum terhubung");
         setEl("mapIkuTargetRsi", d.rsi.valText);
         setEl("mapIkuTargetEdu", d.edu.valText);
-        setEl("mapIkuTargetFb", fbText);
+        setEl("mapIkuTargetFb", "70%");
       }
     }
 
@@ -304,51 +294,7 @@
       const d = ikuDatasetFor(year);
       const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
-      // Point 3 (Feedback / Interaksi Masyarakat) tetap memakai data dummy
-      setEl("ikuHeroFbVal", d.fb.valText);
-      setEl("ikuHeroFbTarget", d.fb.target);
-      setEl("ikuTrendFbBadge", d.fb.countText);
-      setDeltaHtml("ikuHeroFbDelta", d.fb.delta, 1);
       const fbArc = document.getElementById("ikuFbRingArc");
-      if (fbArc) fbArc.setAttribute("stroke-dashoffset", String(Math.round(289 * (1 - d.fb.pct))));
-      renderIkuRankingList("ikuRankFb", d.rankings.fb);
-
-      // Render Feedback Line (dummy) immediately so Card 3 never waits
-      if (typeof window.Chart === "function") {
-        const cFbEarly = document.getElementById("ikuChartFb");
-        if (cFbEarly) {
-          if (ikuCharts.fb) ikuCharts.fb.destroy();
-          ikuCharts.fb = new window.Chart(cFbEarly, {
-            type: "line",
-            data: {
-              labels: d.trends.labels,
-              datasets: [{
-                data: d.trends.fb,
-                borderColor: "#7c3aed",
-                backgroundColor: "rgba(124,58,237,0.14)",
-                fill: true,
-                borderWidth: 3,
-                pointRadius: 5,
-                pointBackgroundColor: "#ffffff",
-                pointBorderColor: "#7c3aed",
-                pointBorderWidth: 2.5,
-                tension: 0.25
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              layout: { padding: { top: 22, right: 12, left: 4, bottom: 2 } },
-              plugins: { legend: { display: false }, tooltip: { enabled: true } },
-              scales: {
-                x: { grid: { display: false }, ticks: { color: "#475569", font: { size: 10.5, weight: "700" } } },
-                y: { min: 20, max: 90, grid: { color: "rgba(148,163,184,0.22)" }, ticks: { stepSize: 20, color: "#64748b", font: { size: 10, weight: "600" }, callback: (v) => v + "%" } }
-              }
-            },
-            plugins: [ikuValueLabelPlugin((v) => Number(v).toFixed(1).replace(".", ",") + "%", "#4c1d95")]
-          });
-        }
-      }
 
       let rsiData = null;
       let pubData = null;
@@ -361,22 +307,23 @@
         lastPageIkuLive = live;
         rsiData = live && live.rsi;
         pubData = live && live.publikasi;
-        intData = live && live.interaksi && live.interaksi.has_real_data ? live.interaksi : null;
+        intData = live && live.interaksi && live.interaksi.summary ? live.interaksi : null;
       } catch (_err) {
         if (seq !== ikuPageSeq) return;
       } finally {
         if (seq === ikuPageSeq) setIkuPageLoading(false);
       }
 
-      // Card 3: Render real LSE interaction data when available, else dummy fallback
+      // Card 3: Render real LSE interaction data (0,00% jika belum ada data pada periode terpilih)
       if (intData && intData.summary) {
-        const fbVal = Number(intData.summary.persentase || 0);
+        const hasInt = Boolean(intData.has_real_data);
+        const fbVal = hasInt ? Number(intData.summary.persentase || 0) : 0;
         const fbValText = fmtDecimalId(fbVal, 2) + "%";
         const fbPct = Math.max(0, Math.min(1, fbVal / 100));
         setEl("ikuHeroFbVal", fbValText);
         setEl("ikuHeroFbTarget", (intData.summary.target_label || d.fb.target).replace(">=", "≥"));
         setEl("ikuTrendFbBadge", fmtIntId(intData.summary.total_interactions || 0));
-        setDeltaHtml("ikuHeroFbDelta", intData.summary.delta_text || d.fb.delta, intData.summary.delta_pct);
+        setDeltaHtml("ikuHeroFbDelta", hasInt ? (intData.summary.delta_text || "0,0%") : "Belum ada data periode ini", hasInt ? intData.summary.delta_pct : 0);
         if (fbArc) fbArc.setAttribute("stroke-dashoffset", String(Math.round(289 * (1 - fbPct))));
         const intRankRaw = Array.isArray(intData.ranking) ? intData.ranking : [];
         const maxInt = intRankRaw.reduce((mx, r) => Math.max(mx, Number(r.total_interactions || 0)), 1);
@@ -387,12 +334,12 @@
           max: Math.max(10, Math.ceil(maxInt * 1.1))
         })));
       } else {
-        setEl("ikuHeroFbVal", d.fb.valText);
+        setEl("ikuHeroFbVal", "0,00%");
         setEl("ikuHeroFbTarget", d.fb.target);
-        setEl("ikuTrendFbBadge", d.fb.countText);
-        setDeltaHtml("ikuHeroFbDelta", d.fb.delta, 1);
-        if (fbArc) fbArc.setAttribute("stroke-dashoffset", String(Math.round(289 * (1 - d.fb.pct))));
-        renderIkuRankingList("ikuRankFb", d.rankings.fb);
+        setEl("ikuTrendFbBadge", "0");
+        setDeltaHtml("ikuHeroFbDelta", "Belum ada data LSE", 0);
+        if (fbArc) fbArc.setAttribute("stroke-dashoffset", "289");
+        renderIkuRankingList("ikuRankFb", []);
       }
 
       // Card 1: RSI (live SM-Connect)
