@@ -1,9 +1,9 @@
 
 const ALESHA_PROMPTS = [
-  { label: "📊 Rekap Data Master ARSY", prompt: "Berapa jumlah pengguna, peran, jabatan, provinsi, kota, dan menu di ARSY?" },
-  { label: "🎖️ Daftar Peran dan Jabatan", prompt: "Sebutkan daftar peran dan jabatan yang ada di ARSY." },
-  { label: "🗺️ Wilayah Sesuai Cakupan", prompt: "Tampilkan daftar provinsi dan kota sesuai cakupan wilayah saya." },
-  { label: "🔐 Menu Hak Akses Peran", prompt: "Menu apa saja yang boleh dibuka peran saya?" }
+  { label: "🧠 Korelasi Risiko, Prediksi & Intervensi", prompt: "Lakukan analisis korelasi risiko, prediksi kejadian & proyeksi tren, evaluasi indeks performa, serta rekomendasi intervensi prioritas 2026 sesuai cakupan wilayah saya." },
+  { label: "🎯 Capaian & Rumus IKU DITKAMSEL 2026", prompt: "Bagaimana capaian IKU DITKAMSEL 2026 (RSI, publikasi edukasi, dan interaksi masyarakat) lengkap dengan rumus hitungannya dan Top 5 Polda?" },
+  { label: "🚨 Rekap Kecelakaan, Blackspot & Kompulir", prompt: "Tampilkan rekap kecelakaan, blackspot, troublespot, pelanggaran tilang, serta status kelengkapan data Kompulir sesuai cakupan wilayah saya." },
+  { label: "📰 Berita & Sentimen Lalu Lintas LSE", prompt: "Apa berita dan isu lalu lintas terbaru dari LSE beserta ringkasan sentimen dan rekomendasi komunikasi publiknya?" }
 ];
 const aleshaUi = {
   busy: false,
