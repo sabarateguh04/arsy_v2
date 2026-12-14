@@ -372,6 +372,10 @@ async function handleLseBerita(req, res) {
   try {
     const payload = await lse.getLseBerita({
       keyword: text(req.query && req.query.keyword, 120),
+      polda: text(req.query && req.query.polda, 120),
+      polres: text(req.query && req.query.polres, 120),
+      year: Number(req.query && req.query.year) || 0,
+      month: Number(req.query && req.query.month) || 0,
       limit: Number(req.query && req.query.limit) || 0,
       refresh: String((req.query && req.query.refresh) || "") === "1"
     });

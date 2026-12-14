@@ -5466,6 +5466,7 @@
         applyMap3d();
         paintMapBorders();
         paintGisMarkers();
+        if (typeof initLseNewsClusterLayer === "function") initLseNewsClusterLayer();
         applyMapScope();
         applyGisScope();
         if (!session || roleLevel(session) === "nasional") {
@@ -6441,11 +6442,54 @@
       { key: "kampanye", label: "Kampanye", tickerLabel: "Kampanye Musiman", count: IRSMM_INSIGHTS.filter((r) => r.cat === "kampanye").length, tone: "kampanye" }
     ];
     let lseRefreshTimer = null;
+    let lseClusterReady = false;
+    let lseActiveNewsId = "";
 
     function faIconClass(icon) {
       const raw = String(icon || "fa-newspaper").trim();
       if (/^fa-(solid|regular|brands)\s+/i.test(raw)) return raw;
       return "fa-solid " + raw;
+    }
+
+    function normGeoKey(value) {
+      return String(value || "")
+        .toLowerCase()
+        .replace(/^(polda|polres|polresta|polrestabes|kota|kabupaten|kab\.?)\s+/i, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function getLseMapFilterScope() {
+      const yearRaw = Number((document.getElementById("mapYear") || {}).value || 0);
+      const monthRaw = (document.getElementById("mapMonth") || {}).value || "all";
+      const poldaRaw = (document.getElementById("mapPolda") || {}).value || "all";
+      const polresRaw = (document.getElementById("mapPolres") || {}).value || "all";
+      return {
+        year: Number.isFinite(yearRaw) && yearRaw > 0 ? yearRaw : 0,
+        month: monthRaw !== "all" ? Number(monthRaw) || 0 : 0,
+        polda: poldaRaw && poldaRaw !== "all" ? poldaRaw : "all",
+        polres: polresRaw && polresRaw !== "all" ? polresRaw : "all"
+      };
+    }
+
+    function newsMatchesMapFilter(item, scope) {
+      if (!item) return false;
+      if (scope.year && item.year && Number(item.year) !== scope.year) return false;
+      if (scope.month && item.month && Number(item.month) !== scope.month) return false;
+      if (scope.polda !== "all") {
+        if (!item.polda || normGeoKey(item.polda) !== normGeoKey(scope.polda)) return false;
+      }
+      if (scope.polres !== "all") {
+        if (!item.polres || normGeoKey(item.polres) !== normGeoKey(scope.polres)) return false;
+      }
+      return true;
+    }
+
+    function getScopedNewsItems(catKey, ignoreKeyword) {
+      const scope = getLseMapFilterScope();
+      const base = newsFeedItems.filter((item) => newsMatchesMapFilter(item, scope));
+      if (ignoreKeyword || !catKey || catKey === "all") return base;
+      return base.filter((item) => newsMatchesCat(item, catKey));
     }
 
     function newsMatchesCat(item, catKey) {
@@ -6455,15 +6499,210 @@
       return Array.isArray(item.cats) && item.cats.includes(catKey);
     }
 
+    function initLseNewsClusterLayer() {
+      if (!map || !mapStyleLoaded) return;
+      if (map.getSource("lse-news-source")) {
+        lseClusterReady = true;
+        updateLseNewsMapCluster();
+        return;
+      }
+      map.addSource("lse-news-source", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+        cluster: true,
+        clusterMaxZoom: 12,
+        clusterRadius: 44
+      });
+
+      map.addLayer({
+        id: "lse-news-cluster-halo",
+        type: "circle",
+        source: "lse-news-source",
+        filter: ["has", "point_count"],
+        paint: {
+          "circle-color": "rgba(249, 115, 22, 0.28)",
+          "circle-radius": ["step", ["get", "point_count"], 21, 5, 26, 20, 32],
+          "circle-blur": 0.4
+        }
+      });
+
+      map.addLayer({
+        id: "lse-news-clusters",
+        type: "circle",
+        source: "lse-news-source",
+        filter: ["has", "point_count"],
+        paint: {
+          "circle-color": ["step", ["get", "point_count"], "#f97316", 10, "#ea580c", 30, "#dc2626"],
+          "circle-radius": ["step", ["get", "point_count"], 14, 5, 18, 20, 22],
+          "circle-stroke-width": 2.2,
+          "circle-stroke-color": "#ffffff"
+        }
+      });
+
+      map.addLayer({
+        id: "lse-news-cluster-count",
+        type: "symbol",
+        source: "lse-news-source",
+        filter: ["has", "point_count"],
+        layout: {
+          "text-field": ["get", "point_count_abbreviated"],
+          "text-font": ["Open Sans Bold", "Arial Unicode MS Bold"],
+          "text-size": 11.5
+        },
+        paint: {
+          "text-color": "#ffffff"
+        }
+      });
+
+      map.addLayer({
+        id: "lse-news-point-ring",
+        type: "circle",
+        source: "lse-news-source",
+        filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], ""]],
+        paint: {
+          "circle-color": "rgba(56, 189, 248, 0.25)",
+          "circle-radius": 18,
+          "circle-stroke-width": 2.5,
+          "circle-stroke-color": "#38bdf8"
+        }
+      });
+
+      map.addLayer({
+        id: "lse-news-points",
+        type: "circle",
+        source: "lse-news-source",
+        filter: ["!", ["has", "point_count"]],
+        paint: {
+          "circle-color": "#fb923c",
+          "circle-radius": 7.5,
+          "circle-stroke-width": 2.2,
+          "circle-stroke-color": "#ffffff"
+        }
+      });
+
+      map.on("click", "lse-news-clusters", (e) => {
+        const features = map.queryRenderedFeatures(e.point, { layers: ["lse-news-clusters"] });
+        if (!features || !features.length) return;
+        const clusterId = features[0].properties.cluster_id;
+        const coords = features[0].geometry.coordinates;
+        const src = map.getSource("lse-news-source");
+        if (!src || typeof src.getClusterExpansionZoom !== "function") return;
+        const onZoom = (err, zoom) => {
+          if (err) return;
+          map.easeTo({
+            center: coords,
+            zoom: Math.min((Number(zoom) || 8) + 0.8, 14),
+            duration: 650
+          });
+        };
+        try {
+          const maybePromise = src.getClusterExpansionZoom(clusterId, onZoom);
+          if (maybePromise && typeof maybePromise.then === "function") {
+            maybePromise.then((zoom) => onZoom(null, zoom)).catch(() => {});
+          }
+        } catch (_) {
+          /* ignore */
+        }
+      });
+
+      map.on("click", "lse-news-points", (e) => {
+        const feat = e.features && e.features[0];
+        const id = feat && feat.properties && feat.properties.id;
+        if (id) {
+          if (e.originalEvent) e.originalEvent.stopPropagation();
+          openIrsmmPopover(String(id));
+        }
+      });
+
+      ["lse-news-clusters", "lse-news-points"].forEach((layerId) => {
+        map.on("mouseenter", layerId, () => {
+          map.getCanvas().style.cursor = "pointer";
+        });
+        map.on("mouseleave", layerId, () => {
+          map.getCanvas().style.cursor = "";
+        });
+      });
+
+      lseClusterReady = true;
+      updateLseNewsMapCluster();
+    }
+
+    function updateLseNewsMapCluster() {
+      if (!map || !mapStyleLoaded) return;
+      if (!lseClusterReady || !map.getSource("lse-news-source")) {
+        initLseNewsClusterLayer();
+        return;
+      }
+      const items = getScopedNewsItems(nfCat, false);
+      const features = [];
+      items.forEach((item) => {
+        if (!item || !Number.isFinite(Number(item.lat)) || !Number.isFinite(Number(item.lng))) return;
+        features.push({
+          type: "Feature",
+          geometry: {
+            type: "Point",
+            coordinates: [Number(item.lng), Number(item.lat)]
+          },
+          properties: {
+            id: String(item.id),
+            title: String(item.title || ""),
+            cat: String(item.cat || ""),
+            polda: String(item.polda || ""),
+            polres: String(item.polres || ""),
+            location: String(item.locationLabel || "")
+          }
+        });
+      });
+      const src = map.getSource("lse-news-source");
+      if (src && typeof src.setData === "function") {
+        src.setData({ type: "FeatureCollection", features });
+      }
+      if (map.getLayer("lse-news-point-ring")) {
+        map.setFilter("lse-news-point-ring", ["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], lseActiveNewsId || ""]]);
+      }
+    }
+
+    function focusMapOnNewsItem(item) {
+      if (!item) return;
+      lseActiveNewsId = String(item.id || "");
+      if (map && mapStyleLoaded && map.getLayer("lse-news-point-ring")) {
+        map.setFilter("lse-news-point-ring", ["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], lseActiveNewsId]]);
+      }
+      const lat = Number(item.lat);
+      const lng = Number(item.lng);
+      if (map && Number.isFinite(lat) && Number.isFinite(lng)) {
+        const targetZoom = item.polres ? 11.4 : 8.2;
+        map.flyTo({
+          center: [lng, lat],
+          zoom: Math.max(map.getZoom(), targetZoom),
+          duration: 950,
+          essential: true
+        });
+      }
+    }
+
+    function syncLseNewsToFilter() {
+      nfHeroIdx = 0;
+      renderNewsKeywordTabs();
+      renderNewsFeedPanel();
+      renderIrsmmTicker();
+      updateLseNewsMapCluster();
+    }
+    window.syncLseNewsToFilter = syncLseNewsToFilter;
+
     function renderNewsKeywordTabs() {
       const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
+      const scopedAll = getScopedNewsItems("all", true);
       const nfTabsEl = document.getElementById("nfTabs");
       if (nfTabsEl) {
         nfTabsEl.innerHTML = newsFeedTabs.map((tab) => {
           const on = nfCat === tab.key;
           const label = isEn && tab.labelEn ? tab.labelEn : tab.label;
-          const countHtml = typeof tab.count === "number" && tab.key !== "all"
-            ? "<span class=\"nf-tab-count\">" + esc(String(tab.count)) + "</span>"
+          const count = tab.key === "all"
+            ? scopedAll.length
+            : scopedAll.filter((row) => newsMatchesCat(row, tab.key)).length;
+          const countHtml = tab.key !== "all"
+            ? "<span class=\"nf-tab-count\">" + esc(String(count)) + "</span>"
             : "";
           return "<button type=\"button\" data-nf-cat=\"" + esc(tab.key) + "\" class=\"" + (on ? "is-on" : "") + "\" role=\"tab\" aria-selected=\"" + (on ? "true" : "false") + "\">"
             + esc(label) + countHtml
@@ -6533,6 +6772,7 @@
 
       renderNewsFeedPanel();
       renderIrsmmTicker();
+      updateLseNewsMapCluster();
 
       if (fromFooter && newsPanel && !newsPanel.classList.contains("is-open")) {
         setNewsFeedOpen(true, true);
@@ -6555,6 +6795,7 @@
         renderNewsKeywordTabs();
         renderNewsFeedPanel();
         renderIrsmmTicker();
+        updateLseNewsMapCluster();
       } catch (error) {
         /* keep existing seed or previously loaded feed */
       }
@@ -6711,11 +6952,13 @@
       if (titleEl) titleEl.textContent = isEnHead ? "News & Campaigns" : "Berita & Kampanye";
       if (iconEl) iconEl.className = "fa-regular fa-newspaper";
       const isEn = isEnHead;
-      const pool = newsFeedItems.filter((row) => newsMatchesCat(row, nfCat));
-      const items = pool.length ? pool : newsFeedItems;
+      const items = getScopedNewsItems(nfCat, false);
       if (!items.length) {
         heroEl.innerHTML = "";
-        listEl.innerHTML = "";
+        delete heroEl.dataset.irsmmId;
+        listEl.innerHTML = "<div class=\"nf-empty\"><i class=\"fa-regular fa-newspaper\"></i>"
+          + esc(isEn ? "No news found for the selected region or period filter." : "Belum ada berita LSE untuk filter wilayah atau periode yang dipilih.")
+          + "</div>";
         return;
       }
       const safeIdx = ((nfHeroIdx % items.length) + items.length) % items.length;
@@ -6734,6 +6977,7 @@
         +   "</div>"
         +   "<h4 class=\"nf-hero-title\">" + esc(hero.title) + "</h4>"
         +   "<p class=\"nf-hero-excerpt\">" + esc(hero.summary) + "</p>"
+        +   (hero.locationLabel ? "<span class=\"nf-loc\"><i class=\"fa-solid fa-location-dot\"></i> " + esc(hero.locationLabel) + "</span>" : "")
         + "</div>"
         + "<button type=\"button\" class=\"nf-hero-next\" id=\"nfHeroNext\" aria-label=\"" + (isEn ? "Next featured story" : "Berita utama berikutnya") + "\" title=\"" + (isEn ? "Next story" : "Berita berikutnya") + "\">"
         +   "<i class=\"fa-solid fa-chevron-right\"></i>"
@@ -6753,6 +6997,7 @@
           +     "<span class=\"nf-item-date\"><i class=\"fa-regular fa-calendar\"></i> " + esc(item.date) + "</span>"
           +   "</div>"
           +   "<h5 class=\"nf-item-title\">" + esc(item.title) + "</h5>"
+          +   (item.locationLabel ? "<span class=\"nf-loc\"><i class=\"fa-solid fa-location-dot\"></i> " + esc(item.locationLabel) + "</span>" : "")
           + "</div>"
           + "</button>";
       }).join("");
@@ -6805,8 +7050,15 @@
       const track = document.getElementById("irsmmTrack");
       if (!track) return;
       const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
-      const list = newsFeedItems.filter((item) => newsMatchesCat(item, irsmmCat));
-      const items = (list.length ? list : newsFeedItems).slice(0, 25).map(irsmmLoc);
+      const list = getScopedNewsItems(irsmmCat, false);
+      if (!list.length) {
+        track.innerHTML = "<span class=\"irsmm-item\" style=\"opacity:.7;cursor:default\"><i class=\"fa-regular fa-newspaper\"></i> "
+          + esc(isEn ? "No mentions for this filter" : "Belum ada berita untuk filter wilayah/periode ini")
+          + "</span>";
+        track.style.setProperty("--irsmm-dur", "999s");
+        return;
+      }
+      const items = list.slice(0, 25).map(irsmmLoc);
       const buildChunk = () => items.map((item) => {
         const chipTone = item.badgeTone || "info";
         return "<button type=\"button\" class=\"irsmm-item\" data-irsmm-id=\"" + esc(item.id) + "\" title=\"" + (isEn ? "Click to read brief" : "Klik untuk baca ringkasan berita") + "\">"
@@ -6860,7 +7112,10 @@
       const sumEl = document.getElementById("irsmmPopSummary");
       if (sumEl) sumEl.textContent = item.summary;
       const refEl = document.getElementById("irsmmPopRef");
-      if (refEl) refEl.innerHTML = "<i class=\"fa-solid fa-scale-balanced\"></i> " + esc(item.ref);
+      if (refEl) {
+        const locPart = item.locationLabel ? " · <i class=\"fa-solid fa-location-dot\"></i> " + esc(item.locationLabel) : "";
+        refEl.innerHTML = "<i class=\"fa-solid fa-scale-balanced\"></i> " + esc(item.ref) + locPart;
+      }
       const tagEl = document.getElementById("irsmmPopTag");
       if (tagEl) tagEl.textContent = item.tag;
       const linkEl = document.getElementById("irsmmPopLink");
@@ -6874,6 +7129,7 @@
         }
       }
       pop.classList.remove("hidden-section");
+      focusMapOnNewsItem(raw);
     }
 
     function refreshIrsmmPopover() {
