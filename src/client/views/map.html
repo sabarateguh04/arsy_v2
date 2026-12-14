@@ -54,9 +54,14 @@
                     <p>Berdasarkan Renstra Polri 2025–2029</p>
                   </div>
                 </div>
-                <button type="button" id="mapIkuCollapseBtn" class="map-iku-info" aria-expanded="true" title="Ringkas atau bentangkan kartu IKU">
-                  <i class="fa-solid fa-info"></i>
-                </button>
+                <div class="map-iku-head-actions">
+                  <button type="button" class="map-iku-info" data-iku-help="map-iku" title="Penjelasan data &amp; rumus IKU (KAMSEL)" aria-label="Penjelasan data dan rumus IKU">
+                    <i class="fa-solid fa-question"></i>
+                  </button>
+                  <button type="button" id="mapIkuCollapseBtn" class="map-iku-info" aria-expanded="true" title="Ringkas atau bentangkan kartu IKU">
+                    <i class="fa-solid fa-chevron-up"></i>
+                  </button>
+                </div>
               </div>
 
               <div class="map-iku-body">
@@ -848,6 +853,9 @@
                 </div>
                 <div class="nf-head-actions">
                   <button type="button" id="nfToggleAll" class="nf-all-btn">Lihat Semua <i class="fa-solid fa-arrow-right"></i></button>
+                  <button type="button" class="nf-close-btn" data-iku-help="news-feed" aria-label="Penjelasan sumber data Berita dan Kampanye" title="Penjelasan sumber data Berita &amp; Kampanye">
+                    <i class="fa-solid fa-question"></i>
+                  </button>
                   <button type="button" id="nfCloseBtn" class="nf-close-btn" aria-label="Tutup panel Berita &amp; Kampanye" title="Sembunyikan panel">
                     <i class="fa-solid fa-xmark"></i>
                   </button>

@@ -265,10 +265,12 @@ let cache = {
 
 function getConfig() {
   const baseUrl = String(process.env.LSE_API_BASE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
+  const webUrl = String(process.env.LSE_WEB_URL || baseUrl.replace(/\/api\/v1$/i, "")).trim().replace(/\/+$/, "");
   const apiKey = String(process.env.LSE_API_KEY || "").trim();
+  const ssoSecret = String(process.env.LSE_SSO_SECRET || "").trim();
   const projectId = String(process.env.LSE_PROJECT_ID || DEFAULT_PROJECT_ID).trim();
   const ttlMs = Math.max(15000, Number(process.env.LSE_CACHE_TTL_MS || DEFAULT_TTL_MS) || DEFAULT_TTL_MS);
-  return { baseUrl, apiKey, projectId, ttlMs };
+  return { baseUrl, webUrl, apiKey, ssoSecret, projectId, ttlMs };
 }
 
 function geometryCentroid(geom) {
@@ -977,7 +979,79 @@ function filterPayload(payload, opts) {
   });
 }
 
+function mapArsyRoleToLseFixedProjectRole(arsyRole) {
+  // Always map to LSE single-project ("polres") scope so user is strictly locked to Proyek Arsy ONLY.
+  const norm = String(arsyRole || "").trim().toLowerCase();
+  if (norm === "admin" || norm === "superadmin" || norm === "super admin") return "AdminPolres";
+  if (norm === "operator") return "Operator";
+  // Eksekutif 1 / 2 / 3 / other viewers -> read-only viewer locked to Proyek Arsy
+  return "Executive3";
+}
+
+async function createLseSsoHandoff(session, returnUrl) {
+  const cfg = getConfig();
+  if (!cfg.ssoSecret || cfg.ssoSecret.length < 16) {
+    const err = new Error("LSE_SSO_SECRET belum dikonfigurasi pada environment ARSY (samakan dengan SI_SM_INTEGRATION_SECRET di server LSE).");
+    err.status = 503;
+    throw err;
+  }
+  const email = String((session && session.email) || "").trim().toLowerCase();
+  if (!email) {
+    const err = new Error("Email pengguna ARSY tidak ditemukan pada sesi aktif.");
+    err.status = 400;
+    throw err;
+  }
+  const fullName = String((session && session.name) || email.split("@")[0] || "Pengguna ARSY").trim();
+  const username = email.split("@")[0].replace(/[^a-z0-9_]+/gi, "_").slice(0, 60) || "arsy_user";
+  const smRole = mapArsyRoleToLseFixedProjectRole(session && session.role);
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(cfg.baseUrl + "/integration/sso/handoff", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "X-SM-SSO-Secret": cfg.ssoSecret
+      },
+      body: JSON.stringify({
+        email,
+        full_name: fullName,
+        username,
+        sm_role: smRole,
+        project_id: cfg.projectId,
+        return_url: String(returnUrl || "").trim() || undefined,
+        integration_id: "arsy-v2"
+      }),
+      signal: controller.signal
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.detail || data.error || ("Gagal membuat sesi SSO LSE (HTTP " + res.status + ")."));
+      err.status = res.status >= 400 && res.status < 600 ? res.status : 502;
+      throw err;
+    }
+    const nonce = String(data.nonce || "").trim();
+    const targetNext = "/listening?tab=mentions";
+    const handoffUrl = nonce
+      ? cfg.webUrl + "/sso/callback?nonce=" + encodeURIComponent(nonce) + "&next=" + encodeURIComponent(targetNext)
+      : String(data.handoff_url || "").trim();
+    return {
+      ok: true,
+      handoff_url: handoffUrl,
+      project_id: data.project_id || cfg.projectId,
+      organization_id: data.organization_id || null,
+      mapped_role: data.mapped_role || smRole,
+      expires_in_seconds: data.expires_in_seconds || 60
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 module.exports = {
   FALLBACK_IMAGE,
-  getLseBerita
+  getLseBerita,
+  createLseSsoHandoff
 };

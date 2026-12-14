@@ -20,6 +20,10 @@
               </p>
 
               <div class="iku-header-controls">
+                <span id="ikuLoadingPill" class="iku-loading-pill hidden-section" aria-live="polite">
+                  <i class="fa-solid fa-circle-notch fa-spin"></i>
+                  <span>Memuat data...</span>
+                </span>
                 <button type="button" id="ikuBackMapBtn" class="iku-back-btn" title="Kembali ke Peta Utama">
                   <i class="fa-solid fa-map"></i>
                   <span>Peta</span>
@@ -64,8 +68,8 @@
                     <span class="iku-kpi-icon"><i class="fa-solid fa-shield-halved"></i></span>
                     <h2>Road Safety Index (RSI)</h2>
                   </div>
-                  <button type="button" class="iku-info-btn" title="Indeks komposit keselamatan lalu lintas nasional berbasis Renstra Polri 2025–2029">
-                    <i class="fa-solid fa-info"></i>
+                  <button type="button" class="iku-info-btn" data-iku-help="rsi-hero" title="Penjelasan data &amp; rumus Road Safety Index (RSI)" aria-label="Penjelasan Road Safety Index">
+                    <i class="fa-solid fa-question"></i>
                   </button>
                 </div>
                 <div class="iku-kpi-body">
@@ -104,8 +108,8 @@
                     <span class="iku-kpi-icon"><i class="fa-solid fa-users"></i></span>
                     <h2>Persentase Edukasi Budaya Keselamatan</h2>
                   </div>
-                  <button type="button" class="iku-info-btn" title="Realisasi penyampaian informasi dan kampanye budaya tertib berlalu lintas">
-                    <i class="fa-solid fa-info"></i>
+                  <button type="button" class="iku-info-btn" data-iku-help="edu-hero" title="Penjelasan data &amp; rumus Edukasi Budaya Keselamatan" aria-label="Penjelasan Edukasi Budaya Keselamatan">
+                    <i class="fa-solid fa-question"></i>
                   </button>
                 </div>
                 <div class="iku-kpi-body">
@@ -134,8 +138,8 @@
                     <span class="iku-kpi-icon"><i class="fa-solid fa-comments"></i></span>
                     <h2>Feedback / Interaksi Masyarakat</h2>
                   </div>
-                  <button type="button" class="iku-info-btn" title="Rasio interaksi dan umpan balik masyarakat terhadap konten edukasi media sosial">
-                    <i class="fa-solid fa-info"></i>
+                  <button type="button" class="iku-info-btn" data-iku-help="fb-hero" title="Penjelasan data &amp; rumus Rasio Interaksi Masyarakat" aria-label="Penjelasan Rasio Interaksi Masyarakat">
+                    <i class="fa-solid fa-question"></i>
                   </button>
                 </div>
                 <div class="iku-kpi-body">
@@ -163,9 +167,18 @@
               <article class="iku-white-card">
                 <div class="iku-card-title-row">
                   <h3>Tren RSI (Road Safety Index)</h3>
-                  <span id="ikuTrendRsiBadge" class="iku-peak-pill is-blue">3,70</span>
+                  <div class="iku-card-title-right">
+                    <span id="ikuTrendRsiBadge" class="iku-peak-pill is-blue">3,70</span>
+                    <button type="button" class="iku-info-btn is-light" data-iku-help="rsi-trend" title="Penjelasan grafik Tren RSI" aria-label="Penjelasan grafik Tren RSI">
+                      <i class="fa-solid fa-question"></i>
+                    </button>
+                  </div>
                 </div>
                 <div class="iku-chart-canvas-wrap">
+                  <div id="ikuChartRsiLoader" class="iku-chart-loader hidden-section">
+                    <span class="iku-spinner"></span>
+                    <span>Memuat data RSI...</span>
+                  </div>
                   <canvas id="ikuChartRsi"></canvas>
                 </div>
               </article>
@@ -173,9 +186,18 @@
               <article class="iku-white-card">
                 <div class="iku-card-title-row">
                   <h3>Tren Edukasi Budaya Keselamatan</h3>
-                  <span id="ikuTrendEduBadge" class="iku-peak-pill is-green">78,40%</span>
+                  <div class="iku-card-title-right">
+                    <span id="ikuTrendEduBadge" class="iku-peak-pill is-green">78,40%</span>
+                    <button type="button" class="iku-info-btn is-light" data-iku-help="edu-trend" title="Penjelasan grafik Tren Edukasi" aria-label="Penjelasan grafik Tren Edukasi">
+                      <i class="fa-solid fa-question"></i>
+                    </button>
+                  </div>
                 </div>
                 <div class="iku-chart-canvas-wrap">
+                  <div id="ikuChartEduLoader" class="iku-chart-loader hidden-section">
+                    <span class="iku-spinner is-green"></span>
+                    <span>Memuat data Edukasi...</span>
+                  </div>
                   <canvas id="ikuChartEdu"></canvas>
                 </div>
               </article>
@@ -183,9 +205,18 @@
               <article class="iku-white-card">
                 <div class="iku-card-title-row">
                   <h3>Tren Feedback Masyarakat</h3>
-                  <span id="ikuTrendFbBadge" class="iku-peak-pill is-purple">12.458</span>
+                  <div class="iku-card-title-right">
+                    <span id="ikuTrendFbBadge" class="iku-peak-pill is-purple">12.458</span>
+                    <button type="button" class="iku-info-btn is-light" data-iku-help="fb-trend" title="Penjelasan grafik Tren Feedback Masyarakat" aria-label="Penjelasan grafik Tren Feedback Masyarakat">
+                      <i class="fa-solid fa-question"></i>
+                    </button>
+                  </div>
                 </div>
                 <div class="iku-chart-canvas-wrap">
+                  <div id="ikuChartFbLoader" class="iku-chart-loader hidden-section">
+                    <span class="iku-spinner is-purple"></span>
+                    <span>Memuat data Interaksi...</span>
+                  </div>
                   <canvas id="ikuChartFb"></canvas>
                 </div>
               </article>
@@ -202,7 +233,9 @@
                       <p>Top 5 (Nilai Tertinggi)</p>
                     </div>
                   </div>
-                  <span class="iku-info-btn" title="5 Polda dengan capaian Road Safety Index tertinggi"><i class="fa-solid fa-info"></i></span>
+                  <button type="button" class="iku-info-btn" data-iku-help="rsi-rank" title="Penjelasan Ranking RSI per Polda" aria-label="Penjelasan Ranking RSI per Polda">
+                    <i class="fa-solid fa-question"></i>
+                  </button>
                 </div>
                 <div class="iku-rank-table-wrap">
                   <div class="iku-rank-cols"><span>No</span><span>Polda</span><span>RSI</span></div>
@@ -219,7 +252,9 @@
                       <p>Top 5 per Polda</p>
                     </div>
                   </div>
-                  <span class="iku-info-btn" title="5 Polda dengan publikasi konten edukasi terbanyak"><i class="fa-solid fa-info"></i></span>
+                  <button type="button" class="iku-info-btn" data-iku-help="edu-rank" title="Penjelasan Ranking Total Posting Edukasi" aria-label="Penjelasan Ranking Total Posting Edukasi">
+                    <i class="fa-solid fa-question"></i>
+                  </button>
                 </div>
                 <div class="iku-rank-table-wrap">
                   <div class="iku-rank-cols"><span>No</span><span>Polda</span><span>Total Postingan</span></div>
@@ -236,7 +271,9 @@
                       <p>Top 5 per Polda</p>
                     </div>
                   </div>
-                  <span class="iku-info-btn" title="5 Polda dengan interaksi dan feedback masyarakat tertinggi"><i class="fa-solid fa-info"></i></span>
+                  <button type="button" class="iku-info-btn" data-iku-help="fb-rank" title="Penjelasan Ranking Feedback Terbanyak" aria-label="Penjelasan Ranking Feedback Terbanyak">
+                    <i class="fa-solid fa-question"></i>
+                  </button>
                 </div>
                 <div class="iku-rank-table-wrap">
                   <div class="iku-rank-cols"><span>No</span><span>Polda</span><span>Total Feedback</span></div>

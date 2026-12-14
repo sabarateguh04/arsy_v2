@@ -9,8 +9,10 @@
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:8200";
 const DEFAULT_API_KEY = "";
+const DEFAULT_LSE_BASE_URL = "https://lse.djalu.co.id/api/v1";
 const DEFAULT_TTL_MS = 300000; // 5 menit
 const REQUEST_TIMEOUT_MS = 70000;
+const LSE_TIMEOUT_MS = 15000;
 
 const cache = new Map();
 const inflight = new Map();
@@ -43,6 +45,12 @@ function normalizeMonth(raw) {
 }
 
 function normalizePolda(raw) {
+  const text = String(raw || "all").trim();
+  if (!text || text.toLowerCase() === "all" || text.toLowerCase() === "semua") return "all";
+  return text;
+}
+
+function normalizePolres(raw) {
   const text = String(raw || "all").trim();
   if (!text || text.toLowerCase() === "all" || text.toLowerCase() === "semua") return "all";
   return text;
@@ -84,11 +92,40 @@ async function fetchGateway(slug, params) {
   }
 }
 
+async function fetchLseInteractions(params) {
+  const lseKey = String(process.env.LSE_API_KEY || "").trim();
+  if (!lseKey) return null;
+  const lseBase = String(process.env.LSE_API_BASE_URL || DEFAULT_LSE_BASE_URL).replace(/\/+$/, "");
+  const url = new URL(lseBase + "/iku-interactions");
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && String(v) !== "") {
+      url.searchParams.set(k, String(v));
+    }
+  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LSE_TIMEOUT_MS);
+  try {
+    const res = await fetch(url.toString(), {
+      method: "GET",
+      headers: { Accept: "application/json", "X-API-Key": lseKey },
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    const json = await res.json().catch(() => null);
+    return json && json.success ? json : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function getIkuData(rawParams = {}) {
   const tahun = normalizeYear(rawParams.tahun || rawParams.year);
   const bulan = normalizeMonth(rawParams.bulan || rawParams.month);
   const polda = normalizePolda(rawParams.polda);
-  const key = `${tahun}|${bulan}|${polda.toLowerCase()}`;
+  const polres = normalizePolres(rawParams.polres);
+  const key = `${tahun}|${bulan}|${polda.toLowerCase()}|${polres.toLowerCase()}`;
 
   const now = Date.now();
   const hit = cache.get(key);
@@ -101,23 +138,26 @@ async function getIkuData(rawParams = {}) {
   }
 
   const job = (async () => {
-    const queryParams = { tahun, bulan, polda };
-    const [rsiResult, pubResult] = await Promise.allSettled([
+    const queryParams = { tahun, bulan, polda, polres };
+    const [rsiResult, pubResult, intResult] = await Promise.allSettled([
       fetchGateway("iku-rsi", queryParams),
       fetchGateway("iku-publikasi-media", queryParams),
+      fetchLseInteractions(queryParams),
     ]);
 
     const rsi = rsiResult.status === "fulfilled" ? rsiResult.value : null;
     const publikasi = pubResult.status === "fulfilled" ? pubResult.value : null;
+    const interaksi = intResult.status === "fulfilled" ? intResult.value : null;
     const errors = {};
     if (rsiResult.status === "rejected") errors.rsi = rsiResult.reason.message;
     if (pubResult.status === "rejected") errors.publikasi = pubResult.reason.message;
 
     const payload = {
       ok: Boolean(rsi || publikasi),
-      filters: { tahun, bulan, polda },
+      filters: { tahun, bulan, polda, polres },
       rsi,
       publikasi,
+      interaksi,
       errors: Object.keys(errors).length ? errors : null,
       fetched_at: new Date().toISOString(),
     };
