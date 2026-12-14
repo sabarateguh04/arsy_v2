@@ -5,29 +5,60 @@ const HOST = /^(?:maps\.googleapis\.com|maps\.gstatic\.com|maps\.google\.com|www
 const TEXT = /javascript|ecmascript|text\/css|svg|html|text\/plain|\/json(?!\+)/;
 
 let scriptCache = { at: 0, body: "" };
-let routeSession = { at: 0, token: "", failed: false };
+const tileSessions = Object.create(null);
 
-async function getGoogleRouteSession(key) {
+const DARK_MAP_STYLES = [
+  { elementType: "geometry", stylers: [{ color: "#1b2838" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#8ba3c1" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#1b2838" }] },
+  { featureType: "administrative", elementType: "geometry.stroke", stylers: [{ color: "#3d5570" }] },
+  { featureType: "landscape", elementType: "geometry", stylers: [{ color: "#1b2838" }] },
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#16324a" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#2a3f55" }] },
+  { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#1b2838" }] },
+  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#3b536b" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#0b1724" }] },
+  { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#4e6d8c" }] }
+];
+
+const TILE_SESSION_BODY = {
+  light: { mapType: "roadmap", language: "id", region: "ID" },
+  route: { mapType: "roadmap", language: "id", region: "ID" },
+  dark: { mapType: "roadmap", language: "id", region: "ID", styles: DARK_MAP_STYLES },
+  sat: { mapType: "satellite", language: "id", region: "ID", overlay: true }
+};
+
+async function getGoogleTileSession(kind) {
+  const key = mapKey();
+  const body = TILE_SESSION_BODY[kind] || TILE_SESSION_BODY.light;
   if (!key) return "";
   const now = Date.now();
-  if (routeSession.token && now - routeSession.at < 60 * 60 * 1000) return routeSession.token;
-  if (routeSession.failed && now - routeSession.at < 10 * 60 * 1000) return "";
+  const slot = tileSessions[kind] || { at: 0, token: "", failed: false };
+  if (slot.token && now - slot.at < 60 * 60 * 1000) return slot.token;
+  if (slot.failed && now - slot.at < 10 * 60 * 1000) return "";
   try {
     const res = await fetch("https://tile.googleapis.com/v1/createSession?key=" + encodeURIComponent(key), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mapType: "roadmap", language: "id", region: "ID" })
+      body: JSON.stringify(body)
     });
     if (res.ok) {
       const data = await res.json();
       if (data && data.session) {
-        routeSession = { at: now, token: data.session, failed: false };
+        tileSessions[kind] = { at: now, token: data.session, failed: false };
         return data.session;
       }
     }
   } catch (_) {}
-  routeSession = { at: now, token: "", failed: true };
+  tileSessions[kind] = { at: now, token: "", failed: true };
   return "";
+}
+
+async function getGoogleRouteSession(key) {
+  if (!key) return "";
+  return getGoogleTileSession("route");
 }
 
 function mapKey() {
@@ -121,29 +152,24 @@ router.get("/js", async (req, res) => {
   res.type("js").send(rewrite(scriptCache.body));
 });
 
-router.get("/route-tile/:z/:x/:y", async (req, res) => {
-  const z = Number(req.params.z);
-  const x = Number(req.params.x);
-  const y = Number(req.params.y);
+async function sendGoogleTile(res, kind, z, x, y) {
   if (!Number.isInteger(z) || !Number.isInteger(x) || !Number.isInteger(y)) {
     res.status(400).end();
     return;
   }
   const key = mapKey();
-  const session = await getGoogleRouteSession(key);
-  const url = session
+  const session = await getGoogleTileSession(kind);
+  const url = session && key
     ? `https://tile.googleapis.com/v1/2dtiles/${z}/${x}/${y}?session=${encodeURIComponent(session)}&key=${encodeURIComponent(key)}`
-    : `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
+    : "";
+  if (!url) {
+    res.status(502).end();
+    return;
+  }
   try {
     const upstream = await fetch(url, { headers: { "user-agent": "ARSY-CommandCenter/2.0" } });
     if (!upstream.ok) {
-      if (session) {
-        routeSession = { at: Date.now(), token: "", failed: true };
-        const fb = await fetch(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`);
-        const fbBuf = Buffer.from(await fb.arrayBuffer());
-        res.status(fb.status).type(fb.headers.get("content-type") || "image/jpeg").set("Cache-Control", "public, max-age=3600").send(fbBuf);
-        return;
-      }
+      tileSessions[kind] = { at: Date.now(), token: "", failed: true };
       res.status(upstream.status).end();
       return;
     }
@@ -155,6 +181,15 @@ router.get("/route-tile/:z/:x/:y", async (req, res) => {
   } catch (_) {
     res.status(502).end();
   }
+}
+
+router.get("/google-tile/:kind/:z/:x/:y", async (req, res) => {
+  const kind = TILE_SESSION_BODY[req.params.kind] ? req.params.kind : "light";
+  await sendGoogleTile(res, kind, Number(req.params.z), Number(req.params.x), Number(req.params.y));
+});
+
+router.get("/route-tile/:z/:x/:y", async (req, res) => {
+  await sendGoogleTile(res, "route", Number(req.params.z), Number(req.params.x), Number(req.params.y));
 });
 
 router.use("/p/:host", (req, res) => {

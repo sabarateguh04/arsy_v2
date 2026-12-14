@@ -1143,4 +1143,103 @@ async function loadMapHudPins({ start, end, polda, polres }) {
   };
 }
 
-module.exports = { loadSourceSummary, loadSourceDetail, loadPeriodRows, loadMapHudSummary, loadMapHudPins, SOURCES };
+function titleCaseWilayah(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+function poldaMapKey(name) {
+  let key = String(name || "").toUpperCase().replace(/\s+/g, " ").trim();
+  key = key.replace(/^POLDA\s+/, "").replace(/\./g, "").trim();
+  if (!key) return "";
+  if (key === "METRO JAYA" || key === "DKI JAKARTA") return "Jakarta Raya";
+  if (key === "DI YOGYAKARTA" || key === "DAERAH ISTIMEWA YOGYAKARTA") return "Yogyakarta";
+  if (key === "KEP BABEL" || key === "BABEL" || key === "KEPULAUAN BANGKA BELITUNG") {
+    return "Kepulauan Bangka Belitung";
+  }
+  if (key === "KEP RIAU" || key === "KEPRIAU") return "Kepulauan Riau";
+  return titleCaseWilayah(key);
+}
+
+function polresMapLabel(name) {
+  const raw = String(name || "").replace(/\s+/g, " ").trim();
+  if (!raw) return "";
+  let kind = "";
+  let rest = raw;
+  if (/^POLRESTABES\s+/i.test(raw)) {
+    kind = "kota";
+    rest = raw.replace(/^POLRESTABES\s+/i, "").trim();
+  } else if (/^POLRESTA\s+/i.test(raw)) {
+    kind = "kota";
+    rest = raw.replace(/^POLRESTA\s+/i, "").trim();
+  } else if (/^POLRES\s+/i.test(raw)) {
+    kind = "kab";
+    rest = raw.replace(/^POLRES\s+/i, "").trim();
+  }
+  const label = titleCaseWilayah(rest || raw);
+  if (kind === "kota" && !/\bKota\b/i.test(label)) return label + " Kota";
+  return label;
+}
+
+async function loadWilayahCatalog() {
+  const result = await query(
+    `SELECT DISTINCT ON (btrim(p.polda_id), lower(regexp_replace(btrim(r.polres), '\\s+', ' ', 'g')))
+            btrim(p.polda_id) AS polda_id,
+            btrim(p.polda) AS polda,
+            btrim(r.polres_id) AS polres_id,
+            btrim(r.polres) AS polres
+       FROM tbl_polda p
+       INNER JOIN tbl_polres r
+         ON btrim(r.polda_id) = btrim(p.polda_id)
+      WHERE coalesce(p.is_active, true) = true
+        AND nullif(btrim(p.polda), '') IS NOT NULL
+        AND nullif(btrim(r.polres), '') IS NOT NULL
+        AND btrim(p.polda_id) NOT IN ('90', '99')
+        AND p.polda ILIKE 'Polda %'
+      ORDER BY btrim(p.polda_id),
+               lower(regexp_replace(btrim(r.polres), '\\s+', ' ', 'g')),
+               r.polres_id`
+  );
+  const byPolda = new Map();
+  result.rows.forEach((row) => {
+    const poldaId = String(row.polda_id || "");
+    const poldaName = String(row.polda || "");
+    const key = poldaMapKey(poldaName);
+    if (!key) return;
+    if (!byPolda.has(poldaId)) {
+      byPolda.set(poldaId, {
+        id: poldaId,
+        name: poldaName,
+        key,
+        polres: []
+      });
+    }
+    const polresName = String(row.polres || "");
+    if (/^(DITLANTAS|PJR|PUSDIK)/i.test(polresName)) return;
+    const group = byPolda.get(poldaId);
+    const label = polresMapLabel(polresName);
+    const polresId = String(row.polres_id || "");
+    if (group.polres.some((item) => item.id === polresId || String(item.label).toLowerCase() === label.toLowerCase())) return;
+    group.polres.push({
+      id: polresId,
+      name: polresName,
+      label
+    });
+  });
+  const polda = [...byPolda.values()].sort((a, b) => a.name.localeCompare(b.name, "id"));
+  polda.forEach((item) => {
+    item.polres.sort((a, b) => a.label.localeCompare(b.label, "id"));
+  });
+  return { ok: true, polda };
+}
+
+module.exports = {
+  loadSourceSummary,
+  loadSourceDetail,
+  loadPeriodRows,
+  loadMapHudSummary,
+  loadMapHudPins,
+  loadWilayahCatalog,
+  SOURCES
+};

@@ -758,17 +758,29 @@
 
     function ensurePoldaOptions() {
       const select = document.getElementById("safePolda");
-      if (!select || !safeGeo || select.dataset.ready === "1") return;
-      safeGeo.features
-        .map((feature) => feature.properties.name)
-        .sort((a, b) => a.localeCompare(b, "id"))
-        .forEach((name) => {
-          const option = document.createElement("option");
-          option.value = name;
-          option.textContent = name === "Jakarta Raya" ? "Polda Metro Jaya" : "Polda " + name;
-          select.appendChild(option);
-        });
-      select.dataset.ready = "1";
+      if (!select) return;
+      const live = livePoldaList();
+      if (select.dataset.ready === "1" && !live.length) return;
+      if (!live.length && !safeGeo) return;
+      const current = select.value || "all";
+      const names = live.length
+        ? live.map((row) => ({ value: row.key, label: row.name }))
+        : safeGeo.features.map((feature) => feature.properties.name).sort((a, b) => a.localeCompare(b, "id")).map((name) => ({
+          value: name,
+          label: name === "Jakarta Raya" ? "Polda Metro Jaya" : "Polda " + name
+        }));
+      [...select.options].forEach((option) => {
+        if (option.value !== "all") option.remove();
+      });
+      names.forEach((row) => {
+        if ([...select.options].some((option) => option.value === row.value)) return;
+        const option = document.createElement("option");
+        option.value = row.value;
+        option.textContent = row.label;
+        select.appendChild(option);
+      });
+      if ([...select.options].some((option) => option.value === current)) select.value = current;
+      if (names.length) select.dataset.ready = "1";
     }
 
     function fillSafePolda() {
@@ -776,8 +788,56 @@
       applyDataScope();
     }
 
+    let liveWilayah = { polda: [] };
+
+    function livePoldaList() {
+      return Array.isArray(liveWilayah.polda) ? liveWilayah.polda : [];
+    }
+
+    function livePoldaRow(polda) {
+      return livePoldaList().find((row) => row.key === polda || row.name === polda) || null;
+    }
+
+    function loadLiveWilayah() {
+      if (loadLiveWilayah.pending) return loadLiveWilayah.pending;
+      loadLiveWilayah.pending = fetch("/api/kompulir/wilayah", { credentials: "same-origin" })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data && Array.isArray(data.polda) && data.polda.length) {
+            liveWilayah = data;
+            fillMapPoldaOptions(true);
+            fillMapPolres();
+            fillSafePolda();
+            const mapPolda = document.getElementById("mapPolda");
+            const mapPolres = document.getElementById("mapPolres");
+            if (mapPolda && typeof paintMapFilterCombo === "function") paintMapFilterCombo(mapPolda);
+            if (mapPolres && typeof paintMapFilterCombo === "function") paintMapFilterCombo(mapPolres);
+            if (typeof refreshPolresPolygons === "function") refreshPolresPolygons();
+          }
+          return data;
+        })
+        .catch(() => {
+          loadLiveWilayah.pending = null;
+        });
+      return loadLiveWilayah.pending;
+    }
+
     function polresNamesFor(polda) {
       if (!polda || polda === "all") return [];
+      const live = livePoldaRow(polda);
+      if (live && live.polres && live.polres.length) {
+        const names = [];
+        const seen = new Set();
+        live.polres.forEach((row) => {
+          const name = row.label || row.name;
+          if (!name) return;
+          const key = String(name).toLowerCase();
+          if (seen.has(key)) return;
+          seen.add(key);
+          names.push(name);
+        });
+        return names;
+      }
       if (polda === "Jakarta Raya") return METRO_KOTA.slice();
       const fromMaster = (masterCatalog.kota || [])
         .filter((row) => row.status !== "Nonaktif" && poldaKey(row.provinsi) === polda)
@@ -786,19 +846,35 @@
       return POLRES_BY_POLDA[polda] || [];
     }
 
-    function fillMapPoldaOptions() {
+    function fillMapPoldaOptions(force) {
       const select = document.getElementById("mapPolda");
-      if (!select || select.dataset.ready === "1") return;
-      const names = safeGeo
-        ? safeGeo.features.map((feature) => feature.properties.name).sort((a, b) => a.localeCompare(b, "id"))
-        : SAFE_POLDA.map((row) => row.provinces[0]);
-      names.forEach((name) => {
-        if ([...select.options].some((option) => option.value === name)) return;
+      if (!select) return;
+      const live = livePoldaList();
+      if (!force && select.dataset.ready === "1" && !live.length) return;
+      const current = select.value || "all";
+      const names = live.length
+        ? live.map((row) => ({ value: row.key, label: row.name }))
+        : (safeGeo
+          ? safeGeo.features.map((feature) => feature.properties.name).sort((a, b) => a.localeCompare(b, "id")).map((name) => ({
+            value: name,
+            label: name === "Jakarta Raya" ? "Polda Metro Jaya" : "Polda " + name
+          }))
+          : SAFE_POLDA.map((row) => ({
+            value: row.provinces[0],
+            label: row.name
+          })));
+      if (!names.length) return;
+      [...select.options].forEach((option) => {
+        if (option.value !== "all") option.remove();
+      });
+      names.forEach((row) => {
+        if ([...select.options].some((option) => option.value === row.value)) return;
         const option = document.createElement("option");
-        option.value = name;
-        option.textContent = name === "Jakarta Raya" ? "Polda Metro Jaya" : "Polda " + name;
+        option.value = row.value;
+        option.textContent = row.label;
         select.appendChild(option);
       });
+      if ([...select.options].some((option) => option.value === current)) select.value = current;
       if (names.length) select.dataset.ready = "1";
     }
 
@@ -808,7 +884,15 @@
       if (!polda || !select) return;
       const value = polda.value;
       const level = roleLevel(session);
-      const names = value === "all" ? ["Semua"] : ["Semua"].concat(polresNamesFor(value));
+      const rawNames = value === "all" ? ["Semua"] : ["Semua"].concat(polresNamesFor(value));
+      const names = [];
+      const seen = new Set();
+      rawNames.forEach((name) => {
+        const key = String(name).toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        names.push(name);
+      });
       select.innerHTML = names.map((name) => `<option value="${name === "Semua" ? "all" : esc(name)}">${esc(name)}</option>`).join("");
       if (level === "kota" && session && session.kota) {
         if (![...select.options].some((option) => option.value === session.kota)) {
@@ -828,6 +912,7 @@
       const select = document.getElementById("mapPolda");
       if (!select) return;
       loadSafeGeo();
+      loadLiveWilayah();
       fillMapPoldaOptions();
       const level = roleLevel(session);
       const allOption = [...select.options].find((option) => option.value === "all");

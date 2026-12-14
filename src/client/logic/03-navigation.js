@@ -267,8 +267,11 @@
             else if (window.google && google.maps) google.maps.event.trigger(map, "resize");
             if (typeof fitIndonesiaHome === "function" && (!session || roleLevel(session) === "nasional")) {
               const poldaVal = (document.getElementById("mapPolda") || {}).value || "all";
-              if (poldaVal === "all") fitIndonesiaHome(false);
-              else if (typeof flyMapToFilter === "function") flyMapToFilter();
+              if (poldaVal === "all") {
+                if (typeof restoreIndonesiaHomeLayout === "function") restoreIndonesiaHomeLayout();
+                fitIndonesiaHome(false);
+                setTimeout(() => fitIndonesiaHome(false), 280);
+              } else if (typeof flyMapToFilter === "function") flyMapToFilter();
             } else if (typeof flyMapToFilter === "function") {
               flyMapToFilter();
             }

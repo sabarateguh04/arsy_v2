@@ -1,7 +1,7 @@
 const express = require('express');
 const { query, ensureInfo, mapDbError } = require('./db');
 const { CATEGORIES, LEVELS, isVisibleCategory, kompulirScopeSql } = require('./categories');
-const { loadSourceSummary, loadSourceDetail, loadPeriodRows, loadMapHudSummary, loadMapHudPins, SOURCES } = require('./sources');
+const { loadSourceSummary, loadSourceDetail, loadPeriodRows, loadMapHudSummary, loadMapHudPins, loadWilayahCatalog, SOURCES } = require('./sources');
 const { PERIODS, periodOf, filtersFor } = require('./periode');
 
 const router = express.Router();
@@ -387,6 +387,11 @@ function mapFilterRange(year, month) {
   const mm = String(m).padStart(2, '0');
   return { start: `${y}-${mm}-01`, end: `${y}-${mm}-${String(last).padStart(2, '0')}` };
 }
+
+router.get('/kompulir/wilayah', asyncRoute(async (req, res) => {
+  const payload = await cachedSource('wilayah-polda-polres', loadWilayahCatalog);
+  res.json(payload);
+}));
 
 router.get('/kompulir/map-summary', asyncRoute(async (req, res) => {
   const year = String(req.query.year || '').trim();

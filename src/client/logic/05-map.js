@@ -654,29 +654,75 @@
       setText("jplCountLain", jplCounts.lain);
     }
 
+    function indonesiaHomePadding() {
+      const wide = window.innerWidth >= 900;
+      const drawer = document.getElementById("mapDrawer");
+      const news = document.getElementById("newsFeedPanel");
+      const hudLeft = document.querySelector(".map-hud-left");
+      const drawerOpen = !!(drawer && drawer.classList.contains("is-open"));
+      const newsOpen = !!(news && news.classList.contains("is-open"));
+      let left = wide ? 14 : 8;
+      if (hudLeft && hudLeft.offsetWidth > 0) {
+        left = Math.max(left, Math.round(hudLeft.offsetWidth + 28));
+      }
+      return {
+        top: wide ? 70 : 52,
+        bottom: wide ? 150 : 118,
+        left,
+        right: !wide ? 20 : (drawerOpen ? 392 : (newsOpen ? 328 : 52))
+      };
+    }
+
+    function indonesiaHomeBounds() {
+      return [[94.85, -11.05], [141.05, 6.15]];
+    }
+
+    function indonesiaHomeCamera() {
+      return {
+        center: [118.0, -2.5],
+        zoom: 4.2,
+        pitch: map3dOn ? map3dTilt : 0,
+        bearing: map3dOn ? map3dRot : 0,
+        essential: true
+      };
+    }
+
     function fitIndonesiaHome(animate) {
-      if (!map || !window.maplibregl) return;
+      if (!map) return;
+      try { if (typeof map.stop === "function") map.stop(); } catch (err) { /* ignore */ }
       if (typeof map.resize === "function") map.resize();
-      const box = map.getContainer ? map.getContainer().getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
-      const wide = box.width > 1100;
-      const newsOpen = Boolean(document.getElementById("newsFeedPanel")?.classList.contains("is-open"));
-      const drawerOpen = Boolean(document.getElementById("mapDrawer")?.classList.contains("is-open"));
-      const rightPad = wide ? (drawerOpen ? 426 : (newsOpen ? 392 : 84)) : 28;
-      map.fitBounds(
-        [[94.8, -11.2], [141.2, 6.2]],
-        {
-          padding: {
-            top: 78,
-            bottom: wide ? 160 : 212,
-            left: wide ? 206 : 24,
-            right: rightPad
-          },
-          pitch: map3dOn ? map3dTilt : 0,
-          bearing: map3dOn ? map3dRot : 0,
-          duration: animate ? 720 : 0,
-          maxZoom: 5.05
-        }
-      );
+      if (typeof map.setPadding === "function") {
+        map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
+      }
+      const pitch = map3dOn ? map3dTilt : 0;
+      const bearing = map3dOn ? map3dRot : 0;
+      if (typeof map.fitBounds === "function") {
+        map.fitBounds(indonesiaHomeBounds(), {
+          padding: indonesiaHomePadding(),
+          pitch,
+          bearing,
+          duration: animate ? 700 : 0,
+          maxZoom: 5.05,
+          essential: true
+        });
+        return;
+      }
+      const camera = indonesiaHomeCamera();
+      if (animate && typeof map.easeTo === "function") {
+        map.easeTo(Object.assign({ duration: 700, pitch, bearing }, camera));
+        return;
+      }
+      if (typeof map.jumpTo === "function") map.jumpTo(Object.assign({ pitch, bearing }, camera));
+    }
+
+    function restoreIndonesiaHomeLayout() {
+      if (typeof closePoint === "function") closePoint();
+      if (typeof setMapDrawer === "function") setMapDrawer(false, true);
+      map3dOn = false;
+      applyMap3d(true);
+      if (typeof setNewsFeedOpen === "function") {
+        setNewsFeedOpen(window.innerWidth >= 1180, true);
+      }
     }
 
     let mapResizeTimer = null;
@@ -835,7 +881,7 @@
     let map3dTilt = 42;
     let map3dRot = -8;
 
-    function applyMap3d() {
+    function applyMap3d(skipCamera) {
       const host = document.getElementById("viewMap");
       const btn = document.getElementById("map3dToggle");
       if (host) host.classList.toggle("is-3d", map3dOn);
@@ -843,7 +889,7 @@
         btn.classList.toggle("is-on", map3dOn);
         btn.setAttribute("aria-pressed", map3dOn ? "true" : "false");
       }
-      if (map && typeof map.easeTo === "function") {
+      if (!skipCamera && map && typeof map.easeTo === "function") {
         map.easeTo({
           pitch: map3dOn ? map3dTilt : 0,
           bearing: map3dOn ? map3dRot : 0,
@@ -1079,9 +1125,9 @@
           },
           "base-route": {
             type: "raster",
-            tiles: ["/maps/route-tile/{z}/{x}/{y}"],
+            tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"],
             tileSize: 256,
-            attribution: "&copy; Google / Esri"
+            attribution: "&copy; Esri"
           }
         },
         layers: [
@@ -1428,7 +1474,29 @@
 
     let rawPolresCacheKey = "";
     let realPolresGeoMap = null;
+    let realPolresGeoNorm = {};
     let realPolresLoading = false;
+
+    function indexRealPolresGeo(dict) {
+      realPolresGeoMap = dict || {};
+      const norm = {};
+      Object.keys(realPolresGeoMap).forEach((name) => {
+        const key = normalizePolresKey(name);
+        if (key && !norm[key]) norm[key] = realPolresGeoMap[name];
+      });
+      realPolresGeoNorm = norm;
+    }
+
+    function lookupRealPolresGeom(name) {
+      if (!name) return null;
+      if (realPolresGeoMap && realPolresGeoMap[name]) return realPolresGeoMap[name];
+      const key = normalizePolresKey(name);
+      if (!key) return null;
+      if (realPolresGeoNorm[key]) return realPolresGeoNorm[key];
+      const stripped = key.replace(/^(KAB\.|KOTA)\s+/, "");
+      if (stripped !== key && realPolresGeoNorm[stripped]) return realPolresGeoNorm[stripped];
+      return null;
+    }
 
     function loadRealPolresGeo() {
       if (realPolresGeoMap || realPolresLoading) return;
@@ -1443,7 +1511,7 @@
               dict[f.properties.polres] = f.geometry;
             }
           });
-          realPolresGeoMap = dict;
+          indexRealPolresGeo(dict);
           polresCentroidIndex = null;
           rawPolresCacheKey = "";
           rawPolresGeo = null;
@@ -1507,10 +1575,22 @@
         .toUpperCase()
         .replace(/^(POLRESTABES|POLRESTA|POLRES)\s+/, "")
         .replace(/^(METROPOLITAN|METRO)\s+/, "")
-        .replace(/^KOTA\s+/, "")
+        .replace(/^(KOTA ADM\.?|KOTA ADMINISTRASI|KOTA)\s+/, "")
         .replace(/^KABUPATEN\s+/, "KAB. ")
         .replace(/\s+/g, " ")
         .trim();
+    }
+
+    function liveWilayahStamp() {
+      if (typeof livePoldaList !== "function") return 0;
+      return livePoldaList().reduce((sum, row) => sum + 1 + ((row.polres && row.polres.length) || 0), 0);
+    }
+
+    function refreshPolresPolygons() {
+      rawPolresCacheKey = "";
+      rawPolresGeo = null;
+      polresCentroidIndex = null;
+      if (map && mapStyleLoaded && mapBorderReady) styleMapBorders();
     }
 
     function mapPoldaFromKompulir(polda) {
@@ -1592,7 +1672,7 @@
       loadRealPolresGeo();
       const kotaCount = (typeof masterCatalog !== "undefined" && masterCatalog && Array.isArray(masterCatalog.kota)) ? masterCatalog.kota.length : 0;
       const realCount = realPolresGeoMap ? Object.keys(realPolresGeoMap).length : 0;
-      const cacheKey = (rawPoldaGeo && rawPoldaGeo.features ? rawPoldaGeo.features.length : 0) + ":" + kotaCount + ":" + realCount;
+      const cacheKey = (rawPoldaGeo && rawPoldaGeo.features ? rawPoldaGeo.features.length : 0) + ":" + kotaCount + ":" + realCount + ":" + liveWilayahStamp();
       if (rawPolresGeo && rawPolresCacheKey === cacheKey) return rawPolresGeo;
       if (!rawPoldaGeo || !rawPoldaGeo.features) return null;
       const features = [];
@@ -1601,85 +1681,69 @@
         [107.09, -6.12], [107.11, -6.31], [107.01, -6.43], [106.89, -6.47],
         [106.74, -6.46], [106.61, -6.37], [106.51, -6.24], [106.51, -6.08]
       ];
+      const pushPolresFeature = (polda, polres, geometry) => {
+        if (!geometry) return;
+        features.push({
+          type: "Feature",
+          properties: { polda, polres },
+          geometry
+        });
+      };
+      const seedForName = (name) => {
+        const geom = lookupRealPolresGeom(name);
+        const fromGeom = geom ? geometryCentroidLngLat(geom) : null;
+        return fromGeom || lookupPolresCentroid(name) || POLRES_COORDS[name] || null;
+      };
       rawPoldaGeo.features.forEach((f) => {
         const polda = f.properties ? f.properties.name : "";
         if (!polda || !f.geometry) return;
         const listed = typeof polresNamesFor === "function" ? polresNamesFor(polda) : [];
-        // Prefer real Indonesian ADM2 Kabupaten/Kota administrative boundaries whenever loaded!
-        if (realPolresGeoMap && listed.length) {
-          const matched = listed.filter((n) => !!realPolresGeoMap[n]);
-          if (matched.length === listed.length) {
-            matched.forEach((name) => {
-              features.push({
-                type: "Feature",
-                properties: { polda, polres: name },
-                geometry: realPolresGeoMap[name]
-              });
-            });
-            return;
-          }
-        }
-        // Greater Jabodetabek (Polda Metro Jaya) fallback while ADM2 loads: build real-position Voronoi covering DKI + Depok + Bekasi + Tangerang + Tangsel + Kep. Seribu
-        if (polda === "Jakarta Raya" && listed.length) {
-          const mainland = listed.filter((n) => n !== "Kepulauan Seribu" && POLRES_COORDS[n]);
-          for (let i = 0; i < mainland.length; i += 1) {
-            const name = mainland[i];
-            const si = POLRES_COORDS[name];
-            let poly = METRO_ENVELOPE.slice(0, -1);
-            for (let j = 0; j < mainland.length; j += 1) {
-              if (i === j || poly.length < 3) continue;
-              const sj = POLRES_COORDS[mainland[j]];
-              const mx = (si[0] + sj[0]) * 0.5;
-              const my = (si[1] + sj[1]) * 0.5;
-              poly = clipRingHalfPlane(poly, mx, my, sj[0] - si[0], sj[1] - si[1]);
-            }
-            if (poly.length >= 3 && ringAreaAbs(poly) > 1e-5) {
-              poly.push(poly[0]);
-              features.push({
-                type: "Feature",
-                properties: { polda, polres: name },
-                geometry: { type: "MultiPolygon", coordinates: [[poly]] }
-              });
-            }
-          }
-          if (listed.includes("Kepulauan Seribu")) {
-            const ks = POLRES_COORDS["Kepulauan Seribu"];
-            features.push({
-              type: "Feature",
-              properties: { polda, polres: "Kepulauan Seribu" },
-              geometry: { type: "MultiPolygon", coordinates: [[makeCirclePoly(ks[0], ks[1], 0.06, 0.08, 14)]] }
-            });
-          }
+        const names = (listed.length ? listed : (polda === "Jakarta Raya" && typeof METRO_KOTA !== "undefined" ? METRO_KOTA.slice() : [polda]))
+          .filter((n, i, arr) => n && arr.indexOf(n) === i);
+        const matchedGeom = names.map((name) => ({ name, geom: lookupRealPolresGeom(name) }));
+        const allHaveGeom = names.length > 1 && matchedGeom.every((row) => !!row.geom);
+        if (allHaveGeom) {
+          matchedGeom.forEach((row) => pushPolresFeature(polda, row.name, row.geom));
           return;
         }
-        const outerRings = f.geometry.type === "Polygon"
-          ? [f.geometry.coordinates[0]]
-          : (f.geometry.type === "MultiPolygon" ? f.geometry.coordinates.map((p) => p[0]) : []);
+        const outerRings = polda === "Jakarta Raya"
+          ? [METRO_ENVELOPE]
+          : (f.geometry.type === "Polygon"
+            ? [f.geometry.coordinates[0]]
+            : (f.geometry.type === "MultiPolygon" ? f.geometry.coordinates.map((p) => p[0]) : []));
         if (!outerRings.length) return;
-        const names = listed.length ? listed.slice(0, 12) : [polda];
         if (names.length === 1) {
-          features.push({
-            type: "Feature",
-            properties: { polda, polres: names[0] },
-            geometry: f.geometry
-          });
+          pushPolresFeature(polda, names[0], lookupRealPolresGeom(names[0]) || f.geometry);
           return;
         }
-        // Build seeds using REAL GPS coordinates from POLRES_COORDS first
         const seeds = [];
         const seedNames = [];
         names.forEach((n) => {
-          if (POLRES_COORDS[n]) {
-            seeds.push(POLRES_COORDS[n]);
-            seedNames.push(n);
-          }
+          const seed = seedForName(n);
+          if (!seed) return;
+          seeds.push(seed);
+          seedNames.push(n);
+        });
+        names.forEach((n) => {
+          if (seedNames.includes(n)) return;
+          const ring = outerRings[0];
+          if (!ring || ring.length < 3) return;
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          ring.forEach((p) => {
+            if (p[0] < minX) minX = p[0];
+            if (p[0] > maxX) maxX = p[0];
+            if (p[1] < minY) minY = p[1];
+            if (p[1] > maxY) maxY = p[1];
+          });
+          const i = seedNames.length + 1;
+          seeds.push([
+            minX + ((i * 0.37) % 1) * (maxX - minX),
+            minY + ((i * 0.61) % 1) * (maxY - minY)
+          ]);
+          seedNames.push(n);
         });
         if (seeds.length < 2) {
-          features.push({
-            type: "Feature",
-            properties: { polda, polres: names[0] },
-            geometry: f.geometry
-          });
+          pushPolresFeature(polda, names[0], lookupRealPolresGeom(names[0]) || f.geometry);
           return;
         }
         for (let i = 0; i < seeds.length; i += 1) {
@@ -1744,6 +1808,57 @@
       return [cx / (3 * area), cy / (3 * area)];
     }
 
+    function distPointSeg(px, py, ax, ay, bx, by) {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const len2 = dx * dx + dy * dy || 1e-12;
+      let t = ((px - ax) * dx + (py - ay) * dy) / len2;
+      if (t < 0) t = 0;
+      else if (t > 1) t = 1;
+      return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+    }
+
+    function pointInsideRing(ring) {
+      if (!ring || ring.length < 3) return null;
+      const c = ringCentroid(ring);
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      ring.forEach((p) => {
+        if (p[0] < minX) minX = p[0];
+        if (p[0] > maxX) maxX = p[0];
+        if (p[1] < minY) minY = p[1];
+        if (p[1] > maxY) maxY = p[1];
+      });
+      const clearance = (pt) => {
+        if (!pt || !pointInRing(pt, ring)) return -1;
+        let min = Infinity;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const d = distPointSeg(pt[0], pt[1], ring[j][0], ring[j][1], ring[i][0], ring[i][1]);
+          if (d < min) min = d;
+        }
+        return min;
+      };
+      let best = c && pointInRing(c, ring) ? c : null;
+      let bestD = best ? clearance(best) : -1;
+      const steps = 16;
+      for (let iy = 1; iy < steps; iy += 1) {
+        for (let ix = 1; ix < steps; ix += 1) {
+          const p = [
+            minX + ((maxX - minX) * ix) / steps,
+            minY + ((maxY - minY) * iy) / steps
+          ];
+          const d = clearance(p);
+          if (d > bestD) {
+            bestD = d;
+            best = p;
+          }
+        }
+      }
+      return best || c;
+    }
+
     function geoFeatureCentroid(geom) {
       if (!geom) return null;
       const rings = geom.type === "Polygon"
@@ -1756,16 +1871,7 @@
         const a = ringAreaAbs(rings[i]);
         if (a > bestArea) { bestArea = a; best = rings[i]; }
       }
-      const c = ringCentroid(best);
-      if (c && pointInRing(c, best)) return c;
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      best.forEach((p) => {
-        if (p[0] < minX) minX = p[0];
-        if (p[0] > maxX) maxX = p[0];
-        if (p[1] < minY) minY = p[1];
-        if (p[1] > maxY) maxY = p[1];
-      });
-      return [(minX + maxX) * 0.5, (minY + maxY) * 0.5];
+      return pointInsideRing(best);
     }
 
     function shortPoldaName(name) {
@@ -1800,6 +1906,101 @@
 
     let scoreBadgeNodes = [];
     let scoreBadgeRaf = 0;
+    let polresEmblemMarkers = [];
+
+    function legendLayerOn(id) {
+      const el = document.getElementById(id);
+      return !el || el.checked;
+    }
+
+    function applyMapLegendLayers() {
+      if (!map || !mapStyleLoaded) return;
+      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
+      const isSinglePolres = selPolda !== "all" && selPolres !== "all";
+      const isNationalView = selPolda === "all";
+      const choroBox = document.getElementById("suppChoropleth");
+      const choroOn = choroBox ? choroBox.checked : true;
+      const hideOuterPolda = isSinglePolres || selPolda === "Jakarta Raya";
+      const routesOk = !isSinglePolres;
+      const setVis = (layerId, on) => {
+        if (map.getLayer(layerId)) map.setLayoutProperty(layerId, "visibility", on ? "visible" : "none");
+      };
+      const kinds = [];
+      if (legendLayerOn("legendLayerTol")) kinds.push("tol");
+      if (legendLayerOn("legendLayerArteri")) kinds.push("arteri");
+      if (legendLayerOn("legendLayerRail")) kinds.push("rail");
+      const kindFilter = !kinds.length
+        ? ["==", ["get", "kind"], "__none__"]
+        : (kinds.length === 1 ? ["==", ["get", "kind"], kinds[0]] : ["in", ["get", "kind"], ["literal", kinds]]);
+      if (map.getLayer("arsy-routes-glow")) map.setFilter("arsy-routes-glow", kindFilter);
+      if (map.getLayer("arsy-routes-casing")) map.setFilter("arsy-routes-casing", kindFilter);
+      setVis("arsy-routes-glow", routesOk && kinds.length > 0);
+      setVis("arsy-routes-casing", routesOk && kinds.length > 0);
+      setVis("arsy-routes-tol", routesOk && legendLayerOn("legendLayerTol"));
+      setVis("arsy-routes-arteri", routesOk && legendLayerOn("legendLayerArteri"));
+      setVis("arsy-routes-rail", routesOk && legendLayerOn("legendLayerRail"));
+      setVis("arsy-routes-hubs", routesOk && legendLayerOn("legendLayerHubs"));
+      const boundsOn = choroOn && legendLayerOn("legendLayerPolresBound");
+      setVis("arsy-polres-outline", boundsOn && !isNationalView && !isSinglePolres);
+      setVis("arsy-poldas-outline", boundsOn && !hideOuterPolda);
+      const gisBox = document.getElementById("gisGangguan");
+      const legendOp = document.getElementById("legendLayerOperator");
+      if (gisBox && legendOp && gisBox.checked !== legendOp.checked) {
+        gisBox.checked = legendOp.checked;
+      }
+      if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
+    }
+
+    function clearPolresEmblems() {
+      polresEmblemMarkers.forEach((m) => { try { m.remove(); } catch (_) {} });
+      polresEmblemMarkers = [];
+    }
+
+    function paintPolresEmblems() {
+      clearPolresEmblems();
+      if (!map || !mapStyleLoaded || !window.maplibregl) return;
+      if (typeof mapPolresOverviewQuiet === "function" && !mapPolresOverviewQuiet()) return;
+      if (typeof dataPrimaryMapLayersOn === "function" && dataPrimaryMapLayersOn()) return;
+      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      if (selPolda === "all") return;
+      const pGeo = buildPolresVoronoiGeo();
+      if (!pGeo || !pGeo.features) return;
+      const showScore = legendLayerOn("legendLayerKinerja");
+      const scope = typeof mapHudScope === "function" ? mapHudScope() : { yearFactor: 1 };
+      pGeo.features.forEach((f) => {
+        if (!f.properties || f.properties.polda !== selPolda) return;
+        const polres = f.properties.polres;
+        const pos = geoFeatureCentroid(f.geometry) || lookupPolresCentroid(polres);
+        if (!pos) return;
+        const name = shortPolresName(polres);
+        let label = name;
+        let scoreText = "";
+        if (showScore && typeof polresPillarEval === "function") {
+          const ev = polresPillarEval(hudRankPillar, selPolda, polres, scope.yearFactor);
+          scoreText = ev && ev.valText ? ev.valText : "";
+          if (scoreText) label = name + "  " + scoreText;
+        }
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "arsy-polres-emblem" + (scoreText ? " has-score" : "");
+        el.title = "Polres " + name + (scoreText ? " · " + scoreText : "");
+        el.textContent = label;
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          openMapKinerjaPanel({ polda: selPolda, polres, lngLat: pos, isPolres: true });
+          const rSel = document.getElementById("mapPolres");
+          if (rSel && !rSel.disabled && [...rSel.options].some((o) => o.value === polres)) {
+            rSel.value = polres;
+            rSel.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        });
+        const marker = new window.maplibregl.Marker({ element: el, anchor: "center" })
+          .setLngLat(Array.isArray(pos) ? pos : [pos.lng, pos.lat])
+          .addTo(map);
+        polresEmblemMarkers.push(marker);
+      });
+    }
 
     function ensureBadgeOverlay() {
       const canvas = document.getElementById("map");
@@ -1863,6 +2064,13 @@
       if (filters) {
         const r = filters.getBoundingClientRect();
         if (r.height > 0) top = Math.max(top, r.bottom - cr.top + 10);
+      }
+      const hudLeft = document.querySelector(".map-hud-left");
+      if (hudLeft) {
+        const r = hudLeft.getBoundingClientRect();
+        if (r.width > 40 && r.height > 40) {
+          left = Math.max(left, r.right - cr.left + 12);
+        }
       }
       const modeBar = document.querySelector(".map-tools");
       if (modeBar) {
@@ -2143,8 +2351,18 @@
       });
     }
 
+    function syncLegendOverlayToggles() {
+      const iku = document.getElementById("mapIkuCard");
+      if (iku) iku.classList.toggle("is-legend-off", !legendLayerOn("legendLayerIku"));
+      if (typeof paintScoreBadges === "function") paintScoreBadges();
+    }
+
     function paintScoreBadges() {
       clearScoreBadges();
+      if (!legendLayerOn("legendLayerKinerja")) return;
+      const view = document.getElementById("viewMap");
+      const hud = document.getElementById("mapHud");
+      if ((view && view.classList.contains("is-point-focus")) || (hud && hud.classList.contains("is-point-focus"))) return;
       if (!map || !mapStyleLoaded || !window.maplibregl) return;
       const choroBox = document.getElementById("suppChoropleth");
       if (choroBox && !choroBox.checked) return;
@@ -2175,6 +2393,8 @@
             isSelected: false
           });
         });
+      } else if (selPolres === "all" && map.getZoom() < 9.4) {
+        return;
       } else {
         const pGeo = buildPolresVoronoiGeo();
         if (!pGeo || !pGeo.features) return;
@@ -2380,14 +2600,17 @@
       if (map.getLayer("arsy-poldas-glow")) {
         map.setLayoutProperty("arsy-poldas-glow", "visibility", choroOn && !hideOuterPolda ? "visible" : "none");
       }
+      const showPoldaFill = choroOn && (isNationalView || (!isSinglePolres && selPolda !== "Jakarta Raya"));
+      if (map.getLayer("arsy-poldas-fill")) {
+        map.setLayoutProperty("arsy-poldas-fill", "visibility", showPoldaFill && !map3dOn ? "visible" : "none");
+        map.setPaintProperty("arsy-poldas-fill", "fill-opacity", mapTheme === "route" ? 0.18 : (mapTheme === "dark" ? 0.5 : 0.42));
+      }
       if (map.getLayer("arsy-poldas-plinth")) {
         map.setLayoutProperty("arsy-poldas-plinth", "visibility", choroOn && map3dOn && mapTheme !== "route" && !hideOuterPolda ? "visible" : "none");
         map.setPaintProperty("arsy-poldas-plinth", "fill-extrusion-color", mapTheme === "dark" ? "#0f1e3a" : "#334155");
       }
       if (map.getLayer("arsy-poldas-extrude")) {
-        // Full 38-province 3D choropleth at Nasional level (100% coast-to-coast coverage!) and subtle backdrop at non-Metro Polda level
-        const showPoldaFill = choroOn && (isNationalView || (!isSinglePolres && selPolda !== "Jakarta Raya"));
-        map.setLayoutProperty("arsy-poldas-extrude", "visibility", showPoldaFill ? "visible" : "none");
+        map.setLayoutProperty("arsy-poldas-extrude", "visibility", showPoldaFill && map3dOn ? "visible" : "none");
         const pOp = isNationalView
           ? (mapTheme === "route" ? 0.22 : (mapTheme === "dark" ? 0.78 : (mapTheme === "satellite" ? 0.54 : 0.72)))
           : 0.22;
@@ -2402,9 +2625,12 @@
           lineCol
         ]);
       }
+      if (map.getLayer("arsy-polres-fill")) {
+        map.setLayoutProperty("arsy-polres-fill", "visibility", choroOn && !isNationalView && !isSinglePolres && !map3dOn ? "visible" : "none");
+        map.setPaintProperty("arsy-polres-fill", "fill-opacity", mapTheme === "route" ? 0.16 : (mapTheme === "dark" ? 0.46 : 0.38));
+      }
       if (map.getLayer("arsy-polres-extrude")) {
-        // Show real ADM2 Polres 3D polygons when viewing a Polda; hide at Nasional (where full 38-province layer shines) & Single-Polres (tactical spotlight)
-        map.setLayoutProperty("arsy-polres-extrude", "visibility", choroOn && !isNationalView && !isSinglePolres ? "visible" : "none");
+        map.setLayoutProperty("arsy-polres-extrude", "visibility", choroOn && !isNationalView && !isSinglePolres && map3dOn ? "visible" : "none");
         const baseOp = mapTheme === "route" ? 0.22 : (mapTheme === "dark" ? 0.8 : (mapTheme === "satellite" ? 0.58 : 0.74));
         map.setPaintProperty("arsy-polres-extrude", "fill-extrusion-opacity", baseOp);
       }
@@ -2414,11 +2640,9 @@
         map.setPaintProperty("arsy-polres-outline", "line-width", ["case", ["==", ["get", "selected"], 1], 2.2, 1.1]);
         map.setPaintProperty("arsy-polres-outline", "line-opacity", ["case", ["==", ["get", "dim"], 1], 0.16, 0.9]);
       }
-      const routeVis = isSinglePolres ? "none" : "visible";
-      ["arsy-routes-glow", "arsy-routes-casing", "arsy-routes-arteri", "arsy-routes-tol", "arsy-routes-rail", "arsy-routes-hubs"].forEach((id) => {
-        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", routeVis);
-      });
+      applyMapLegendLayers();
       paintScoreBadges();
+      paintPolresEmblems();
     }
 
     function hudCompact(value) {
@@ -2891,6 +3115,7 @@
     function paintMapHud() {
       const host = document.getElementById("mapHud");
       if (!host) return;
+      syncMapHomeBtn();
       const scope = mapHudScope();
       ensureMapHudLive(scope);
       const live = mapHudLive && mapHudLive.ok && mapHudLiveKey === mapHudFilterKey(scope) ? mapHudLive : null;
@@ -3551,6 +3776,15 @@
       if (!hud || hud.dataset.bound === "1") return;
       hud.dataset.bound = "1";
       bindGlassGlow();
+      document.querySelectorAll("#mapLegendWrap .map-legend-check input").forEach((input) => {
+        input.addEventListener("click", (event) => event.stopPropagation());
+        input.addEventListener("change", () => {
+          applyMapLegendLayers();
+          syncLegendOverlayToggles();
+          paintPolresEmblems();
+        });
+      });
+      syncLegendOverlayToggles();
       requestAnimationFrame(syncAllSlidingPills);
       window.addEventListener("resize", syncAllSlidingPills, { passive: true });
 
@@ -3574,16 +3808,7 @@
           if (act === "in") map.zoomIn({ duration: 300 });
           else if (act === "out") map.zoomOut({ duration: 300 });
           else if (act === "reset") {
-            map3dOn = true;
-            map3dTilt = 42;
-            map3dRot = -8;
-            const curPolda = (document.getElementById("mapPolda") || {}).value || "all";
-            if (curPolda !== "all" || (session && roleLevel(session) !== "nasional")) {
-              flyMapToFilter();
-            } else {
-              fitIndonesiaHome(true);
-            }
-            applyMap3d();
+            resetMapHomeView();
           }
           return;
         }
@@ -3800,6 +4025,16 @@
               }
             });
             map.addLayer({
+              id: "arsy-polres-fill",
+              type: "fill",
+              source: "arsy-polres",
+              layout: { visibility: "none" },
+              paint: {
+                "fill-color": ["get", "fill"],
+                "fill-opacity": 0.4
+              }
+            });
+            map.addLayer({
               id: "arsy-polres-glow",
               type: "line",
               source: "arsy-polres",
@@ -3820,6 +4055,15 @@
                 "line-color": "#ffffff",
                 "line-width": 2.4,
                 "line-opacity": 0.96
+              }
+            });
+            map.addLayer({
+              id: "arsy-poldas-fill",
+              type: "fill",
+              source: "arsy-poldas",
+              paint: {
+                "fill-color": ["get", "fill"],
+                "fill-opacity": 0.46
               }
             });
             map.addLayer({
@@ -4195,9 +4439,94 @@
       });
     }
 
-    function flyMapToFilter() {
+    function syncMapHomeBtn() {
+      const btn = document.getElementById("mapHomeBtn");
+      if (!btn) return;
+      const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
+      const level = session ? roleLevel(session) : "nasional";
+      const polda = (document.getElementById("mapPolda") || {}).value || "all";
+      const polres = (document.getElementById("mapPolres") || {}).value || "all";
+      let show = false;
+      let label = isEn ? "Indonesia" : "Indonesia";
+      let title = isEn ? "Back to Indonesia view" : "Kembali ke Indonesia";
+      const zoomedIn = map && typeof map.getZoom === "function" && map.getZoom() > 5.2;
+      if (polda !== "all" && polres !== "all") {
+        show = true;
+        label = isEn ? "Polda" : "Polda";
+        title = isEn ? "Back to Polda view" : "Kembali ke Polda";
+      } else if (level === "nasional" && (polda !== "all" || zoomedIn)) {
+        show = true;
+      } else if (level === "provinsi" && polres !== "all") {
+        show = true;
+        label = isEn ? "Polda" : "Polda";
+        title = isEn ? "Back to Polda view" : "Kembali ke Polda";
+      }
+      const span = btn.querySelector("span");
+      if (span) span.textContent = label;
+      btn.title = title;
+      btn.hidden = !show;
+      btn.setAttribute("aria-hidden", show ? "false" : "true");
+      btn.classList.toggle("is-on", show);
+    }
+
+    function resetMapHomeView() {
+      if (resetMapHomeView.busy) return;
+      resetMapHomeView.busy = true;
+      setTimeout(() => { resetMapHomeView.busy = false; }, 400);
+      const polda = document.getElementById("mapPolda");
+      const polres = document.getElementById("mapPolres");
+      const level = session ? roleLevel(session) : "nasional";
+      const poldaVal = (polda && polda.value) || "all";
+      const polresVal = (polres && polres.value) || "all";
+      if (poldaVal !== "all" && polresVal !== "all") {
+        if (typeof closePoint === "function") closePoint();
+        if (typeof fillMapPolres === "function") fillMapPolres();
+        else if (polres && !polres.disabled) polres.value = "all";
+        if (polda && typeof paintMapFilterCombo === "function") paintMapFilterCombo(polda);
+        if (polres && typeof paintMapFilterCombo === "function") paintMapFilterCombo(polres);
+        if (typeof paintMapHud === "function") paintMapHud();
+        if (typeof syncMapLegendUi === "function") syncMapLegendUi();
+        if (typeof syncKinerjaPanelToFilter === "function") syncKinerjaPanelToFilter("mapPolres");
+        if (typeof syncLseNewsToFilter === "function") syncLseNewsToFilter("mapPolres");
+        if (typeof syncSafeFiltersFromMap === "function") syncSafeFiltersFromMap();
+        if (typeof flyMapToFilter === "function") flyMapToFilter();
+        requestAnimationFrame(() => {
+          if (typeof flyMapToFilter === "function") flyMapToFilter();
+        });
+        syncMapHomeBtn();
+        return;
+      }
+      restoreIndonesiaHomeLayout();
+      if (level === "nasional" && polda && !polda.disabled) polda.value = "all";
+      if (typeof fillMapPolres === "function") fillMapPolres();
+      if ((level === "nasional" || level === "provinsi") && polres && !polres.disabled) polres.value = "all";
+      if (polda && typeof paintMapFilterCombo === "function") paintMapFilterCombo(polda);
+      if (polres && typeof paintMapFilterCombo === "function") paintMapFilterCombo(polres);
       if (typeof paintMapHud === "function") paintMapHud();
       if (typeof syncMapLegendUi === "function") syncMapLegendUi();
+      if (typeof paintMapBorders === "function") paintMapBorders();
+      if (typeof applyGisScope === "function") applyGisScope();
+      if (typeof syncKinerjaPanelToFilter === "function") syncKinerjaPanelToFilter("mapPolda");
+      if (typeof syncLseNewsToFilter === "function") syncLseNewsToFilter("mapPolda");
+      if (typeof syncSafeFiltersFromMap === "function") syncSafeFiltersFromMap();
+      const goHome = () => {
+        if (level === "nasional") fitIndonesiaHome(false);
+        else if (typeof flyMapToFilter === "function") flyMapToFilter();
+      };
+      goHome();
+      requestAnimationFrame(goHome);
+      setTimeout(goHome, 160);
+      setTimeout(goHome, 480);
+      syncMapHomeBtn();
+    }
+    window.resetMapHomeView = resetMapHomeView;
+
+    function flyMapToFilter() {
+      const polresNow = (document.getElementById("mapPolres") || {}).value || "all";
+      if (polresNow === "all" && typeof closePoint === "function") closePoint();
+      if (typeof paintMapHud === "function") paintMapHud();
+      if (typeof syncMapLegendUi === "function") syncMapLegendUi();
+      syncMapHomeBtn();
       if (!map) return;
       paintMapBorders();
       applyGisScope();
@@ -4225,7 +4554,8 @@
       const menu = wrap.querySelector(".map-filter-menu");
       if (!btn || !menu) return;
       const current = select.selectedOptions[0];
-      const text = current ? current.textContent : "Semua";
+      let text = current ? current.textContent : "Semua";
+      if (select.id === "mapPolda" && /^Polda\s+/i.test(text)) text = text.replace(/^Polda\s+/i, "");
       btn.textContent = text;
       wrap.querySelector(".map-filter-btn").title = text;
       wrap.classList.toggle("is-disabled", !!select.disabled);
@@ -4237,6 +4567,15 @@
     }
 
     function bindMapFilterCombos() {
+      const homeBtn = document.getElementById("mapHomeBtn");
+      if (homeBtn && homeBtn.dataset.bound !== "1") {
+        homeBtn.dataset.bound = "1";
+        homeBtn.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          resetMapHomeView();
+        });
+      }
       document.querySelectorAll("#mapFilters select").forEach((select) => {
         if (select.dataset.combo === "1") return;
         select.dataset.combo = "1";
@@ -4277,6 +4616,20 @@
         if (event.target.closest(".map-filter-combo")) return;
         closeMapFilterMenus();
       });
+    }
+
+    function mapPolresOverviewQuiet() {
+      if (!map || typeof map.getZoom !== "function") return false;
+      const polda = (document.getElementById("mapPolda") || {}).value || "all";
+      const polres = (document.getElementById("mapPolres") || {}).value || "all";
+      return polda !== "all" && polres === "all" && map.getZoom() < 9.4;
+    }
+
+    function dataPrimaryMapLayersOn() {
+      return Object.keys(GIS_IDS).some((kind) => {
+        const box = document.getElementById(GIS_IDS[kind]);
+        return !!(box && box.checked);
+      }) || !!(document.getElementById("gisGangguan") && document.getElementById("gisGangguan").checked);
     }
 
     function applyGisScope() {
@@ -4367,6 +4720,7 @@
       const activeEl = document.getElementById("hudSuppActiveCount");
       if (activeEl) activeEl.textContent = activeBoxes + " layer";
       paintOperatorReportMarkers();
+      if (typeof paintPolresEmblems === "function") paintPolresEmblems();
     }
 
     let operatorReportMarkers = [];
@@ -4374,6 +4728,12 @@
     let activeOperatorEntries = [];
     let clusterMarkers = [];
     let clusterRaf = 0;
+    let coordSpiderMarkers = [];
+
+    function clearCoordSpiderMarkers() {
+      coordSpiderMarkers.forEach((m) => { try { m.remove(); } catch (_) {} });
+      coordSpiderMarkers = [];
+    }
     const opTingkatOn = { PG: true, AG: true, GN: true };
 
     function operatorPinColor(tingkat) {
@@ -4385,12 +4745,31 @@
     let pointFocusSaved = null;
     let activeOperatorPopupId = null;
 
+    function setKinerjaLabelsHidden(hidden) {
+      const view = document.getElementById("viewMap");
+      const hud = document.getElementById("mapHud");
+      const overlay = document.getElementById("arsyBadgeOverlay");
+      if (view) view.classList.toggle("is-point-focus", hidden);
+      if (hud) hud.classList.toggle("is-point-focus", hidden);
+      if (overlay) overlay.classList.toggle("is-point-hidden", hidden);
+      if (typeof placeMapBorderTip === "function") placeMapBorderTip(null, "");
+      if (hidden) {
+        const ov = document.getElementById("arsyBadgeOverlay");
+        if (ov) ov.style.display = "none";
+      } else {
+        const ov = document.getElementById("arsyBadgeOverlay");
+        if (ov) ov.style.display = "";
+        if (typeof paintScoreBadges === "function") paintScoreBadges();
+      }
+    }
+
     function enterMapPointFocus() {
       const hud = document.getElementById("mapHud");
       const drawer = document.getElementById("mapDrawer");
       const news = document.getElementById("newsFeedPanel");
       const legendWrap = document.getElementById("mapLegendWrap");
       const legendFold = document.getElementById("mapLegendFold");
+      setKinerjaLabelsHidden(true);
       if (!pointFocusSaved) {
         pointFocusSaved = {
           drawer: Boolean(drawer && drawer.classList.contains("is-open")),
@@ -4411,12 +4790,10 @@
       if (typeof closeLegendMenu === "function") closeLegendMenu();
       if (typeof closeHudHelp === "function") closeHudHelp();
       if (typeof placeMapBorderTip === "function") placeMapBorderTip(null, "");
-      if (hud) hud.classList.add("is-point-focus");
     }
 
     function exitMapPointFocus() {
-      const hud = document.getElementById("mapHud");
-      if (hud) hud.classList.remove("is-point-focus");
+      setKinerjaLabelsHidden(false);
       if (!pointFocusSaved) return;
       const saved = pointFocusSaved;
       pointFocusSaved = null;
@@ -4509,7 +4886,7 @@
       const sumEl = document.getElementById("dpSumGangguan");
       const chipsEl = document.getElementById("suppGangguanChips");
       const box = document.getElementById("gisGangguan");
-      const enabled = !box || box.checked;
+      const enabled = legendLayerOn("legendLayerOperator") && (!box || box.checked);
 
       if (!map || !window.maplibregl || typeof surveyReports === "undefined" || !Array.isArray(surveyReports)) {
         if (countEl) countEl.textContent = "0";
@@ -4681,7 +5058,8 @@
         return;
       }
 
-      const radius = zoom < 6 ? 56 : zoom < 9 ? 50 : 44;
+      const quietOverview = mapPolresOverviewQuiet();
+      const radius = quietOverview ? 76 : (zoom < 6 ? 56 : zoom < 9 ? 50 : 44);
       const radiusSq = radius * radius;
       const projected = all.map((item) => {
         const pt = map.project([item.lng, item.lat]);
@@ -4713,15 +5091,50 @@
         clusters.push(group.map((g) => g.item));
       }
 
+      const showMember = (item, lng, lat) => {
+        if (lng != null && lat != null && item.marker && typeof item.marker.setLngLat === "function") {
+          item.marker.setLngLat([lng, lat]);
+        }
+        if (item.isOperator) {
+          if (!item.onMap) { item.marker.addTo(map); item.onMap = true; }
+        } else if (item.entry && !item.entry.onMap) {
+          item.marker.addTo(map);
+          item.entry.onMap = true;
+        }
+      };
+
+      const spiderfyMembers = (members, avgLng, avgLat) => {
+        const origin = map.project([avgLng, avgLat]);
+        const n = members.length;
+        const radius = 30 + Math.min(22, n * 3);
+        members.forEach((item, i) => {
+          const ang = -Math.PI / 2 + (2 * Math.PI * i) / n;
+          const ll = map.unproject([origin.x + Math.cos(ang) * radius, origin.y + Math.sin(ang) * radius]);
+          showMember(item, ll.lng, ll.lat);
+        });
+      };
+
       clusters.forEach((members) => {
         if (members.length === 1) {
           const single = members[0];
-          if (single.isOperator) {
-            if (!single.onMap) { single.marker.addTo(map); single.onMap = true; }
-          } else if (single.entry && !single.entry.onMap) {
-            single.marker.addTo(map);
-            single.entry.onMap = true;
-          }
+          showMember(single, single.lng, single.lat);
+          return;
+        }
+
+        let minLng = 180, maxLng = -180, minLat = 90, maxLat = -90;
+        members.forEach((m) => {
+          if (m.lng < minLng) minLng = m.lng;
+          if (m.lng > maxLng) maxLng = m.lng;
+          if (m.lat < minLat) minLat = m.lat;
+          if (m.lat > maxLat) maxLat = m.lat;
+        });
+        const a = map.project([minLng, minLat]);
+        const b = map.project([maxLng, maxLat]);
+        const spanPx = Math.hypot(b.x - a.x, b.y - a.y);
+        if (zoom >= 8.2 && members.length <= 16 && spanPx < 36) {
+          const avgLng = members.reduce((s, m) => s + m.lng, 0) / members.length;
+          const avgLat = members.reduce((s, m) => s + m.lat, 0) / members.length;
+          spiderfyMembers(members, avgLng, avgLat);
           return;
         }
 
@@ -4845,6 +5258,11 @@
         pins.forEach((pin, index) => {
           const center = lookupPolresCentroid(pin.polres);
           if (!center) return;
+          const kindIdx = Object.keys(GIS_CENTROID_LAYERS).indexOf(kind);
+          const kindCount = Object.keys(GIS_CENTROID_LAYERS).length;
+          const ring = 0.022;
+          const ang = -Math.PI / 2 + (2 * Math.PI * Math.max(0, kindIdx)) / Math.max(1, kindCount);
+          const latRad = center[1] * Math.PI / 180;
           const kota = prettyPolresLabel(pin.polres);
           const meta = GIS_KIND[kind] || GIS_KIND.kota;
           points.push({
@@ -4853,8 +5271,8 @@
             kota,
             polres: pin.polres,
             mapPolda: mapPoldaFromKompulir(pin.polda),
-            lat: center[1],
-            lng: center[0],
+            lat: center[1] + Math.sin(ang) * ring,
+            lng: center[0] + (Math.cos(ang) * ring) / Math.max(0.35, Math.cos(latRad)),
             title: meta.label + " · " + kota,
             desc: hudCompact(pin.value) + " " + spec.unit + " di " + kota + " (titik di centroid wilayah Polres, bukan koordinat kejadian).",
             jam: "Sesuai filter peta"
@@ -4999,11 +5417,70 @@
           const next = Math.min((map.getZoom() || 4) + 2.2, 15);
           map.easeTo({ center, zoom: next, duration: 480, essential: true });
         };
-        Promise.resolve(source.getClusterExpansionZoom(clusterId)).then((zoom) => {
+        const spiderfyLeaves = (leaves) => {
+          if (!Array.isArray(leaves) || leaves.length < 2) return false;
+          let minLng = 180, maxLng = -180, minLat = 90, maxLat = -90;
+          leaves.forEach((leaf) => {
+            const c = leaf.geometry && leaf.geometry.coordinates;
+            if (!c) return;
+            if (c[0] < minLng) minLng = c[0];
+            if (c[0] > maxLng) maxLng = c[0];
+            if (c[1] < minLat) minLat = c[1];
+            if (c[1] > maxLat) maxLat = c[1];
+          });
+          const a = map.project([minLng, minLat]);
+          const b = map.project([maxLng, maxLat]);
+          if (Math.hypot(b.x - a.x, b.y - a.y) >= 28) return false;
+          clearCoordSpiderMarkers();
+          const origin = map.project(center);
+          const n = leaves.length;
+          const radius = 34 + Math.min(24, n * 3);
+          leaves.forEach((leaf, i) => {
+            const props = leaf.properties || {};
+            const ang = -Math.PI / 2 + (2 * Math.PI * i) / n;
+            const ll = map.unproject([origin.x + Math.cos(ang) * radius, origin.y + Math.sin(ang) * radius]);
+            const el = document.createElement("button");
+            el.type = "button";
+            el.className = "arsy-spider-pin";
+            el.title = props.title || props.kind || "Titik";
+            el.innerHTML = "<img alt=\"\" src=\"" + esc((gisPinIcon((GIS_KIND[props.kind] || GIS_KIND.kota).color, false, props.kind) || {}).url || "") + "\">";
+            el.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              openPoint({
+                id: props.id || "",
+                gisKind: props.kind,
+                title: props.title || (GIS_KIND[props.kind] || {}).label || "Titik",
+                desc: props.desc || "",
+                kota: props.kota || "",
+                lat: ll.lat,
+                lng: ll.lng,
+                jam: props.status || "Koordinat real",
+                photo: GIS_PHOTO[props.kind]
+              }, null);
+            });
+            const marker = new window.maplibregl.Marker({ element: el, anchor: "bottom" })
+              .setLngLat(ll)
+              .addTo(map);
+            coordSpiderMarkers.push(marker);
+          });
+          return true;
+        };
+        const leavesFn = source.getClusterLeaves || source.getLeaves;
+        const afterZoom = (zoom) => {
           const current = map.getZoom() || 4;
           const target = Math.max(Number(zoom) || current + 1.8, current + 1.4);
+          if (typeof leavesFn === "function") {
+            Promise.resolve(leavesFn.call(source, clusterId, 20, 0)).then((leaves) => {
+              if (spiderfyLeaves(leaves)) return;
+              map.easeTo({ center, zoom: Math.min(target, 16), duration: 480, essential: true });
+            }).catch(() => {
+              map.easeTo({ center, zoom: Math.min(target, 16), duration: 480, essential: true });
+            });
+            return;
+          }
           map.easeTo({ center, zoom: Math.min(target, 16), duration: 480, essential: true });
-        }).catch(bump);
+        };
+        Promise.resolve(source.getClusterExpansionZoom(clusterId)).then(afterZoom).catch(bump);
       };
       map.on("click", "arsy-coord-pins-cluster", zoomCoordCluster);
       map.on("click", "arsy-coord-pins-halo", zoomCoordCluster);
@@ -5050,9 +5527,16 @@
           visible += 1;
           if (!layerOn) return;
           const meta = GIS_KIND[kind] || GIS_KIND.kota;
+          const kindIdx = Object.keys(GIS_COORD_LAYERS).indexOf(kind);
+          const kindCount = Object.keys(GIS_COORD_LAYERS).length;
+          const ring = kindCount > 1 ? 0.028 : 0;
+          const ang = -Math.PI / 2 + (2 * Math.PI * Math.max(0, kindIdx)) / Math.max(1, kindCount);
+          const latRad = (Number(pin.lat) || 0) * Math.PI / 180;
+          const spreadLng = Number(pin.lng) + (Math.cos(ang) * ring) / Math.max(0.35, Math.cos(latRad));
+          const spreadLat = Number(pin.lat) + Math.sin(ang) * ring;
           features.push({
             type: "Feature",
-            geometry: { type: "Point", coordinates: [pin.lng, pin.lat] },
+            geometry: { type: "Point", coordinates: [spreadLng, spreadLat] },
             properties: {
               id: pin.id,
               kind,
@@ -5066,6 +5550,7 @@
         });
         counts[kind] = visible;
       });
+      clearCoordSpiderMarkers();
       source.setData({ type: "FeatureCollection", features });
     }
 
@@ -5153,8 +5638,11 @@
       const gangguanBox = document.getElementById("gisGangguan");
       if (gangguanBox) {
         gangguanBox.addEventListener("change", () => {
+          const legendOp = document.getElementById("legendLayerOperator");
+          if (legendOp) legendOp.checked = gangguanBox.checked;
           if (!gangguanBox.checked && gisInfoWin) gisInfoWin.remove();
           applyGisScope();
+          paintOperatorReportMarkers();
         });
       }
       document.querySelectorAll("[data-op-tingkat]").forEach((btn) => {
@@ -5449,11 +5937,12 @@
         if (err) err.classList.remove("hidden-section");
         return;
       }
+      const libreHost = document.getElementById("mapLibreHost") || "map";
       map = new window.maplibregl.Map({
-        container: "map",
+        container: libreHost,
         style: buildPro3dStyle(),
-        center: [117.5, -2.2],
-        zoom: 4.55,
+        center: [118.0, -2.5],
+        zoom: 4.2,
         pitch: map3dOn ? map3dTilt : 0,
         bearing: map3dOn ? map3dRot : 0,
         minZoom: 3,
@@ -5463,21 +5952,31 @@
         attributionControl: true
       });
       window._arsyMap = map;
+      const kickResize = () => {
+        try {
+          if (map && typeof map.resize === "function") map.resize();
+        } catch (_) {}
+      };
+      requestAnimationFrame(kickResize);
+      setTimeout(kickResize, 80);
+      setTimeout(kickResize, 400);
       const error = document.getElementById("mapError");
       if (error) error.classList.add("hidden-section");
       const onStyleReady = () => {
         if (mapStyleLoaded) return;
         mapStyleLoaded = true;
         applyMapTheme(mapTheme);
-        applyMap3d();
+        applyMap3d(true);
         paintMapBorders();
         paintGisMarkers();
         if (typeof initLseNewsClusterLayer === "function") initLseNewsClusterLayer();
         applyMapScope();
         applyGisScope();
         if (!session || roleLevel(session) === "nasional") {
+          restoreIndonesiaHomeLayout();
           fitIndonesiaHome(false);
-          setTimeout(() => fitIndonesiaHome(false), 260);
+          setTimeout(() => fitIndonesiaHome(false), 280);
+          setTimeout(() => fitIndonesiaHome(false), 700);
         }
       };
       map.on("style.load", onStyleReady);
@@ -5488,9 +5987,18 @@
       map.on("moveend", () => {
         if (mapBorderReady) layoutScoreBadges();
         scheduleClusterRender();
+        syncMapHomeBtn();
       });
+      let lastOverviewQuiet = null;
       map.on("zoomend", () => {
         scheduleClusterRender();
+        const quiet = mapPolresOverviewQuiet();
+        if (quiet !== lastOverviewQuiet) {
+          lastOverviewQuiet = quiet;
+          paintScoreBadges();
+          paintPolresEmblems();
+          applyGisScope();
+        }
       });
       map.on("resize", () => {
         if (mapBorderReady) scheduleBadgeLayout();
@@ -7228,6 +7736,10 @@
       }
       if (window.innerWidth >= 1180) {
         setNewsFeedOpen(true, true);
+        if (map && mapStyleLoaded && (!session || roleLevel(session) === "nasional")) {
+          const poldaVal = (document.getElementById("mapPolda") || {}).value || "all";
+          if (poldaVal === "all") fitIndonesiaHome(false);
+        }
       }
 
       const topNewsBtn = document.getElementById("newsFeedToggle");
