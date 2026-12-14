@@ -53,7 +53,7 @@
 
           <div id="mapHud">
             <div class="map-hud-left">
-            <aside id="mapIkuCard" class="map-iku-card" aria-label="Ringkasan IKU KAMSEL">
+            <aside id="mapIkuCard" class="map-iku-card is-legend-off" aria-label="Ringkasan IKU KAMSEL">
               <div class="map-iku-head">
                 <div class="map-iku-head-left">
                   <span class="map-iku-bullseye" aria-hidden="true"><i class="fa-solid fa-bullseye"></i></span>
@@ -120,7 +120,7 @@
               </div>
             </aside>
 
-            <div id="mapLegendWrap" class="map-legend-wrap">
+            <div id="mapLegendWrap" class="map-legend-wrap is-folded">
               <div id="mapLegendMenu" class="map-legend-menu" role="menu" aria-label="Pilih warna peta kinerja" aria-hidden="true">
                 <button type="button" data-choro-pillar="aman" class="is-on" role="menuitemradio" aria-checked="true">
                   <i style="background:#3b82f6"></i><span><b>Keamanan</b><small>Risiko Laka</small></span>
@@ -138,7 +138,7 @@
               <div class="map-legend-card" aria-label="Keterangan warna dan jalur peta">
                 <div class="map-legend-bar-head">
                   <span class="map-legend-kicker"><i class="fa-solid fa-map-location-dot"></i> Keterangan Peta</span>
-                  <button type="button" id="mapLegendFold" class="map-legend-fold" aria-expanded="true" title="Sembunyikan atau tampilkan rincian legenda">
+                  <button type="button" id="mapLegendFold" class="map-legend-fold" aria-expanded="false" title="Sembunyikan atau tampilkan rincian legenda">
                     <i class="fa-solid fa-chevron-down"></i>
                   </button>
                 </div>
@@ -150,7 +150,7 @@
                         <label class="map-legend-check">
                           <i class="leg-iku"></i>
                           <span>Kartu IKU</span>
-                          <input type="checkbox" id="legendLayerIku" checked>
+                          <input type="checkbox" id="legendLayerIku">
                         </label>
                       </li>
                       <li>
@@ -243,6 +243,10 @@
               <button type="button" id="map3dToggle" class="map-3d-btn" aria-pressed="false" title="Aktifkan atau matikan tampilan peta 3D">
                 <i class="fa-solid fa-cubes"></i>
                 <span>3D</span>
+              </button>
+              <button type="button" id="ikuCardToggle" class="map-drawer-btn map-iku-btn" aria-expanded="false" title="Buka atau tutup kartu IKU (KAMSEL)">
+                <i class="fa-solid fa-bullseye"></i>
+                <span>IKU</span>
               </button>
               <button type="button" id="newsFeedToggle" class="map-drawer-btn map-news-btn" aria-expanded="false" title="Buka atau tutup panel Berita &amp; Kampanye">
                 <i class="fa-regular fa-newspaper"></i>

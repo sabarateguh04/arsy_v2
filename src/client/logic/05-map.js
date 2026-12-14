@@ -658,18 +658,23 @@
       const wide = window.innerWidth >= 900;
       const drawer = document.getElementById("mapDrawer");
       const news = document.getElementById("newsFeedPanel");
-      const hudLeft = document.querySelector(".map-hud-left");
+      const iku = document.getElementById("mapIkuCard");
+      const legendWrap = document.getElementById("mapLegendWrap");
       const drawerOpen = !!(drawer && drawer.classList.contains("is-open"));
       const newsOpen = !!(news && news.classList.contains("is-open"));
-      let left = wide ? 14 : 8;
-      if (hudLeft && hudLeft.offsetWidth > 0) {
-        left = Math.max(left, Math.round(hudLeft.offsetWidth + 28));
+      const ikuOpen = !!(iku && !iku.classList.contains("is-legend-off") && iku.offsetWidth > 0);
+      const legendOpen = !!(legendWrap && !legendWrap.classList.contains("is-folded") && legendWrap.offsetWidth > 0);
+      let left = wide ? 24 : 10;
+      if (ikuOpen) {
+        left = Math.max(left, Math.round(iku.offsetWidth + 28));
+      } else if (legendOpen) {
+        left = Math.max(left, Math.round(legendWrap.offsetWidth + 24));
       }
       return {
-        top: wide ? 70 : 52,
-        bottom: wide ? 150 : 118,
+        top: wide ? 68 : 50,
+        bottom: wide ? 148 : 116,
         left,
-        right: !wide ? 20 : (drawerOpen ? 392 : (newsOpen ? 328 : 52))
+        right: !wide ? 20 : (drawerOpen ? 392 : (newsOpen ? 336 : 62))
       };
     }
 
@@ -702,7 +707,7 @@
           pitch,
           bearing,
           duration: animate ? 700 : 0,
-          maxZoom: 5.05,
+          maxZoom: 5.65,
           essential: true
         });
         return;
@@ -720,8 +725,9 @@
       if (typeof setMapDrawer === "function") setMapDrawer(false, true);
       map3dOn = false;
       applyMap3d(true);
+      if (typeof setIkuCardOpen === "function") setIkuCardOpen(false, true);
       if (typeof setNewsFeedOpen === "function") {
-        setNewsFeedOpen(window.innerWidth >= 1180, true);
+        setNewsFeedOpen(false, true);
       }
     }
 
@@ -815,6 +821,19 @@
       return closedPad;
     }
 
+    function mapFocusLeftPad(closedPad) {
+      if (window.innerWidth < 900) return 24;
+      const iku = document.getElementById("mapIkuCard");
+      const legendWrap = document.getElementById("mapLegendWrap");
+      if (iku && !iku.classList.contains("is-legend-off") && iku.offsetWidth > 0) {
+        return Math.round(iku.offsetWidth + 28);
+      }
+      if (legendWrap && !legendWrap.classList.contains("is-folded") && legendWrap.offsetWidth > 0) {
+        return Math.round(legendWrap.offsetWidth + 24);
+      }
+      return closedPad;
+    }
+
     function fitPoldaGeo(name, polresName) {
       const pGeo = buildPolresVoronoiGeo();
       if (polresName && typeof polresName === "string" && polresName !== "all" && pGeo && map && window.maplibregl) {
@@ -823,14 +842,14 @@
           const pBounds = new window.maplibregl.LngLatBounds();
           walkMapCoords(pf.geometry.coordinates, pBounds);
           if (!pBounds.isEmpty()) {
-      const rightPad = mapFocusRightPad(400, 392, 88);
-      const leftPad = window.innerWidth >= 900 ? 225 : 44;
-      map.fitBounds(pBounds, {
-              padding: { top: 112, right: rightPad, bottom: 162, left: leftPad },
+            const rightPad = mapFocusRightPad(400, 392, 88);
+            const leftPad = mapFocusLeftPad(52);
+            map.fitBounds(pBounds, {
+              padding: { top: 108, right: rightPad, bottom: 196, left: leftPad },
               pitch: map3dOn ? 28 : 0,
               bearing: map3dOn ? -6 : 0,
               duration: 900,
-              maxZoom: 12.6
+              maxZoom: 12.2
             });
             return true;
           }
@@ -843,13 +862,13 @@
           metroFeatures.forEach((mf) => walkMapCoords(mf.geometry.coordinates, mBounds));
           if (!mBounds.isEmpty()) {
             const rightPad = mapFocusRightPad(400, 392, 88);
-            const leftPad = window.innerWidth >= 900 ? 225 : 44;
+            const leftPad = mapFocusLeftPad(52);
             map.fitBounds(mBounds, {
-              padding: { top: 114, right: rightPad, bottom: 162, left: leftPad },
+              padding: { top: 108, right: rightPad, bottom: 196, left: leftPad },
               pitch: map3dOn ? Math.max(36, map3dTilt) : 0,
               bearing: map3dOn ? map3dRot : 0,
               duration: 950,
-              maxZoom: 10.6
+              maxZoom: 10.2
             });
             return true;
           }
@@ -863,10 +882,11 @@
       walkMapCoords(feature.geometry.coordinates, bounds);
       if (bounds.isEmpty()) return false;
       const rightPad = mapFocusRightPad(400, 392, 88);
+      const leftPad = mapFocusLeftPad(52);
       const span = Math.max(bounds.getEast() - bounds.getWest(), bounds.getNorth() - bounds.getSouth());
-      const targetMaxZoom = polresName ? 11.4 : (span < 0.8 ? 10.5 : (span < 2.0 ? 9.2 : 8.2));
+      const targetMaxZoom = polresName ? 11.4 : (span < 0.8 ? 9.6 : (span < 2.0 ? 8.5 : 7.6));
       map.fitBounds(bounds, {
-        padding: { top: 96, right: rightPad, bottom: 136, left: 210 },
+        padding: { top: 96, right: rightPad, bottom: 196, left: leftPad },
         pitch: map3dOn ? Math.max(38, map3dTilt) : 0,
         bearing: map3dOn ? map3dRot : 0,
         duration: 950,
@@ -2351,10 +2371,40 @@
       });
     }
 
-    function syncLegendOverlayToggles() {
+    function setIkuCardOpen(open, silentRefit) {
       const iku = document.getElementById("mapIkuCard");
-      if (iku) iku.classList.toggle("is-legend-off", !legendLayerOn("legendLayerIku"));
+      const btn = document.getElementById("ikuCardToggle");
+      const cb = document.getElementById("legendLayerIku");
+      if (iku) iku.classList.toggle("is-legend-off", !open);
+      if (cb) cb.checked = !!open;
+      if (btn) {
+        btn.classList.toggle("is-on", !!open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      if (!silentRefit && map && mapStyleLoaded && (!session || roleLevel(session) === "nasional")) {
+        const poldaVal = (document.getElementById("mapPolda") || {}).value || "all";
+        if (poldaVal === "all") fitIndonesiaHome(true);
+      }
+      if (typeof scheduleBadgeLayout === "function") {
+        scheduleBadgeLayout();
+        setTimeout(scheduleBadgeLayout, 220);
+      }
+    }
+
+    function syncLegendOverlayToggles() {
+      const ikuOn = legendLayerOn("legendLayerIku");
+      const iku = document.getElementById("mapIkuCard");
+      const btn = document.getElementById("ikuCardToggle");
+      if (iku) iku.classList.toggle("is-legend-off", !ikuOn);
+      if (btn) {
+        btn.classList.toggle("is-on", ikuOn);
+        btn.setAttribute("aria-expanded", ikuOn ? "true" : "false");
+      }
       if (typeof paintScoreBadges === "function") paintScoreBadges();
+      if (map && mapStyleLoaded && (!session || roleLevel(session) === "nasional")) {
+        const poldaVal = (document.getElementById("mapPolda") || {}).value || "all";
+        if (poldaVal === "all") fitIndonesiaHome(true);
+      }
     }
 
     function paintScoreBadges() {
@@ -2393,8 +2443,6 @@
             isSelected: false
           });
         });
-      } else if (selPolres === "all" && map.getZoom() < 9.4) {
-        return;
       } else {
         const pGeo = buildPolresVoronoiGeo();
         if (!pGeo || !pGeo.features) return;
@@ -2931,8 +2979,9 @@
         cancelAnimationFrame(hudAnimRafs[id]);
         delete hudAnimRafs[id];
       }
-      if (reduced || prev === null || Math.abs(prev - target) < 0.0005) {
+      if (reduced || prev === null || Math.abs(prev - target) < 0.0005 || hudDec(prev, digits) === hudDec(target, digits)) {
         hudAnimVals[id] = target;
+        node.classList.remove("is-tick");
         node.textContent = hudDec(target, digits) + suf;
         return;
       }
@@ -2952,6 +3001,7 @@
         } else {
           hudAnimVals[id] = target;
           node.textContent = hudDec(target, digits) + suf;
+          node.classList.remove("is-tick");
           delete hudAnimRafs[id];
         }
       };
@@ -3063,7 +3113,7 @@
 
     function ensureMapHudLive(scope) {
       const key = mapHudFilterKey(scope);
-      if (key === mapHudLiveKey && mapHudLive && mapHudLive.ok) return;
+      if (key === mapHudLiveKey) return;
       if (key === mapHudLivePending) return;
       mapHudLivePending = key;
       const req = ++mapHudLiveReq;
@@ -3883,6 +3933,10 @@
           if (wrap) {
             const folded = wrap.classList.toggle("is-folded");
             if (foldBtn) foldBtn.setAttribute("aria-expanded", folded ? "false" : "true");
+            if (map && mapStyleLoaded && (!session || roleLevel(session) === "nasional")) {
+              const poldaVal = (document.getElementById("mapPolda") || {}).value || "all";
+              if (poldaVal === "all") fitIndonesiaHome(true);
+            }
           }
           return;
         }
@@ -4619,10 +4673,7 @@
     }
 
     function mapPolresOverviewQuiet() {
-      if (!map || typeof map.getZoom !== "function") return false;
-      const polda = (document.getElementById("mapPolda") || {}).value || "all";
-      const polres = (document.getElementById("mapPolres") || {}).value || "all";
-      return polda !== "all" && polres === "all" && map.getZoom() < 9.4;
+      return false;
     }
 
     function dataPrimaryMapLayersOn() {
@@ -5985,7 +6036,11 @@
         if (mapBorderReady) scheduleBadgeLayout();
       });
       map.on("moveend", () => {
-        if (mapBorderReady) layoutScoreBadges();
+        if (mapBorderReady) {
+          const pVal = (document.getElementById("mapPolda") || {}).value || "all";
+          if (pVal !== "all" && !scoreBadgeNodes.length) paintScoreBadges();
+          else layoutScoreBadges();
+        }
         scheduleClusterRender();
         syncMapHomeBtn();
       });
@@ -7734,12 +7789,17 @@
       if (!lseRefreshTimer) {
         lseRefreshTimer = setInterval(() => loadLseNewsFeed(false), 300000);
       }
-      if (window.innerWidth >= 1180) {
-        setNewsFeedOpen(true, true);
-        if (map && mapStyleLoaded && (!session || roleLevel(session) === "nasional")) {
-          const poldaVal = (document.getElementById("mapPolda") || {}).value || "all";
-          if (poldaVal === "all") fitIndonesiaHome(false);
-        }
+      // Default clean map: keep IKU & Berita cards hidden on initial load
+      setIkuCardOpen(false, true);
+      setNewsFeedOpen(false, true);
+
+      const topIkuBtn = document.getElementById("ikuCardToggle");
+      if (topIkuBtn) {
+        topIkuBtn.addEventListener("click", () => {
+          const iku = document.getElementById("mapIkuCard");
+          const isCurrentlyOpen = Boolean(iku && !iku.classList.contains("is-legend-off"));
+          setIkuCardOpen(!isCurrentlyOpen);
+        });
       }
 
       const topNewsBtn = document.getElementById("newsFeedToggle");
