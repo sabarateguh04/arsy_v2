@@ -150,10 +150,50 @@ const EXTRA_PLACES = [
   { polda: "Riau", polres: "Bengkalis", aliases: ["bengkalis", "duri"], lng: 102.1167, lat: 1.4833 },
   { polda: "Riau", polres: "Pelalawan", aliases: ["pelalawan"], lng: 101.8569, lat: 0.4028 },
   { polda: "Sumatera Utara", polres: "Deli Serdang", aliases: ["deli serdang", "kualanamu"], lng: 98.8764, lat: 3.5500 },
+  { polda: "Sumatera Utara", polres: "Labuhanbatu", aliases: ["labuhanbatu", "labuhan batu", "rantauprapat", "rantau prapat", "labuhanbatu utara", "labuhanbatu selatan", "labura", "labusel"], lng: 99.8300, lat: 2.1000 },
+  { polda: "Sumatera Utara", polres: "Karo", aliases: ["kabupaten karo", "tanah karo", "kabanjahe", "berastagi"], lng: 98.4900, lat: 3.1000 },
+  { polda: "Sumatera Utara", polres: "Serdang Bedagai", aliases: ["serdang bedagai", "sergai", "sei rampah"], lng: 99.1300, lat: 3.4700 },
+  { polda: "Sumatera Utara", polres: "Batu Bara", aliases: ["batu bara", "batubara", "lima puluh"], lng: 99.5300, lat: 3.2100 },
+  { polda: "Sumatera Utara", polres: "Mandailing Natal", aliases: ["mandailing natal", "madina", "panyabungan"], lng: 99.5600, lat: 0.8500 },
+  { polda: "Sumatera Utara", polres: "Tapanuli Selatan", aliases: ["tapanuli selatan", "tapsel", "padangsidimpuan"], lng: 99.2700, lat: 1.3800 },
+  { polda: "Sumatera Utara", polres: "Tapanuli Utara", aliases: ["tapanuli utara", "taput", "tarutung"], lng: 98.9700, lat: 2.0200 },
+  { polda: "Sumatera Utara", polres: "Nias", aliases: ["pulau nias", "gunungsitoli", "nias"], lng: 97.6200, lat: 1.2800 },
   { polda: "Sumatera Utara", polres: "Toba", aliases: ["kabupaten toba", "toba", "balige"], lng: 99.0644, lat: 2.3333 },
   { polda: "Sumatera Utara", polres: "Simalungun", aliases: ["simalungun", "parapat"], lng: 98.9380, lat: 2.9500 },
   { polda: "Sumatera Utara", polres: "Langkat", aliases: ["langkat", "stabat"], lng: 98.4500, lat: 3.7500 },
   { polda: "Sumatera Utara", polres: "Asahan", aliases: ["asahan", "kisaran"], lng: 99.6158, lat: 2.9845 },
+  { polda: "Sumatera Barat", polres: "Agam", aliases: ["kabupaten agam", "lubuk basung"], lng: 100.0300, lat: -0.3200 },
+  { polda: "Sumatera Barat", polres: "Tanah Datar", aliases: ["tanah datar", "batusangkar"], lng: 100.5900, lat: -0.4500 },
+  { polda: "Sumatera Barat", polres: "Pesisir Selatan", aliases: ["pesisir selatan", "painan"], lng: 100.5700, lat: -1.3500 },
+  { polda: "Riau", polres: "Indragiri Hulu", aliases: ["indragiri hulu", "inhu", "rengat"], lng: 102.5500, lat: -0.3800 },
+  { polda: "Riau", polres: "Indragiri Hilir", aliases: ["indragiri hilir", "inhil", "tembilahan"], lng: 103.1600, lat: -0.3200 },
+  { polda: "Riau", polres: "Rokan Hulu", aliases: ["rokan hulu", "rohul", "pasir pengaraian"], lng: 100.3100, lat: 0.8500 },
+  { polda: "Riau", polres: "Rokan Hilir", aliases: ["rokan hilir", "rohil", "bagansiapiapi"], lng: 100.8100, lat: 2.1600 },
+  { polda: "Sumatera Selatan", polres: "Banyuasin", aliases: ["banyuasin", "pangkalan balai"], lng: 104.3800, lat: -2.8800 },
+  { polda: "Sumatera Selatan", polres: "Musi Banyuasin", aliases: ["musi banyuasin", "muba", "sekayu"], lng: 103.8400, lat: -2.8900 },
+  { polda: "Sumatera Selatan", polres: "Ogan Komering Ilir", aliases: ["ogan komering ilir", "kayuagung"], lng: 104.8400, lat: -3.3900 },
+  { polda: "Sumatera Selatan", polres: "Muara Enim", aliases: ["muara enim"], lng: 103.7800, lat: -3.6500 },
+  { polda: "Sumatera Selatan", polres: "Lahat", aliases: ["kabupaten lahat", "lahat"], lng: 103.5400, lat: -3.7900 },
+  { polda: "Lampung", polres: "Lampung Selatan", aliases: ["lampung selatan", "bakauheni", "kalianda"], lng: 105.5900, lat: -5.7300 },
+  { polda: "Lampung", polres: "Lampung Tengah", aliases: ["lampung tengah", "gunung sugih"], lng: 105.2200, lat: -4.9700 },
+  { polda: "Lampung", polres: "Lampung Timur", aliases: ["lampung timur", "sukadana"], lng: 105.5500, lat: -5.0700 },
+  { polda: "Lampung", polres: "Lampung Utara", aliases: ["lampung utara", "kotabumi"], lng: 104.8800, lat: -4.8200 },
+  { polda: "Banten", polres: "Pandeglang", aliases: ["pandeglang"], lng: 106.1000, lat: -6.3100 },
+  { polda: "Banten", polres: "Lebak", aliases: ["lebak", "rangkasbitung"], lng: 106.2500, lat: -6.3600 },
+  { polda: "Kalimantan Barat", polres: "Kubu Raya", aliases: ["kubu raya"], lng: 109.4000, lat: -0.1500 },
+  { polda: "Kalimantan Barat", polres: "Ketapang", aliases: ["kabupaten ketapang"], lng: 109.9800, lat: -1.8300 },
+  { polda: "Kalimantan Barat", polres: "Sambas", aliases: ["sambas"], lng: 109.3000, lat: 1.3600 },
+  { polda: "Kalimantan Barat", polres: "Sintang", aliases: ["sintang"], lng: 111.4900, lat: 0.0700 },
+  { polda: "Kalimantan Tengah", polres: "Kotawaringin Timur", aliases: ["kotawaringin timur", "sampit"], lng: 112.9500, lat: -2.5300 },
+  { polda: "Kalimantan Tengah", polres: "Kotawaringin Barat", aliases: ["kotawaringin barat", "pangkalan bun"], lng: 111.6200, lat: -2.6800 },
+  { polda: "Kalimantan Timur", polres: "Kutai Timur", aliases: ["kutai timur", "sangatta"], lng: 117.5300, lat: 0.5000 },
+  { polda: "Kalimantan Timur", polres: "Berau", aliases: ["berau", "tanjung redeb"], lng: 117.4900, lat: 2.1500 },
+  { polda: "Nusa Tenggara Barat", polres: "Lombok Barat", aliases: ["lombok barat", "gerung"], lng: 116.1200, lat: -8.6800 },
+  { polda: "Nusa Tenggara Barat", polres: "Lombok Tengah", aliases: ["lombok tengah", "praya", "mandalika"], lng: 116.2700, lat: -8.7000 },
+  { polda: "Nusa Tenggara Barat", polres: "Lombok Timur", aliases: ["lombok timur", "selong"], lng: 116.5300, lat: -8.6500 },
+  { polda: "Nusa Tenggara Timur", polres: "Manggarai Barat", aliases: ["manggarai barat", "labuan bajo"], lng: 119.8800, lat: -8.4900 },
+  { polda: "Nusa Tenggara Timur", polres: "Sikka", aliases: ["sikka", "maumere"], lng: 122.2100, lat: -8.6200 },
+  { polda: "Papua", polres: "Biak Numfor", aliases: ["biak numfor", "biak"], lng: 136.0800, lat: -1.1700 },
   { polda: "Sulawesi Selatan", polres: "Takalar", aliases: ["takalar", "polrestakalar", "satlantaspolrestakalar"], lng: 119.4424, lat: -5.4244 },
   { polda: "Sulawesi Selatan", polres: "Gowa", aliases: ["gowa", "sungguminasa"], lng: 119.4550, lat: -5.2072 },
   { polda: "Sulawesi Selatan", polres: "Maros", aliases: ["maros"], lng: 119.5720, lat: -5.0056 },
@@ -371,35 +411,21 @@ function poldaDisplayLabel(polda) {
   return polda === "Jakarta Raya" ? "Polda Metro Jaya" : "Polda " + polda;
 }
 
-function resolveMentionGeo(mention) {
-  const idx = buildGeoIndex();
-  const candidates = [];
+function stripLeadingDateline(text) {
+  return String(text || "")
+    // Strip Indonesian news agency datelines e.g. "MEDAN (Waspada.id): ", "JAKARTA, KOMPAS.com - ", "SURABAYA - "
+    .replace(/^\s*[A-Z][A-Z\s.,-]{2,28}\s*\([^)]{2,48}\)\s*[:–—-]\s*/, "")
+    .replace(/^\s*[A-Z][A-Z\s]{2,24}\s*,\s*[A-Za-z0-9._-]{2,32}\s*[:–—-]\s*/, "")
+    .replace(/^\s*[A-Z][A-Z\s]{2,20}\s*[–—-]\s*/, "");
+}
 
-  // 1. Structured LSE geo fields first (highest trust)
-  if (mention && mention.primary_regency_name) candidates.push(mention.primary_regency_name);
-  if (mention && mention.primary_province_name) candidates.push(mention.primary_province_name);
-  if (mention && mention.event_location) candidates.push(mention.event_location);
-  if (Array.isArray(mention && mention.mentioned_locations)) {
-    mention.mentioned_locations.forEach((loc) => {
-      if (typeof loc === "string") candidates.push(loc);
-      else if (loc && loc.name) candidates.push(loc.name);
-    });
-  }
-  if (mention && mention.publisher_location) candidates.push(mention.publisher_location);
+function matchGeoInText(idx, rawText, jitter) {
+  const norm = " " + normalizeText(rawText) + " ";
+  if (norm.trim().length < 3) return null;
 
-  // 2. Source / author / title / excerpt fallback
-  if (mention && mention.source_name) candidates.push(mention.source_name);
-  if (mention && mention.author_name) candidates.push(mention.author_name);
-  if (mention && mention.title) candidates.push(mention.title);
-  if (mention && mention.content_excerpt) candidates.push(mention.content_excerpt);
-
-  const combinedNorm = " " + normalizeText(candidates.join(" ")) + " ";
-  const jitter = deterministicJitter(mention && mention.id, 0.035);
-
-  // First try matching Polres (city/regency) — gives BOTH polda and polres + precise coords
   for (let i = 0; i < idx.polresEntries.length; i += 1) {
     const entry = idx.polresEntries[i];
-    if (hasWholePhrase(combinedNorm, entry.aliasNorm)) {
+    if (hasWholePhrase(norm, entry.aliasNorm)) {
       return {
         polda: entry.polda,
         poldaLabel: poldaDisplayLabel(entry.polda),
@@ -411,10 +437,9 @@ function resolveMentionGeo(mention) {
     }
   }
 
-  // Next try matching Polda (province)
   for (let i = 0; i < idx.poldaEntries.length; i += 1) {
     const entry = idx.poldaEntries[i];
-    if (hasWholePhrase(combinedNorm, entry.aliasNorm)) {
+    if (hasWholePhrase(norm, entry.aliasNorm)) {
       return {
         polda: entry.polda,
         poldaLabel: poldaDisplayLabel(entry.polda),
@@ -424,6 +449,54 @@ function resolveMentionGeo(mention) {
         lat: Number((entry.lat + jitter.dLat * 2.4).toFixed(5))
       };
     }
+  }
+  return null;
+}
+
+function resolveMentionGeo(mention) {
+  const idx = buildGeoIndex();
+  const jitter = deterministicJitter(mention && mention.id, 0.025);
+
+  // Tier 1: Title (headline almost always names the actual event location, not the publisher city)
+  if (mention && mention.title) {
+    const hit = matchGeoInText(idx, mention.title, jitter);
+    if (hit) return hit;
+  }
+
+  // Tier 2: Structured LSE geo fields
+  const structured = [];
+  if (mention && mention.primary_regency_name) structured.push(mention.primary_regency_name);
+  if (mention && mention.event_location) structured.push(mention.event_location);
+  if (mention && mention.primary_province_name) structured.push(mention.primary_province_name);
+  if (Array.isArray(mention && mention.mentioned_locations)) {
+    mention.mentioned_locations.forEach((loc) => {
+      if (typeof loc === "string") structured.push(loc);
+      else if (loc && loc.name) structured.push(loc.name);
+    });
+  }
+  if (structured.length) {
+    const hit = matchGeoInText(idx, structured.join(" "), jitter);
+    if (hit) return hit;
+  }
+
+  // Tier 3: Source / Author name (e.g. "YouTube (Polres Kepulauan Sitaro)", "YouTube (Polres Jakbar)")
+  const sourceParts = [mention && mention.source_name, mention && mention.author_name].filter(Boolean);
+  if (sourceParts.length) {
+    const hit = matchGeoInText(idx, sourceParts.join(" "), jitter);
+    if (hit) return hit;
+  }
+
+  // Tier 4: Excerpt with leading publisher dateline stripped (e.g. removes "MEDAN (Waspada.id):")
+  if (mention && mention.content_excerpt) {
+    const cleanedExcerpt = stripLeadingDateline(mention.content_excerpt);
+    const hit = matchGeoInText(idx, cleanedExcerpt, jitter);
+    if (hit) return hit;
+  }
+
+  // Tier 5: Publisher location last resort
+  if (mention && mention.publisher_location) {
+    const hit = matchGeoInText(idx, mention.publisher_location, jitter);
+    if (hit) return hit;
   }
 
   return {
