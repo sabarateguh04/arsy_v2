@@ -45,6 +45,73 @@
           </form>
 
           <div id="mapHud">
+            <aside id="mapIkuCard" class="map-iku-card" aria-label="Ringkasan IKU KAMSEL">
+              <div class="map-iku-head">
+                <div class="map-iku-head-left">
+                  <span class="map-iku-bullseye" aria-hidden="true"><i class="fa-solid fa-bullseye"></i></span>
+                  <div class="min-w-0">
+                    <h3>IKU (KAMSEL)</h3>
+                    <p>Berdasarkan Renstra Polri 2025–2029</p>
+                  </div>
+                </div>
+                <div class="map-iku-head-actions">
+                  <button type="button" class="map-iku-info" data-iku-help="map-iku" title="Penjelasan data &amp; rumus IKU (KAMSEL)" aria-label="Penjelasan data dan rumus IKU">
+                    <i class="fa-solid fa-question"></i>
+                  </button>
+                  <button type="button" id="mapIkuCollapseBtn" class="map-iku-info" aria-expanded="true" title="Ringkas atau bentangkan kartu IKU">
+                    <i class="fa-solid fa-chevron-up"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="map-iku-body">
+                <div class="map-iku-list">
+                  <div class="map-iku-row">
+                    <span class="map-iku-num">1</span>
+                    <span class="map-iku-ic"><i class="fa-solid fa-shield-halved"></i></span>
+                    <div class="map-iku-label">Road Safety Index (RSI)</div>
+                    <div class="map-iku-metric">
+                      <strong id="mapIkuRsiVal">3,70</strong>
+                      <span><i class="fa-solid fa-caret-up"></i> <em id="mapIkuRsiDelta">+5,7% dari 2025</em></span>
+                    </div>
+                  </div>
+
+                  <div class="map-iku-row">
+                    <span class="map-iku-num">2</span>
+                    <span class="map-iku-ic"><i class="fa-solid fa-bullhorn"></i></span>
+                    <div class="map-iku-label">Realisasi Penyampaian Informasi Budaya Tertib Lalu Lintas</div>
+                    <div class="map-iku-metric">
+                      <strong id="mapIkuEduVal">78,40%</strong>
+                      <span><i class="fa-solid fa-caret-up"></i> <em id="mapIkuEduDelta">+6,2% dari 2025</em></span>
+                    </div>
+                  </div>
+
+                  <div class="map-iku-row">
+                    <span class="map-iku-num">3</span>
+                    <span class="map-iku-ic"><i class="fa-solid fa-users"></i></span>
+                    <div class="map-iku-label">Rasio Interaksi Masyarakat terhadap Konten Edukasi Media Sosial</div>
+                    <div class="map-iku-metric">
+                      <strong id="mapIkuFbVal">72,41%</strong>
+                      <span><i class="fa-solid fa-caret-up"></i> <em id="mapIkuFbDelta">+10,7% dari 2025</em></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="map-iku-target">
+                  <span class="map-iku-target-ic" aria-hidden="true"><i class="fa-solid fa-bullseye"></i></span>
+                  <div class="min-w-0">
+                    <strong id="mapIkuTargetYear">Target IKU (KAMSEL) 2026</strong>
+                    <p>RSI: <b id="mapIkuTargetRsi">3,70</b> <span>|</span> Inf. Budaya: <b id="mapIkuTargetEdu">78,40%</b> <span>|</span> Interaksi: <b id="mapIkuTargetFb">72,41%</b></p>
+                  </div>
+                </div>
+
+                <button type="button" id="mapIkuDetailBtn" class="map-iku-cta">
+                  <span>Lihat Detail IKU</span>
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+              </div>
+            </aside>
+
             <div class="map-tools">
               <div class="map-theme-switch" role="group" aria-label="Gaya peta">
                 <button type="button" data-map-theme="light">Terang</button>
@@ -786,6 +853,9 @@
                 </div>
                 <div class="nf-head-actions">
                   <button type="button" id="nfToggleAll" class="nf-all-btn">Lihat Semua <i class="fa-solid fa-arrow-right"></i></button>
+                  <button type="button" class="nf-close-btn" data-iku-help="news-feed" aria-label="Penjelasan sumber data Berita dan Kampanye" title="Penjelasan sumber data Berita &amp; Kampanye">
+                    <i class="fa-solid fa-question"></i>
+                  </button>
                   <button type="button" id="nfCloseBtn" class="nf-close-btn" aria-label="Tutup panel Berita &amp; Kampanye" title="Sembunyikan panel">
                     <i class="fa-solid fa-xmark"></i>
                   </button>

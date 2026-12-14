@@ -219,7 +219,7 @@
 
     function switchOperatorView(viewId) {
       if (session && viewId !== "viewProfile" && viewId !== "viewConstruction" && viewId !== "viewMaster" && viewId !== "viewKompulir" && viewId !== "viewDokumen" && viewId !== "viewPrimer" && !canOpen(viewId)) return;
-      const live = viewId === "viewMap" || viewId === "viewKeselamatan" || viewId === "viewKeamanan" || viewId === "viewKetertiban" || viewId === "viewKelancaran" || viewId === "viewProfile" || viewId === "viewUsers" || viewId === "viewMenuAdmin" || viewId === "viewPublicAdmin" || viewId === "viewSurvey" || viewId === "viewMaster" || viewId === "viewKompulir" || viewId === "viewDokumen" || viewId === "viewPrimer";
+      const live = viewId === "viewMap" || viewId === "viewIku" || viewId === "viewKeselamatan" || viewId === "viewKeamanan" || viewId === "viewKetertiban" || viewId === "viewKelancaran" || viewId === "viewProfile" || viewId === "viewUsers" || viewId === "viewMenuAdmin" || viewId === "viewPublicAdmin" || viewId === "viewSurvey" || viewId === "viewMaster" || viewId === "viewKompulir" || viewId === "viewDokumen" || viewId === "viewPrimer";
       const shown = live ? viewId : "viewConstruction";
       activeView = viewId;
       document.querySelectorAll("[data-view]").forEach((section) => {
@@ -287,6 +287,7 @@
       if (viewId === "viewKeselamatan") renderSafeMap();
       if (viewId === "viewKetertiban" && typeof paintKetertiban === "function") paintKetertiban();
       if (viewId === "viewKelancaran" && typeof paintKelancaran === "function") paintKelancaran();
+      if (viewId === "viewIku" && typeof paintIkuPage === "function") paintIkuPage();
       paintMenu("");
 
       closeSidebar();

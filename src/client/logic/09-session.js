@@ -423,6 +423,7 @@ if (mapFilters) {
     if (event.target && event.target.id === "mapPolda") fillMapPolres();
     if (typeof syncKinerjaPanelToFilter === "function") syncKinerjaPanelToFilter(event.target && event.target.id);
     if (typeof syncLseNewsToFilter === "function") syncLseNewsToFilter(event.target && event.target.id);
+    if (typeof paintIkuMapCard === "function") paintIkuMapCard();
     if (typeof flyMapToFilter === "function") flyMapToFilter();
     if (event.target && typeof paintMapFilterCombo === "function") paintMapFilterCombo(event.target);
     if (typeof syncSafeFiltersFromMap === "function") syncSafeFiltersFromMap();

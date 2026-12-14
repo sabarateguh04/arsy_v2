@@ -25,9 +25,14 @@ const ENV_DEFAULTS = {
   KOMPULIR_PG_NAME: "sm_master_data",
   KOMPULIR_PG_SCHEMA: "sm_master_data",
   LSE_API_BASE_URL: "https://lse.djalu.co.id/api/v1",
+  LSE_WEB_URL: "https://lse.djalu.co.id",
   LSE_API_KEY: "",
+  LSE_SSO_SECRET: "",
   LSE_PROJECT_ID: "fc873a1e-5307-47fd-9967-1094d92cbde0",
-  LSE_CACHE_TTL_MS: "180000"
+  LSE_CACHE_TTL_MS: "180000",
+  SM_CONNECT_BASE_URL: "http://127.0.0.1:8200",
+  SM_CONNECT_API_KEY: "",
+  IKU_CACHE_TTL_MS: "300000"
 };
 
 const MYSQL_ALIASES = {

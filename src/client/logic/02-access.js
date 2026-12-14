@@ -49,9 +49,9 @@
           if (item.key === "mobile") {
             grants[role][item.key] = true;
           } else if (role === "Eksekutif 1") grants[role][item.key] = (item.group !== "Data Master" && item.key !== "aktifitas") || item.key === "dokumen";
-          else if (role === "Eksekutif 2") grants[role][item.key] = ["viewMap", "viewKeselamatan", "viewKetertiban", "viewKelancaran", "dokumen"].includes(item.key) || item.group === "Data Sekunder";
-          else if (role === "Eksekutif 3") grants[role][item.key] = ["viewMap", "viewKeselamatan", "viewKeamanan", "dokumen"].includes(item.key);
-          else if (role === "Operator") grants[role][item.key] = item.key === "viewMap" || item.key === "viewKeselamatan" || item.key === "dokumen";
+          else if (role === "Eksekutif 2") grants[role][item.key] = ["viewMap", "viewIku", "viewKeselamatan", "viewKetertiban", "viewKelancaran", "dokumen"].includes(item.key) || item.group === "Data Sekunder";
+          else if (role === "Eksekutif 3") grants[role][item.key] = ["viewMap", "viewIku", "viewKeselamatan", "viewKeamanan", "dokumen"].includes(item.key);
+          else if (role === "Operator") grants[role][item.key] = item.key === "viewMap" || item.key === "viewIku" || item.key === "viewKeselamatan" || item.key === "dokumen";
           else grants[role][item.key] = false;
         });
       });
@@ -69,7 +69,10 @@
       });
       // Data Gangguan list accessible by all roles (Operator adds/inputs; Exec 1/2/3 monitor scoped list)
       Object.keys(defaults).forEach((role) => {
-        if (defaults[role]) defaults[role].mobile = true;
+        if (defaults[role]) {
+          defaults[role].mobile = true;
+          if (defaults[role].viewIku === undefined) defaults[role].viewIku = true;
+        }
       });
       menuGrants = defaults;
     }

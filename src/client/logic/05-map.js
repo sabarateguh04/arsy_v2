@@ -6450,6 +6450,7 @@
     let lseRefreshTimer = null;
     let lseClusterReady = false;
     let lseActiveNewsId = "";
+    let tickerCatsExpanded = false;
 
     function faIconClass(icon) {
       const raw = String(icon || "fa-newspaper").trim();
@@ -6639,26 +6640,28 @@
         initLseNewsClusterLayer();
         return;
       }
-      const items = getScopedNewsItems(nfCat, false);
+      // Keep default map clean: ONLY display a news pin when the user clicks a news item from the Berita card/ticker
       const features = [];
-      items.forEach((item) => {
-        if (!item || !Number.isFinite(Number(item.lat)) || !Number.isFinite(Number(item.lng))) return;
-        features.push({
-          type: "Feature",
-          geometry: {
-            type: "Point",
-            coordinates: [Number(item.lng), Number(item.lat)]
-          },
-          properties: {
-            id: String(item.id),
-            title: String(item.title || ""),
-            cat: String(item.cat || ""),
-            polda: String(item.polda || ""),
-            polres: String(item.polres || ""),
-            location: String(item.locationLabel || "")
-          }
-        });
-      });
+      if (lseActiveNewsId) {
+        const activeItem = newsFeedItems.find((row) => String(row && row.id) === String(lseActiveNewsId));
+        if (activeItem && Number.isFinite(Number(activeItem.lat)) && Number.isFinite(Number(activeItem.lng))) {
+          features.push({
+            type: "Feature",
+            geometry: {
+              type: "Point",
+              coordinates: [Number(activeItem.lng), Number(activeItem.lat)]
+            },
+            properties: {
+              id: String(activeItem.id),
+              title: String(activeItem.title || ""),
+              cat: String(activeItem.cat || ""),
+              polda: String(activeItem.polda || ""),
+              polres: String(activeItem.polres || ""),
+              location: String(activeItem.locationLabel || "")
+            }
+          });
+        }
+      }
       const src = map.getSource("lse-news-source");
       if (src && typeof src.setData === "function") {
         src.setData({ type: "FeatureCollection", features });
@@ -6671,9 +6674,7 @@
     function focusMapOnNewsItem(item) {
       if (!item) return;
       lseActiveNewsId = String(item.id || "");
-      if (map && mapStyleLoaded && map.getLayer("lse-news-point-ring")) {
-        map.setFilter("lse-news-point-ring", ["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], lseActiveNewsId]]);
-      }
+      updateLseNewsMapCluster();
       const lat = Number(item.lat);
       const lng = Number(item.lng);
       if (map && Number.isFinite(lat) && Number.isFinite(lng)) {
@@ -6684,6 +6685,48 @@
           duration: 950,
           essential: true
         });
+      }
+    }
+
+    async function openLseViaSso() {
+      const btn = document.getElementById("nfToggleAll");
+      const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
+      if (btn && btn.dataset.ssoLoading === "1") return;
+      if (btn) {
+        btn.dataset.ssoLoading = "1";
+        btn.innerHTML = (isEn ? "Opening LSE..." : "Membuka LSE...") + " <i class=\"fa-solid fa-spinner fa-spin\"></i>";
+      }
+      const popup = window.open("about:blank", "_blank");
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (typeof sessionToken === "string" && sessionToken) {
+          headers.Authorization = "Bearer " + sessionToken;
+        }
+        const res = await fetch("/api/lse/sso", {
+          method: "POST",
+          credentials: "same-origin",
+          headers,
+          body: JSON.stringify({ return_url: window.location.origin })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.handoff_url) {
+          if (popup && !popup.closed) popup.close();
+          window.alert(data.error || (isEn ? "Failed to open LSE via SSO." : "Gagal membuka LSE melalui SSO."));
+          return;
+        }
+        if (popup && !popup.closed) {
+          popup.location.href = data.handoff_url;
+        } else {
+          window.location.href = data.handoff_url;
+        }
+      } catch (err) {
+        if (popup && !popup.closed) popup.close();
+        window.alert(isEn ? "Unable to reach LSE SSO service." : "Tidak dapat terhubung ke layanan SSO LSE.");
+      } finally {
+        if (btn) {
+          delete btn.dataset.ssoLoading;
+          btn.innerHTML = (isEn ? "View All" : "Lihat Semua") + " <i class=\"fa-solid fa-arrow-right\"></i>";
+        }
       }
     }
 
@@ -6716,8 +6759,22 @@
         }).join("");
       }
       const tickerCatsEl = document.getElementById("irsmmTickerCats");
+      const tickerWrapEl = tickerCatsEl ? tickerCatsEl.closest(".irsmm-ticker-cats-wrap") : null;
+      if (tickerWrapEl) {
+        tickerWrapEl.classList.toggle("is-expanded", tickerCatsExpanded);
+      }
       if (tickerCatsEl) {
-        tickerCatsEl.innerHTML = newsFeedTabs.map((tab) => {
+        let tabsToShow = newsFeedTabs;
+        if (!tickerCatsExpanded) {
+          const allTab = newsFeedTabs.find((t) => t.key === "all") || newsFeedTabs[0];
+          const newestItem = scopedAll[0] || newsFeedItems[0];
+          const newestKey = newestItem && newestItem.cat;
+          const activeOrLatestKey = irsmmCat !== "all" ? irsmmCat : newestKey;
+          const singleKwTab = newsFeedTabs.find((t) => t.key !== "all" && t.key === activeOrLatestKey)
+            || newsFeedTabs.find((t) => t.key !== "all");
+          tabsToShow = [allTab, singleKwTab].filter(Boolean);
+        }
+        tickerCatsEl.innerHTML = tabsToShow.map((tab) => {
           const on = irsmmCat === tab.key;
           const label = isEn && tab.tickerLabelEn ? tab.tickerLabelEn : (tab.tickerLabel || tab.label);
           return "<button type=\"button\" data-irsmm-cat=\"" + esc(tab.key) + "\" class=\"" + (on ? "is-on" : "") + "\">"
@@ -6971,7 +7028,7 @@
       const hero = irsmmLoc(items[safeIdx]);
       const heroPhoto = hero.photo || ARSY_NEWS_FALLBACK_IMG;
       const others = items.filter((row) => row.id !== hero.id).map(irsmmLoc);
-      const shown = nfExpanded ? others.slice(0, 30) : others.slice(0, 4);
+      const shown = others.slice(0, 12);
 
       heroEl.dataset.irsmmId = hero.id;
       heroEl.innerHTML = ""
@@ -7009,11 +7066,10 @@
       }).join("");
 
       const allBtn = document.getElementById("nfToggleAll");
-      if (allBtn) {
-        allBtn.classList.toggle("is-expanded", nfExpanded);
-        allBtn.innerHTML = nfExpanded
-          ? (isEn ? "Collapse" : "Ringkas") + " <i class=\"fa-solid fa-chevron-up\"></i>"
-          : (isEn ? "View All" : "Lihat Semua") + " <i class=\"fa-solid fa-arrow-right\"></i>";
+      if (allBtn && allBtn.dataset.ssoLoading !== "1") {
+        allBtn.classList.remove("is-expanded");
+        allBtn.title = isEn ? "Open all Arsy mentions in LSE via SSO" : "Buka semua berita proyek Arsy di LSE (SSO)";
+        allBtn.innerHTML = (isEn ? "View All" : "Lihat Semua") + " <i class=\"fa-solid fa-arrow-right\"></i>";
       }
     }
 
@@ -7067,8 +7123,12 @@
       const items = list.slice(0, 25).map(irsmmLoc);
       const buildChunk = () => items.map((item) => {
         const chipTone = item.badgeTone || "info";
+        const dateHtml = item.date
+          ? "<span class=\"irsmm-date\"><i class=\"fa-regular fa-calendar\"></i>" + esc(item.date) + "</span>"
+          : "";
         return "<button type=\"button\" class=\"irsmm-item\" data-irsmm-id=\"" + esc(item.id) + "\" title=\"" + (isEn ? "Click to read brief" : "Klik untuk baca ringkasan berita") + "\">"
           + "<span class=\"irsmm-chip is-" + esc(chipTone) + "\"><i class=\"" + esc(faIconClass(item.icon)) + "\"></i>" + esc(item.chip) + "</span>"
+          + dateHtml
           + "<span class=\"irsmm-fmt\"><i class=\"" + esc(faIconClass(item.fmtIcon)) + "\"></i>" + esc(item.format) + "</span>"
           + "<span class=\"irsmm-headline\">" + esc(item.title) + "</span>"
           + "</button><span class=\"irsmm-sep\" aria-hidden=\"true\"></span>";
@@ -7149,6 +7209,10 @@
       const pop = document.getElementById("irsmmPopover");
       if (pop) pop.classList.add("hidden-section");
       irsmmActivePopId = null;
+      if (lseActiveNewsId) {
+        lseActiveNewsId = "";
+        updateLseNewsMapCluster();
+      }
     }
 
     function initIrsmmTicker() {
@@ -7182,7 +7246,12 @@
         }
         const catBtn = event.target.closest("[data-irsmm-cat]");
         if (catBtn) {
-          selectNewsKeywordTab(catBtn.getAttribute("data-irsmm-cat") || "all", { fromFooter: true });
+          const clickedCat = catBtn.getAttribute("data-irsmm-cat") || "all";
+          if (clickedCat === "all") {
+            tickerCatsExpanded = !tickerCatsExpanded;
+            renderNewsKeywordTabs();
+          }
+          selectNewsKeywordTab(clickedCat, { fromFooter: true });
           return;
         }
         if (event.target.closest("#irsmmCatsPrev")) {
@@ -7230,8 +7299,7 @@
               renderNewsFeedPanel();
               return;
             }
-            nfExpanded = !nfExpanded;
-            renderNewsFeedPanel();
+            openLseViaSso();
             return;
           }
           if (event.target.closest("#nfHeroNext")) {

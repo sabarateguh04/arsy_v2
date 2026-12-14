@@ -8,6 +8,7 @@ const publicContent = require("../publicContent");
 const documents = require("../documents");
 const reportStore = require("../reports");
 const lse = require("../lse");
+const iku = require("../iku");
 
 const router = express.Router();
 const TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp", "image/gif": "gif" };
@@ -395,6 +396,34 @@ async function handleLseBerita(req, res) {
 router.get("/lse/berita", handleLseBerita);
 router.get("/lse/mentions", handleLseBerita);
 
+router.post("/lse/sso", async (req, res) => {
+  const session = requireUser(req, res);
+  if (!session) return;
+  try {
+    let fullUser = null;
+    try {
+      fullUser = await users.currentPublicUser(req);
+    } catch (_) {
+      fullUser = null;
+    }
+    const ssoUser = {
+      id: (fullUser && fullUser.id) || session.id,
+      email: (fullUser && fullUser.email) || (String(session.id || "arsy_user").replace(/[^a-z0-9._-]+/gi, "_") + "@arsy.id"),
+      name: (fullUser && fullUser.name) || session.role || "Pengguna ARSY",
+      role: (fullUser && fullUser.role) || session.role || "Eksekutif 1"
+    };
+    const originHeader = req.get("origin") || (req.protocol + "://" + req.get("host"));
+    const returnUrl = text((req.body && req.body.return_url) || originHeader, 500);
+    const result = await lse.createLseSsoHandoff(ssoUser, returnUrl);
+    res.json(result);
+  } catch (error) {
+    res.status((error && error.status) || 502).json({
+      ok: false,
+      error: (error && error.message) || "Gagal membuka sesi SSO ke LSE."
+    });
+  }
+});
+
 router.put("/public", async (req, res) => {
   if (!requireAdmin(req, res)) return;
   try {
@@ -684,6 +713,20 @@ router.delete("/documents/:id", async (req, res) => {
     res.json({ ok: true });
   } catch (error) {
     res.status(500).json({ error: "Dokumen belum terhapus." });
+  }
+});
+
+router.get("/iku", async (req, res) => {
+  try {
+    const data = await iku.getIkuData({
+      tahun: req.query.tahun || req.query.year,
+      bulan: req.query.bulan || req.query.month,
+      polda: req.query.polda,
+      polres: req.query.polres,
+    });
+    res.json(data);
+  } catch (error) {
+    res.status(502).json({ ok: false, error: error.message || "Gagal memuat data IKU dari SM-Connect." });
   }
 });
 
