@@ -1,4 +1,5 @@
 const express = require("express");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const store = require("../store");
@@ -74,6 +75,17 @@ function requireAdmin(req, res) {
     return null;
   }
   return session;
+}
+
+function hasValidSmConnectKey(req) {
+  const expected = String(process.env.SM_CONNECT_API_KEY || "").trim();
+  const provided = String(req.get("x-sm-connect-key") || req.get("x-api-key") || "").trim();
+  if (!expected || !provided || expected.length !== provided.length) return false;
+  try {
+    return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(provided));
+  } catch (_e) {
+    return false;
+  }
 }
 
 function requireUser(req, res) {
@@ -639,7 +651,7 @@ router.post("/ai-chat/send", async (req, res) => {
 });
 
 router.get("/documents", async (req, res) => {
-  if (!requireUser(req, res)) return;
+  if (!hasValidSmConnectKey(req) && !requireUser(req, res)) return;
   try {
     res.json(await documents.list());
   } catch (error) {
