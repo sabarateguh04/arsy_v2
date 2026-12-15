@@ -587,6 +587,7 @@
         lng: row.lng,
         photo: row.photo || GIS_PHOTO[row.kind] || "/img/stock/d82d11e8105e.jpg",
         jam: row.jam || "Pantauan 24 jam",
+        gisCount: Number(row.count) > 0 ? Number(row.count) : 1,
         waktu: row.waktu || "16 Nov 2026",
         penyebab: row.desc,
         ruas: row.ruas || "Kota",
@@ -665,16 +666,17 @@
       const ikuOpen = !!(iku && !iku.classList.contains("is-legend-off") && iku.offsetWidth > 0);
       const legendOpen = !!(legendWrap && !legendWrap.classList.contains("is-folded") && legendWrap.offsetWidth > 0);
       let left = wide ? 24 : 10;
-      if (ikuOpen) {
-        left = Math.max(left, Math.round(iku.offsetWidth + 28));
-      } else if (legendOpen) {
-        left = Math.max(left, Math.round(legendWrap.offsetWidth + 24));
+      if (legendOpen) left = Math.max(left, Math.round(legendWrap.offsetWidth + 28));
+      const sideGap = window.innerWidth > 1100 ? 44 : 0;
+      let right = !wide ? 20 : (drawerOpen ? 392 + sideGap : (newsOpen ? 336 + sideGap : 62));
+      if (wide && ikuOpen && !drawerOpen && !newsOpen) {
+        right = Math.max(right, Math.round(iku.offsetWidth + 86));
       }
       return {
         top: wide ? 68 : 50,
         bottom: wide ? 148 : 116,
         left,
-        right: !wide ? 20 : (drawerOpen ? 392 : (newsOpen ? 336 : 62))
+        right
       };
     }
 
@@ -816,20 +818,21 @@
       if (window.innerWidth < 900) return 36;
       const drawer = document.getElementById("mapDrawer");
       const news = document.getElementById("newsFeedPanel");
-      if (drawer && drawer.classList.contains("is-open")) return drawerPad;
-      if (news && news.classList.contains("is-open")) return newsPad;
+      const sideGap = window.innerWidth > 1100 ? 44 : 0;
+      if (drawer && drawer.classList.contains("is-open")) return drawerPad + sideGap;
+      if (news && news.classList.contains("is-open")) return newsPad + sideGap;
+      const iku = document.getElementById("mapIkuCard");
+      if (iku && !iku.classList.contains("is-legend-off") && !iku.classList.contains("is-collapsed") && iku.offsetWidth > 0) {
+        return Math.max(closedPad, Math.round(iku.offsetWidth + 86));
+      }
       return closedPad;
     }
 
     function mapFocusLeftPad(closedPad) {
       if (window.innerWidth < 900) return 24;
-      const iku = document.getElementById("mapIkuCard");
       const legendWrap = document.getElementById("mapLegendWrap");
-      if (iku && !iku.classList.contains("is-legend-off") && iku.offsetWidth > 0) {
-        return Math.round(iku.offsetWidth + 28);
-      }
       if (legendWrap && !legendWrap.classList.contains("is-folded") && legendWrap.offsetWidth > 0) {
-        return Math.round(legendWrap.offsetWidth + 24);
+        return Math.round(legendWrap.offsetWidth + 28);
       }
       return closedPad;
     }
@@ -1034,8 +1037,21 @@
       const head = polresName
         ? esc(polresName) + " <small style=\"font-weight:600;opacity:.75\">· " + esc(mapBorderLabel(name)) + "</small>"
         : esc(mapBorderLabel(name));
+      let rankText = "";
+      if (polresName && typeof buildPolresVoronoiGeo === "function") {
+        const geo = buildPolresVoronoiGeo();
+        const ranked = (geo && geo.features ? geo.features : [])
+          .filter((feature) => feature.properties && feature.properties.polda === name)
+          .map((feature) => ({
+            polres: feature.properties.polres,
+            value: polresPillarEval(pillar, name, feature.properties.polres, scope.yearFactor).value
+          }))
+          .sort((a, b) => (b.value || 0) - (a.value || 0));
+        const rank = ranked.findIndex((row) => row.polres === polresName);
+        if (rank >= 0) rankText = " · Peringkat " + (rank + 1) + "/" + ranked.length;
+      }
       tip.innerHTML = "<strong>" + head + "</strong>"
-        + "<span>" + esc(meta.label) + ": " + esc(cur.valText) + " (" + esc(cur.status) + ") · " + esc(others.slice(0, 2).join(" · ")) + "</span>";
+        + "<span>" + esc(meta.label) + ": " + esc(cur.valText) + " (" + esc(cur.status) + ")" + rankText + " · " + esc(others.slice(0, 2).join(" · ")) + "</span>";
       tip.classList.add("is-on");
       const box = host.getBoundingClientRect();
       let left = domEvent.clientX - box.left + 14;
@@ -1254,6 +1270,27 @@
       if (typeof paintMapCorridors === "function") paintMapCorridors();
     }
 
+    function legendColorStops(pillar, polresView) {
+      if (pillar === "tertib") {
+        return polresView
+          ? [["#10b981", "Aman", "≤ 55"], ["#84cc16", "Waspada", "55 – 70"], ["#f59e0b", "Siaga", "70 – 85"], ["#e11d48", "Rawan", "> 85"]]
+          : [["#10b981", "Baik", "≤ 55"], ["#f59e0b", "Sedang", "55 – 70"], ["#f97316", "Tinggi", "70 – 85"], ["#e11d48", "Tinggi", "≥ 85"]];
+      }
+      if (pillar === "selamat") {
+        return polresView
+          ? [["#10b981", "Aman", "< 10"], ["#84cc16", "Waspada", "10 – 15"], ["#f59e0b", "Siaga", "15 – 24"], ["#e11d48", "Rawan", "≥ 24"]]
+          : [["#10b981", "Terkendali", "< 10"], ["#f59e0b", "Waspada", "10 – 15"], ["#f97316", "Kritis", "15 – 25"], ["#e11d48", "Kritis", "≥ 25"]];
+      }
+      if (pillar === "lancar") {
+        return polresView
+          ? [["#10b981", "Aman", "≤ 0,120"], ["#84cc16", "Waspada", "0,120 – 0,200"], ["#f59e0b", "Siaga", "0,200 – 0,270"], ["#e11d48", "Rawan", "> 0,270"]]
+          : [["#10b981", "Lancar", "≤ 0,120"], ["#38bdf8", "Sedang", "0,120 – 0,200"], ["#f59e0b", "Padat", "0,200 – 0,270"], ["#e11d48", "Padat", "> 0,270"]];
+      }
+      return polresView
+        ? [["#10b981", "Aman", "≤ 1,80"], ["#84cc16", "Waspada", "1,80 – 3,40"], ["#f59e0b", "Siaga", "3,40 – 5,00"], ["#e11d48", "Rawan", "≥ 5,00"]]
+        : [["#10b981", "Aman", "≤ 1,50"], ["#84cc16", "Sedang", "1,50 – 3,00"], ["#f59e0b", "Sedang", "3,00 – 4,50"], ["#e11d48", "Rawan", "≥ 4,50"]];
+    }
+
     function syncMapLegendUi() {
       const pillar = MAP_PILLAR_META[hudRankPillar] ? hudRankPillar : "aman";
       const meta = MAP_PILLAR_META[pillar];
@@ -1324,6 +1361,11 @@
         banner.classList.add("is-flash");
       }
       syncSlidingPill(document.querySelector(".drawer-rank-pills"));
+      const scale = document.getElementById("mapLegendScale");
+      if (scale) {
+        const stops = legendColorStops(pillar, curPolda !== "all");
+        scale.innerHTML = stops.map((row) => "<li><i style=\"background:" + row[0] + "\"></i><b>" + esc(row[1]) + "</b><span>" + esc(row[2]) + "</span></li>").join("");
+      }
     }
 
     function closeLegendMenu() {
@@ -1518,35 +1560,65 @@
       return null;
     }
 
-    function loadRealPolresGeo() {
-      if (realPolresGeoMap || realPolresLoading) return;
-      realPolresLoading = true;
-      fetch("img/sample/indonesia-polres.json")
-        .then((r) => (r.ok ? r.json() : null))
+    let officialPolresGeo = null;
+    let officialPolresLoading = false;
+
+    function loadOfficialWilayahGeo() {
+      if (officialPolresGeo || officialPolresLoading) return;
+      officialPolresLoading = true;
+      fetch("img/wilayah/polres.geojson")
+        .then((response) => (response.ok ? response.json() : null))
         .then((data) => {
+          officialPolresLoading = false;
           if (!data || !Array.isArray(data.features)) return;
-          const dict = {};
-          data.features.forEach((f) => {
-            if (f && f.properties && f.properties.polres && f.geometry) {
-              dict[f.properties.polres] = f.geometry;
-            }
-          });
-          indexRealPolresGeo(dict);
-          polresCentroidIndex = null;
+          officialPolresGeo = data;
           rawPolresCacheKey = "";
           rawPolresGeo = null;
-          if (typeof syncGisFromLive === "function") syncGisFromLive(true);
+          polresCentroidIndex = null;
           if (map && mapStyleLoaded && mapBorderReady) {
             styleMapBorders();
             const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
             const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
-            if (selPolda !== "all") {
-              fitPoldaGeo(selPolda, selPolres !== "all" ? selPolres : "");
-            }
+            if (selPolda !== "all") fitPoldaGeo(selPolda, selPolres !== "all" ? selPolres : "");
           }
+          if (typeof syncGisFromLive === "function") syncGisFromLive(true);
         })
-        .catch(() => { /* fallback to Voronoi */ });
+        .catch(() => { officialPolresLoading = false; });
     }
+
+    function buildPolresVoronoiGeo() {
+      loadOfficialWilayahGeo();
+      const count = officialPolresGeo && officialPolresGeo.features ? officialPolresGeo.features.length : 0;
+      const cacheKey = "official:" + count + ":" + liveWilayahStamp();
+      if (rawPolresGeo && rawPolresCacheKey === cacheKey) return rawPolresGeo;
+      const labels = {};
+      if (typeof livePoldaList === "function") {
+        livePoldaList().forEach((polda) => {
+          (polda.polres || []).forEach((row) => {
+            if (row && row.id) labels[polda.key + "|" + row.id] = row.label || row.name;
+          });
+        });
+      }
+      const features = count ? officialPolresGeo.features.map((feature) => {
+        const props = feature.properties || {};
+        const live = labels[props.polda + "|" + props.polresId];
+        return {
+          type: "Feature",
+          properties: {
+            polda: props.polda,
+            polres: live || props.polres,
+            polresId: props.polresId,
+            code: props.code || ""
+          },
+          geometry: feature.geometry
+        };
+      }) : [];
+      rawPolresGeo = { type: "FeatureCollection", features };
+      rawPolresCacheKey = cacheKey;
+      return rawPolresGeo;
+    }
+
+
 
     function ringSignedArea(ring) {
       let s = 0;
@@ -1626,25 +1698,62 @@
 
     let polresCentroidIndex = null;
 
+    function barePolresKey(name) {
+      return normalizePolresKey(name)
+        .replace(/^(KAB\.|KOTA)\s+/, "")
+        .replace(/\s+KOTA$/, "")
+        .trim();
+    }
+
     function rebuildPolresCentroidIndex() {
       const index = {};
+      const remember = (name, center, preferBare) => {
+        if (!name || !center) return;
+        const key = normalizePolresKey(name);
+        const bare = barePolresKey(name);
+        if (key && !index[key]) index[key] = center;
+        if (bare && (preferBare || !index[bare])) index[bare] = center;
+      };
       Object.keys(POLRES_COORDS).forEach((name) => {
-        index[normalizePolresKey(name)] = POLRES_COORDS[name];
+        remember(name, POLRES_COORDS[name], true);
       });
       if (realPolresGeoMap) {
         Object.keys(realPolresGeoMap).forEach((name) => {
-          const key = normalizePolresKey(name);
-          if (index[key]) return;
           const center = geometryCentroidLngLat(realPolresGeoMap[name]);
-          if (center) index[key] = center;
+          remember(name, center, !/\bKOTA\b/.test(normalizePolresKey(name)));
+        });
+      }
+      const official = buildPolresVoronoiGeo();
+      if (official && official.features) {
+        official.features.forEach((feature) => {
+          const props = feature.properties || {};
+          const center = geoFeatureCentroid(feature.geometry) || geometryCentroidLngLat(feature.geometry);
+          if (!center) return;
+          const preferBare = !/\bKOTA\b/.test(normalizePolresKey(props.polres));
+          remember(props.polres, center, preferBare);
+          if (props.polda && props.polres) remember(props.polda + "|" + props.polres, center, false);
         });
       }
       polresCentroidIndex = index;
     }
 
-    function lookupPolresCentroid(polres) {
+    function lookupPolresCentroid(polres, poldaName) {
       if (!polresCentroidIndex) rebuildPolresCentroidIndex();
-      return polresCentroidIndex[normalizePolresKey(polres)] || null;
+      const key = normalizePolresKey(polres);
+      const bare = barePolresKey(polres);
+      const scoped = poldaName ? normalizePolresKey(poldaName) + "|" + key : "";
+      return (scoped && polresCentroidIndex[scoped])
+        || polresCentroidIndex[key]
+        || (bare && polresCentroidIndex[bare])
+        || null;
+    }
+
+    function lookupPoldaCentroid(poldaName) {
+      const geo = rawPoldaGeo || (typeof safeGeo !== "undefined" ? safeGeo : null);
+      if (!geo || !geo.features || !poldaName) return null;
+      const feature = geo.features.find((row) => row.properties && row.properties.name === poldaName);
+      if (!feature) return null;
+      return geoFeatureCentroid(feature.geometry);
     }
 
     function buildPolresSpotlightMask(feature) {
@@ -1688,123 +1797,7 @@
       return ring;
     }
 
-    function buildPolresVoronoiGeo() {
-      loadRealPolresGeo();
-      const kotaCount = (typeof masterCatalog !== "undefined" && masterCatalog && Array.isArray(masterCatalog.kota)) ? masterCatalog.kota.length : 0;
-      const realCount = realPolresGeoMap ? Object.keys(realPolresGeoMap).length : 0;
-      const cacheKey = (rawPoldaGeo && rawPoldaGeo.features ? rawPoldaGeo.features.length : 0) + ":" + kotaCount + ":" + realCount + ":" + liveWilayahStamp();
-      if (rawPolresGeo && rawPolresCacheKey === cacheKey) return rawPolresGeo;
-      if (!rawPoldaGeo || !rawPoldaGeo.features) return null;
-      const features = [];
-      const METRO_ENVELOPE = [
-        [106.51, -6.08], [106.66, -6.06], [106.79, -6.09], [106.92, -6.08],
-        [107.09, -6.12], [107.11, -6.31], [107.01, -6.43], [106.89, -6.47],
-        [106.74, -6.46], [106.61, -6.37], [106.51, -6.24], [106.51, -6.08]
-      ];
-      const pushPolresFeature = (polda, polres, geometry) => {
-        if (!geometry) return;
-        features.push({
-          type: "Feature",
-          properties: { polda, polres },
-          geometry
-        });
-      };
-      const seedForName = (name) => {
-        const geom = lookupRealPolresGeom(name);
-        const fromGeom = geom ? geometryCentroidLngLat(geom) : null;
-        return fromGeom || lookupPolresCentroid(name) || POLRES_COORDS[name] || null;
-      };
-      rawPoldaGeo.features.forEach((f) => {
-        const polda = f.properties ? f.properties.name : "";
-        if (!polda || !f.geometry) return;
-        const listed = typeof polresNamesFor === "function" ? polresNamesFor(polda) : [];
-        const names = (listed.length ? listed : (polda === "Jakarta Raya" && typeof METRO_KOTA !== "undefined" ? METRO_KOTA.slice() : [polda]))
-          .filter((n, i, arr) => n && arr.indexOf(n) === i);
-        const matchedGeom = names.map((name) => ({ name, geom: lookupRealPolresGeom(name) }));
-        const allHaveGeom = names.length > 1 && matchedGeom.every((row) => !!row.geom);
-        if (allHaveGeom) {
-          matchedGeom.forEach((row) => pushPolresFeature(polda, row.name, row.geom));
-          return;
-        }
-        const outerRings = polda === "Jakarta Raya"
-          ? [METRO_ENVELOPE]
-          : (f.geometry.type === "Polygon"
-            ? [f.geometry.coordinates[0]]
-            : (f.geometry.type === "MultiPolygon" ? f.geometry.coordinates.map((p) => p[0]) : []));
-        if (!outerRings.length) return;
-        if (names.length === 1) {
-          pushPolresFeature(polda, names[0], lookupRealPolresGeom(names[0]) || f.geometry);
-          return;
-        }
-        const seeds = [];
-        const seedNames = [];
-        names.forEach((n) => {
-          const seed = seedForName(n);
-          if (!seed) return;
-          seeds.push(seed);
-          seedNames.push(n);
-        });
-        names.forEach((n) => {
-          if (seedNames.includes(n)) return;
-          const ring = outerRings[0];
-          if (!ring || ring.length < 3) return;
-          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-          ring.forEach((p) => {
-            if (p[0] < minX) minX = p[0];
-            if (p[0] > maxX) maxX = p[0];
-            if (p[1] < minY) minY = p[1];
-            if (p[1] > maxY) maxY = p[1];
-          });
-          const i = seedNames.length + 1;
-          seeds.push([
-            minX + ((i * 0.37) % 1) * (maxX - minX),
-            minY + ((i * 0.61) % 1) * (maxY - minY)
-          ]);
-          seedNames.push(n);
-        });
-        if (seeds.length < 2) {
-          pushPolresFeature(polda, names[0], lookupRealPolresGeom(names[0]) || f.geometry);
-          return;
-        }
-        for (let i = 0; i < seeds.length; i += 1) {
-          const si = seeds[i];
-          const polys = [];
-          outerRings.forEach((rawRing) => {
-            let poly = rawRing.length > 1 && rawRing[0][0] === rawRing[rawRing.length - 1][0] && rawRing[0][1] === rawRing[rawRing.length - 1][1]
-              ? rawRing.slice(0, -1)
-              : rawRing.slice();
-            for (let j = 0; j < seeds.length; j += 1) {
-              if (i === j || poly.length < 3) continue;
-              const sj = seeds[j];
-              const mx = (si[0] + sj[0]) * 0.5;
-              const my = (si[1] + sj[1]) * 0.5;
-              poly = clipRingHalfPlane(poly, mx, my, sj[0] - si[0], sj[1] - si[1]);
-            }
-            if (poly.length >= 3 && ringAreaAbs(poly) > 1e-5) {
-              poly.push(poly[0]);
-              polys.push([poly]);
-            }
-          });
-          if (polys.length) {
-            features.push({
-              type: "Feature",
-              properties: { polda, polres: seedNames[i] },
-              geometry: { type: "MultiPolygon", coordinates: polys }
-            });
-          } else {
-            // Fallback local territory circle right at the real city GPS coordinate
-            features.push({
-              type: "Feature",
-              properties: { polda, polres: seedNames[i] },
-              geometry: { type: "MultiPolygon", coordinates: [[makeCirclePoly(si[0], si[1], 0.08, 0.08, 12)]] }
-            });
-          }
-        }
-      });
-      rawPolresGeo = { type: "FeatureCollection", features };
-      rawPolresCacheKey = cacheKey;
-      return rawPolresGeo;
-    }
+
 
     let scoreBadgeMarkers = [];
 
@@ -2085,9 +2078,9 @@
         const r = filters.getBoundingClientRect();
         if (r.height > 0) top = Math.max(top, r.bottom - cr.top + 10);
       }
-      const hudLeft = document.querySelector(".map-hud-left");
-      if (hudLeft) {
-        const r = hudLeft.getBoundingClientRect();
+      const legendOpen = document.getElementById("mapLegendWrap");
+      if (legendOpen && !legendOpen.classList.contains("is-folded")) {
+        const r = legendOpen.getBoundingClientRect();
         if (r.width > 40 && r.height > 40) {
           left = Math.max(left, r.right - cr.left + 12);
         }
@@ -2125,6 +2118,15 @@
       if (zoomStack) {
         const r = zoomStack.getBoundingClientRect();
         if (r.width > 0 && r.left - cr.left > 240) {
+          right = Math.min(right, r.left - cr.left - 12);
+        }
+      }
+      const ikuCard = document.getElementById("mapIkuCard");
+      const hud = document.getElementById("mapHud");
+      const ikuCovered = hud && (hud.classList.contains("has-news-open") || hud.classList.contains("has-drawer-open"));
+      if (ikuCard && !ikuCovered && !ikuCard.classList.contains("is-legend-off") && !ikuCard.classList.contains("is-collapsed")) {
+        const r = ikuCard.getBoundingClientRect();
+        if (r.width > 40 && r.height > 40 && r.left - cr.left > 180) {
           right = Math.min(right, r.left - cr.left - 12);
         }
       }
@@ -2212,6 +2214,26 @@
           clampBox(b);
         });
       } else if (isPoldaView) {
+        const placed = [];
+        const padX = 3;
+        const padY = 2;
+        boxes.forEach((b) => {
+          if (b.ax < -80 || b.ax > safe.width + 80 || b.ay < -80 || b.ay > safe.height + 80) {
+            b.visible = false;
+            return;
+          }
+          b.x = b.ax;
+          b.y = b.ay;
+          clampBox(b);
+          for (let n = 0; n < 6; n += 1) {
+            const hit = placed.find((p) => Math.abs(p.x - b.x) < (p.w + b.w) * 0.5 + padX && Math.abs(p.y - b.y) < (p.h + b.h) * 0.5 + padY);
+            if (!hit) break;
+            b.y += b.ay >= hit.y ? hit.h * 0.62 : -hit.h * 0.62;
+            clampBox(b);
+          }
+          placed.push(b);
+        });
+      } else if (false && isPoldaView) {
         // Pass 1: Pre-spread slightly along compass direction from group center so dense urban clusters (Jabodetabek) fan out naturally
         let gx = 0, gy = 0;
         boxes.forEach((b) => { gx += b.ax; gy += b.ay; });
@@ -2348,7 +2370,7 @@
         b.node.el.style.transform = "translate3d(" + tx + "px," + ty + "px,0)";
         const dist = Math.hypot(b.x - b.ax, b.y - b.ay);
         const anchorInView = b.ax >= 4 && b.ax <= safe.width - 4 && b.ay >= 4 && b.ay <= safe.height - 4;
-        if ((isPoldaView || isSinglePolres) && dist > 10 && anchorInView) {
+        if (false && (isPoldaView || isSinglePolres) && dist > 10 && anchorInView) {
           const hw = b.w * 0.5;
           const hh = b.h * 0.5;
           const ex = Math.max(b.x - hw, Math.min(b.x + hw, b.ax));
@@ -2476,6 +2498,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "arsy-score-badge" + (it.isPolres ? " is-polres" : "") + (it.isSelected ? " is-selected" : "");
+        btn.style.setProperty("--badge-fill", it.fill || "#38bdf8");
         btn.title = (it.isPolres ? it.polres + " · " : "") + mapBorderLabel(it.polda) + " (" + MAP_PILLAR_META[hudRankPillar].label + ": " + it.valText + ") · Klik untuk info kinerja";
         btn.innerHTML = "<i style=\"background:" + it.fill + "\"></i><span>" + esc(it.label) + "</span><strong>" + esc(it.valText) + "</strong>";
         btn.addEventListener("click", (ev) => {
@@ -2622,7 +2645,11 @@
       if (pSrc && pData) pSrc.setData(pData);
       const mSrc = map.getSource("arsy-polres-mask");
       if (mSrc) {
-        const target = isSinglePolres && pData && pData.features && pData.features.length ? pData.features[0] : null;
+        const polresTarget = isSinglePolres && pData && pData.features && pData.features.length ? pData.features[0] : null;
+        const poldaTarget = !isSinglePolres && selPolda !== "all" && data && data.features
+          ? data.features.find((row) => row.properties && row.properties.name === selPolda)
+          : null;
+        const target = polresTarget || poldaTarget || null;
         mSrc.setData(target ? buildPolresSpotlightMask(target) : { type: "FeatureCollection", features: [] });
       }
       const vis = choroOn ? "visible" : "none";
@@ -2630,7 +2657,7 @@
       const hideOuterPolda = isSinglePolres || selPolda === "Jakarta Raya";
 
       if (map.getLayer("arsy-polres-mask")) {
-        map.setLayoutProperty("arsy-polres-mask", "visibility", choroOn && isSinglePolres ? "visible" : "none");
+        map.setLayoutProperty("arsy-polres-mask", "visibility", choroOn && selPolda !== "all" ? "visible" : "none");
         map.setPaintProperty("arsy-polres-mask", "fill-color", mapTheme === "dark" || mapTheme === "satellite" ? "#020617" : "#0f172a");
         map.setPaintProperty("arsy-polres-mask", "fill-opacity", mapTheme === "dark" ? 0.44 : (mapTheme === "satellite" ? 0.36 : 0.2));
       }
@@ -2639,7 +2666,13 @@
         map.setPaintProperty("arsy-polres-tactical-fill", "fill-opacity", mapTheme === "route" ? 0.12 : (mapTheme === "satellite" ? 0.2 : 0.16));
       }
       if (map.getLayer("arsy-polres-glow")) {
-        map.setLayoutProperty("arsy-polres-glow", "visibility", choroOn && isSinglePolres ? "visible" : "none");
+        const glowOn = choroOn && !isNationalView;
+        map.setLayoutProperty("arsy-polres-glow", "visibility", glowOn ? "visible" : "none");
+        if (glowOn) {
+          map.setPaintProperty("arsy-polres-glow", "line-width", isSinglePolres ? 11 : 6);
+          map.setPaintProperty("arsy-polres-glow", "line-blur", isSinglePolres ? 6 : 3.2);
+          map.setPaintProperty("arsy-polres-glow", "line-opacity", isSinglePolres ? 0.72 : 0.5);
+        }
       }
       if (map.getLayer("arsy-polres-tactical-line")) {
         map.setLayoutProperty("arsy-polres-tactical-line", "visibility", choroOn && isSinglePolres ? "visible" : "none");
@@ -2684,8 +2717,8 @@
       }
       if (map.getLayer("arsy-polres-outline")) {
         map.setLayoutProperty("arsy-polres-outline", "visibility", choroOn && !isNationalView && !isSinglePolres ? "visible" : "none");
-        map.setPaintProperty("arsy-polres-outline", "line-color", mapTheme === "dark" ? "rgba(255,255,255,0.62)" : (mapTheme === "route" ? "rgba(15,23,42,0.45)" : "rgba(255,255,255,0.72)"));
-        map.setPaintProperty("arsy-polres-outline", "line-width", ["case", ["==", ["get", "selected"], 1], 2.2, 1.1]);
+        map.setPaintProperty("arsy-polres-outline", "line-color", "#ffffff");
+        map.setPaintProperty("arsy-polres-outline", "line-width", ["case", ["==", ["get", "selected"], 1], 2.2, 1.35]);
         map.setPaintProperty("arsy-polres-outline", "line-opacity", ["case", ["==", ["get", "dim"], 1], 0.16, 0.9]);
       }
       applyMapLegendLayers();
@@ -3834,6 +3867,12 @@
           paintPolresEmblems();
         });
       });
+      document.querySelectorAll(".map-legend-body, .map-iku-body").forEach((el) => {
+        el.addEventListener("wheel", (event) => {
+          if (el.scrollHeight <= el.clientHeight + 1) return;
+          event.stopPropagation();
+        }, { passive: true, capture: true });
+      });
       syncLegendOverlayToggles();
       requestAnimationFrame(syncAllSlidingPills);
       window.addEventListener("resize", syncAllSlidingPills, { passive: true });
@@ -4208,9 +4247,8 @@
               type: "line",
               source: "arsy-polres",
               paint: {
-                "line-color": "rgba(15,23,42,0.28)",
-                "line-width": ["case", ["==", ["get", "selected"], 1], 2.0, 0.75],
-                "line-dasharray": [2.2, 1.4],
+                "line-color": "#ffffff",
+                "line-width": ["case", ["==", ["get", "selected"], 1], 1.8, 1],
                 "line-opacity": ["case", ["==", ["get", "dim"], 1], 0.16, 0.82]
               }
             });
@@ -4271,11 +4309,73 @@
                 polSel.dispatchEvent(new Event("change", { bubbles: true }));
               }
             });
+            const onFillMove = (e) => {
+              const layers = ["arsy-polres-fill", "arsy-poldas-fill"].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") !== "none");
+              if (!layers.length) return;
+              const hits = map.queryRenderedFeatures(e.point, { layers });
+              if (!hits.length) {
+                if (hoveredMapPolda || hoveredMapPolres) {
+                  hoveredMapPolda = "";
+                  hoveredMapPolres = "";
+                  styleMapBorders();
+                  highlightTablePolda("");
+                }
+                placeMapBorderTip(null, "");
+                map.getCanvas().style.cursor = "";
+                return;
+              }
+              const props = hits[0].properties || {};
+              const pName = props.polda || props.name || "";
+              const rName = props.polres || "";
+              const rKey = props.key || "";
+              if (!pName) return;
+              map.getCanvas().style.cursor = "pointer";
+              if (hoveredMapPolda !== pName || hoveredMapPolres !== rKey) {
+                hoveredMapPolda = pName;
+                hoveredMapPolres = rKey;
+                styleMapBorders();
+                highlightTablePolda(pName);
+                if (typeof syncRankHover === "function") syncRankHover();
+              }
+              placeMapBorderTip(e.originalEvent, pName, rName);
+            };
+            map.on("mousemove", onFillMove);
+            map.on("click", (e) => {
+              const layers = ["arsy-polres-fill", "arsy-poldas-fill"].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") !== "none");
+              if (!layers.length) return;
+              if (e.originalEvent && e.originalEvent.target && e.originalEvent.target.closest && e.originalEvent.target.closest(".arsy-pin-wrap, .arsy-ml-popup, .map-filter-menu, .map-rank-row")) return;
+              const hits = map.queryRenderedFeatures(e.point, { layers });
+              if (!hits.length) return;
+              const props = hits[0].properties || {};
+              const name = props.polda || props.name || "";
+              const polresName = props.polres || "";
+              const select = document.getElementById("mapPolda");
+              const polSel = document.getElementById("mapPolres");
+              if (!name || !select) return;
+              if (polresName) {
+                openMapKinerjaPanel({ polda: name, polres: polresName });
+                if (!select.disabled && select.value !== name) {
+                  select.value = name;
+                  select.dispatchEvent(new Event("change", { bubbles: true }));
+                }
+                if (polSel && !polSel.disabled && [...polSel.options].some((option) => option.value === polresName)) {
+                  polSel.value = polresName;
+                  polSel.dispatchEvent(new Event("change", { bubbles: true }));
+                }
+                return;
+              }
+              if ((document.getElementById("mapPolda") || {}).value !== "all") return;
+              if (select.disabled) return;
+              openMapKinerjaPanel({ polda: name, polres: "" });
+              select.value = name;
+              select.dispatchEvent(new Event("change", { bubbles: true }));
+            });
             mapBorderReady = true;
           }
           styleMapBorders();
           paintMapCorridors();
           paintRadarHotspots();
+          if (typeof syncGisFromLive === "function") syncGisFromLive();
         } catch (err) {
           window._arsyBorderErr = String(err && err.stack ? err.stack : err);
           console.error("ARSY 3D borders:", err);
@@ -4289,7 +4389,7 @@
         draw(safeGeo);
         return;
       }
-      fetch("img/sample/indonesia-simplified.json")
+      fetch("img/wilayah/polda.geojson")
         .then((r) => r.json())
         .then((data) => {
           if (data && data.features) draw(data);
@@ -4595,9 +4695,37 @@
       }
     }
 
+    function placeFilterMenu(wrap) {
+      const btn = wrap.querySelector(".map-filter-btn");
+      const menu = wrap._filterMenu;
+      if (!btn || !menu) return;
+      const rect = btn.getBoundingClientRect();
+      const width = Math.max(rect.width, 216);
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+      let left = rect.left;
+      if (left + width > window.innerWidth - 8) left = window.innerWidth - width - 8;
+      menu.style.position = "fixed";
+      menu.style.zIndex = "80";
+      menu.style.left = Math.max(8, left) + "px";
+      menu.style.width = width + "px";
+      if (spaceBelow < 180 && spaceAbove > spaceBelow) {
+        menu.style.top = "auto";
+        menu.style.bottom = (window.innerHeight - rect.top + 6) + "px";
+        menu.style.maxHeight = Math.max(120, spaceAbove - 16) + "px";
+      } else {
+        menu.style.bottom = "auto";
+        menu.style.top = (rect.bottom + 6) + "px";
+        menu.style.maxHeight = Math.max(120, Math.min(280, spaceBelow - 16)) + "px";
+      }
+    }
+
     function closeMapFilterMenus(except) {
       document.querySelectorAll(".map-filter-combo.is-open").forEach((node) => {
-        if (node !== except) node.classList.remove("is-open");
+        if (node !== except) {
+          node.classList.remove("is-open");
+          if (node._filterMenu) node._filterMenu.classList.remove("is-open");
+        }
       });
     }
 
@@ -4605,7 +4733,7 @@
       const wrap = select.closest(".map-filter-combo");
       if (!wrap) return;
       const btn = wrap.querySelector(".map-filter-btn span");
-      const menu = wrap.querySelector(".map-filter-menu");
+      const menu = wrap._filterMenu || wrap.querySelector(".map-filter-menu");
       if (!btn || !menu) return;
       const current = select.selectedOptions[0];
       let text = current ? current.textContent : "Semua";
@@ -4643,13 +4771,18 @@
         btn.innerHTML = "<span></span>";
         const menu = document.createElement("div");
         menu.className = "map-filter-menu";
-        wrap.append(btn, menu);
+        wrap._filterMenu = menu;
+        document.body.appendChild(menu);
+        wrap.append(btn);
         btn.addEventListener("click", (event) => {
           event.preventDefault();
+          event.stopPropagation();
           if (select.disabled) return;
           const open = !wrap.classList.contains("is-open");
           closeMapFilterMenus(wrap);
           wrap.classList.toggle("is-open", open);
+          menu.classList.toggle("is-open", open);
+          if (open) placeFilterMenu(wrap);
         });
         menu.addEventListener("click", (event) => {
           const item = event.target.closest("[data-value]");
@@ -4657,6 +4790,7 @@
           select.value = item.getAttribute("data-value");
           select.dispatchEvent(new Event("change", { bubbles: true }));
           wrap.classList.remove("is-open");
+          menu.classList.remove("is-open");
           paintMapFilterCombo(select);
         });
         new MutationObserver(() => paintMapFilterCombo(select)).observe(select, {
@@ -4667,9 +4801,13 @@
         paintMapFilterCombo(select);
       });
       document.addEventListener("click", (event) => {
-        if (event.target.closest(".map-filter-combo")) return;
+        if (event.target.closest(".map-filter-combo") || event.target.closest(".map-filter-menu")) return;
         closeMapFilterMenus();
       });
+      window.addEventListener("resize", () => {
+        document.querySelectorAll(".map-filter-combo.is-open").forEach(placeFilterMenu);
+      });
+      window.addEventListener("scroll", () => closeMapFilterMenus(), true);
     }
 
     function mapPolresOverviewQuiet() {
@@ -4719,13 +4857,13 @@
         items.forEach((item) => {
           const allowed = markerMatchesFilter(item.kota, item);
           if (allowed) {
-            counts[kind] = (counts[kind] || 0) + 1;
+            counts[kind] = (counts[kind] || 0) + (Number(item.gisCount) > 0 ? Number(item.gisCount) : 1);
             if (kind === "jpl") {
               const status = item.gisStatus;
               if (jplCounts[status] != null) jplCounts[status] += 1;
             }
           }
-          const statusOn = kind !== "jpl" || gisStatusOn[item.gisStatus];
+          const statusOn = kind !== "jpl" || !item.gisStatus || gisStatusOn[item.gisStatus] !== false;
           const show = !!(map && allowed && layerOn && statusOn);
           item.visible = show;
           if (show) {
@@ -4744,7 +4882,7 @@
           }
         });
       });
-      paintCoordPinLayer(counts, markerMatchesFilter);
+      paintCoordPinLayer();
       paintGisCounts(counts, jplCounts);
 
       const jplBox = document.getElementById("gisJpl");
@@ -5096,16 +5234,19 @@
 
       const zoom = map.getZoom();
       const declusterZoom = 13.2;
+      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      const showEachPolres = selPolda !== "all";
+      const showItem = (item) => {
+        if (item.isOperator) {
+          if (!item.onMap) { item.marker.addTo(map); item.onMap = true; }
+        } else if (item.entry && !item.entry.onMap) {
+          item.marker.addTo(map);
+          item.entry.onMap = true;
+        }
+      };
 
-      if (zoom >= declusterZoom) {
-        all.forEach((item) => {
-          if (item.isOperator) {
-            if (!item.onMap) { item.marker.addTo(map); item.onMap = true; }
-          } else if (item.entry && !item.entry.onMap) {
-            item.marker.addTo(map);
-            item.entry.onMap = true;
-          }
-        });
+      if (zoom >= declusterZoom || showEachPolres) {
+        all.forEach(showItem);
         return;
       }
 
@@ -5298,35 +5439,191 @@
       return short;
     }
 
+    function spreadAroundCentroid(center, kind) {
+      const names = Object.keys(GIS_CENTROID_LAYERS).concat(Object.keys(GIS_COORD_LAYERS));
+      const kindIdx = Math.max(0, names.indexOf(kind));
+      const ring = 0.022;
+      const ang = -Math.PI / 2 + (2 * Math.PI * kindIdx) / Math.max(1, names.length);
+      const latRad = center[1] * Math.PI / 180;
+      return {
+        lat: center[1] + Math.sin(ang) * ring,
+        lng: center[0] + (Math.cos(ang) * ring) / Math.max(0.35, Math.cos(latRad))
+      };
+    }
+
     function buildLiveGisCatalog() {
       const live = mapHudLive && mapHudLive.ok ? mapHudLive : null;
       const primary = live && live.primary ? live.primary : null;
       const points = [];
       if (!primary) return points;
+      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      const national = selPolda === "all";
       Object.entries(GIS_CENTROID_LAYERS).forEach(([kind, spec]) => {
         const metric = primary[spec.metric];
         const pins = metric && Array.isArray(metric.pins) ? metric.pins : [];
-        pins.forEach((pin, index) => {
-          const center = lookupPolresCentroid(pin.polres);
-          if (!center) return;
-          const kindIdx = Object.keys(GIS_CENTROID_LAYERS).indexOf(kind);
-          const kindCount = Object.keys(GIS_CENTROID_LAYERS).length;
-          const ring = 0.022;
-          const ang = -Math.PI / 2 + (2 * Math.PI * Math.max(0, kindIdx)) / Math.max(1, kindCount);
-          const latRad = center[1] * Math.PI / 180;
-          const kota = prettyPolresLabel(pin.polres);
-          const meta = GIS_KIND[kind] || GIS_KIND.kota;
+        const meta = GIS_KIND[kind] || GIS_KIND.kota;
+        const pushPoint = (row) => {
+          const spot = spreadAroundCentroid(row.center, kind);
+          const note = row.level === "polda"
+            ? "titik di centroid wilayah Polda, bukan koordinat kejadian"
+            : "titik di centroid wilayah Polres, bukan koordinat kejadian";
           points.push({
-            id: kind.toUpperCase() + "-" + String(index + 1).padStart(3, "0"),
+            id: row.id,
             kind,
+            kota: row.kota,
+            polres: row.polres || "",
+            mapPolda: row.mapPolda,
+            lat: spot.lat,
+            lng: spot.lng,
+            title: meta.label + " · " + row.kota,
+            desc: hudCompact(row.value) + " " + spec.unit + " di " + row.kota + " (" + note + ").",
+            jam: "Sesuai filter peta"
+          });
+        };
+        if (national) {
+          const buckets = new Map();
+          pins.forEach((pin) => {
+            const poldaName = mapPoldaFromKompulir(pin.polda);
+            if (!poldaName) return;
+            const bucket = buckets.get(poldaName) || { value: 0, fallback: [] };
+            bucket.value += Number(pin.value) || 0;
+            const polresCenter = lookupPolresCentroid(pin.polres);
+            if (polresCenter) bucket.fallback.push(polresCenter);
+            buckets.set(poldaName, bucket);
+          });
+          buckets.forEach((bucket, poldaName) => {
+            let center = lookupPoldaCentroid(poldaName);
+            if (!center && bucket.fallback.length) {
+              let lng = 0;
+              let lat = 0;
+              bucket.fallback.forEach((item) => { lng += item[0]; lat += item[1]; });
+              center = [lng / bucket.fallback.length, lat / bucket.fallback.length];
+            }
+            if (!center || !(bucket.value > 0)) return;
+            pushPoint({
+              id: kind.toUpperCase() + "-POLDA-" + poldaName.replace(/\s+/g, "-"),
+              center,
+              kota: poldaName,
+              polres: "",
+              mapPolda: poldaName,
+              value: bucket.value,
+              level: "polda"
+            });
+          });
+          return;
+        }
+        pins.forEach((pin, index) => {
+          const poldaName = mapPoldaFromKompulir(pin.polda) || selPolda;
+          const polresCenter = lookupPolresCentroid(pin.polres, poldaName);
+          const center = polresCenter || lookupPoldaCentroid(poldaName);
+          if (!center) return;
+          const kota = prettyPolresLabel(pin.polres) || poldaName;
+          pushPoint({
+            id: kind.toUpperCase() + "-" + String(index + 1).padStart(3, "0"),
+            center,
             kota,
             polres: pin.polres,
+            mapPolda: poldaName,
+            value: pin.value,
+            level: polresCenter ? "polres" : "polda"
+          });
+        });
+      });
+      return points;
+    }
+
+    function coordPinHasLocation(pin) {
+      const lat = Number(pin && pin.lat);
+      const lng = Number(pin && pin.lng);
+      return Number.isFinite(lat) && Number.isFinite(lng)
+        && Math.abs(lat) > 0.000001 && Math.abs(lng) > 0.000001;
+    }
+
+    function buildCoordGisCatalog() {
+      const pinsReady = mapHudPins && mapHudPins.ok;
+      const points = [];
+      if (!pinsReady) return points;
+      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      const national = selPolda === "all";
+      Object.entries(GIS_COORD_LAYERS).forEach(([kind, key]) => {
+        const pins = Array.isArray(mapHudPins[key]) ? mapHudPins[key] : [];
+        const meta = GIS_KIND[kind] || GIS_KIND.kota;
+        const missing = [];
+        pins.forEach((pin, index) => {
+          if (!coordPinHasLocation(pin)) {
+            missing.push(pin);
+            return;
+          }
+          points.push({
+            id: pin.id || (kind.toUpperCase() + "-LOC-" + index),
+            kind,
+            kota: prettyPolresLabel(pin.polres) || meta.label,
+            polres: pin.polres || "",
             mapPolda: mapPoldaFromKompulir(pin.polda),
-            lat: center[1] + Math.sin(ang) * ring,
-            lng: center[0] + (Math.cos(ang) * ring) / Math.max(0.35, Math.cos(latRad)),
-            title: meta.label + " · " + kota,
-            desc: hudCompact(pin.value) + " " + spec.unit + " di " + kota + " (titik di centroid wilayah Polres, bukan koordinat kejadian).",
-            jam: "Sesuai filter peta"
+            lat: Number(pin.lat),
+            lng: Number(pin.lng),
+            title: pin.title || meta.label,
+            desc: pin.desc || "",
+            status: pin.status || "",
+            jam: "Koordinat lokasi",
+            count: 1
+          });
+        });
+        const pushCentroid = (row) => {
+          const spot = spreadAroundCentroid(row.center, kind);
+          const where = row.level === "polda" ? "Polda" : "Polres";
+          points.push({
+            id: row.id,
+            kind,
+            kota: row.kota,
+            polres: row.polres || "",
+            mapPolda: row.mapPolda,
+            lat: spot.lat,
+            lng: spot.lng,
+            title: meta.label + " · " + row.kota,
+            desc: hudCompact(row.value) + " data di " + row.kota + " (titik di centroid wilayah " + where + ", koordinat lokasi tidak ada).",
+            status: "",
+            jam: "Centroid wilayah",
+            count: row.value
+          });
+        };
+        if (national) {
+          const buckets = new Map();
+          missing.forEach((pin) => {
+            const poldaName = mapPoldaFromKompulir(pin.polda);
+            if (!poldaName) return;
+            const bucket = buckets.get(poldaName) || { value: 0 };
+            bucket.value += Number(pin.value) || 1;
+            buckets.set(poldaName, bucket);
+          });
+          buckets.forEach((bucket, poldaName) => {
+            const center = lookupPoldaCentroid(poldaName);
+            if (!center || !(bucket.value > 0)) return;
+            pushCentroid({
+              id: kind.toUpperCase() + "-POLDA-" + poldaName.replace(/\s+/g, "-"),
+              center,
+              kota: poldaName,
+              polres: "",
+              mapPolda: poldaName,
+              value: bucket.value,
+              level: "polda"
+            });
+          });
+          return;
+        }
+        missing.forEach((pin, index) => {
+          const poldaName = mapPoldaFromKompulir(pin.polda) || selPolda;
+          const polresCenter = lookupPolresCentroid(pin.polres, poldaName);
+          const center = polresCenter || lookupPoldaCentroid(poldaName);
+          if (!center) return;
+          pushCentroid({
+            id: kind.toUpperCase() + "-CEN-" + String(index + 1).padStart(3, "0"),
+            center,
+            kota: prettyPolresLabel(pin.polres) || poldaName,
+            polres: pin.polres || "",
+            mapPolda: poldaName,
+            value: Number(pin.value) || 1,
+            level: polresCenter ? "polres" : "polda"
           });
         });
       });
@@ -5335,7 +5632,9 @@
 
     function syncGisFromLive(force) {
       if (!map || !window.maplibregl) return;
-      const key = (mapHudLiveKey || "") + "|" + (mapHudPinsKey || "") + "|" + (realPolresGeoMap ? "geo" : "nogeo");
+      const poldaGeoReady = rawPoldaGeo && rawPoldaGeo.features && rawPoldaGeo.features.length ? "polda" : "nopolda";
+      const polresGeoCount = officialPolresGeo && officialPolresGeo.features ? officialPolresGeo.features.length : 0;
+      const key = (mapHudLiveKey || "") + "|" + (mapHudPinsKey || "") + "|" + (realPolresGeoMap ? "geo" : "nogeo") + "|" + poldaGeoReady + "|" + polresGeoCount;
       if (!force && key === gisLivePaintKey) return;
       gisLivePaintKey = key;
       paintGisMarkers();
@@ -5559,50 +5858,10 @@
       });
     }
 
-    function paintCoordPinLayer(counts, matchesFilter) {
-      ensureCoordPinLayers();
-      const source = map && map.getSource("arsy-coord-pins");
-      if (!source) return;
-      const features = [];
-      const pinsReady = mapHudPins && mapHudPins.ok;
-      const allow = typeof matchesFilter === "function" ? matchesFilter : () => true;
-      Object.entries(GIS_COORD_LAYERS).forEach(([kind, key]) => {
-        const box = document.getElementById(GIS_IDS[kind]);
-        const layerOn = box ? box.checked : false;
-        const pins = pinsReady && Array.isArray(mapHudPins[key]) ? mapHudPins[key] : [];
-        let visible = 0;
-        pins.forEach((pin) => {
-          const kota = prettyPolresLabel(pin.polres);
-          const item = { polres: pin.polres, mapPolda: mapPoldaFromKompulir(pin.polda), kota };
-          if (!allow(kota, item)) return;
-          visible += 1;
-          if (!layerOn) return;
-          const meta = GIS_KIND[kind] || GIS_KIND.kota;
-          const kindIdx = Object.keys(GIS_COORD_LAYERS).indexOf(kind);
-          const kindCount = Object.keys(GIS_COORD_LAYERS).length;
-          const ring = kindCount > 1 ? 0.028 : 0;
-          const ang = -Math.PI / 2 + (2 * Math.PI * Math.max(0, kindIdx)) / Math.max(1, kindCount);
-          const latRad = (Number(pin.lat) || 0) * Math.PI / 180;
-          const spreadLng = Number(pin.lng) + (Math.cos(ang) * ring) / Math.max(0.35, Math.cos(latRad));
-          const spreadLat = Number(pin.lat) + Math.sin(ang) * ring;
-          features.push({
-            type: "Feature",
-            geometry: { type: "Point", coordinates: [spreadLng, spreadLat] },
-            properties: {
-              id: pin.id,
-              kind,
-              color: meta.color,
-              title: pin.title || meta.label,
-              desc: pin.desc || "",
-              kota,
-              status: pin.status || ""
-            }
-          });
-        });
-        counts[kind] = visible;
-      });
+    function paintCoordPinLayer() {
       clearCoordSpiderMarkers();
-      source.setData({ type: "FeatureCollection", features });
+      const source = map && map.getSource("arsy-coord-pins");
+      if (source) source.setData({ type: "FeatureCollection", features: [] });
     }
 
     function paintGisMarkers() {
@@ -5611,7 +5870,7 @@
         items.forEach((item) => { if (item && item.marker) item.marker.remove(); });
       });
       Object.keys(GIS_IDS).forEach((kind) => { gisGroups[kind] = []; });
-      buildLiveGisCatalog().forEach((row) => {
+      buildLiveGisCatalog().concat(buildCoordGisCatalog()).forEach((row) => {
         const point = gisAsPoint(row);
         const icon = gisMarkerIcon(point, false);
         const meta = GIS_KIND[point.gisKind] || GIS_KIND.kota;
@@ -5640,6 +5899,7 @@
           mapPolda: point.mapPolda || "",
           gisKind: point.gisKind,
           gisStatus: point.gisStatus || "",
+          gisCount: point.gisCount || 1,
           gisPoint: point
         };
         wrap.addEventListener("click", (e) => {
@@ -6045,11 +6305,16 @@
         syncMapHomeBtn();
       });
       let lastOverviewQuiet = null;
+      let lastLabelMode = "";
       map.on("zoomend", () => {
         scheduleClusterRender();
         const quiet = mapPolresOverviewQuiet();
-        if (quiet !== lastOverviewQuiet) {
+        const pVal = (document.getElementById("mapPolda") || {}).value || "all";
+        const rVal = (document.getElementById("mapPolres") || {}).value || "all";
+        const labelMode = pVal + ":" + rVal;
+        if (quiet !== lastOverviewQuiet || labelMode !== lastLabelMode) {
           lastOverviewQuiet = quiet;
+          lastLabelMode = labelMode;
           paintScoreBadges();
           paintPolresEmblems();
           applyGisScope();
@@ -7483,11 +7748,126 @@
     window.syncKinerjaPanelToFilter = syncKinerjaPanelToFilter;
     window.refreshKinerjaPanelForPillar = refreshKinerjaPanelForPillar;
 
+    let nfRankQuery = "";
+
+    function syncRankHover() {
+      const key = hoveredMapPolres || "";
+      document.querySelectorAll("[data-rank-polres]").forEach((row) => {
+        row.classList.toggle("is-hot", key && key.endsWith("::" + row.getAttribute("data-rank-polres")));
+      });
+    }
+
+    function paintPolresRank() {
+      const host = document.getElementById("nfKinerja");
+      const panel = document.getElementById("newsFeedPanel");
+      if (!host || !nfKinerja || nfKinerja.polres) return;
+      if (panel) {
+        panel.classList.add("is-kinerja");
+        panel.classList.add("is-rank");
+      }
+      const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
+      const titleEl = panel ? panel.querySelector(".nf-head-title h3") : null;
+      const iconEl = panel ? panel.querySelector(".nf-head-title i") : null;
+      if (titleEl) titleEl.textContent = isEn ? "Polres Ranking" : "Peringkat Polres";
+      if (iconEl) iconEl.className = "fa-solid fa-ranking-star";
+      const allBtn = document.getElementById("nfToggleAll");
+      if (allBtn) {
+        allBtn.classList.remove("is-expanded");
+        allBtn.title = isEn ? "Back to news" : "Kembali ke Berita";
+        allBtn.innerHTML = (isEn ? "News" : "Berita") + " <i class=\"fa-solid fa-arrow-left\"></i>";
+      }
+      const scope = mapHudScope();
+      const pillar = MAP_PILLAR_META[nfKinerja.pillar] ? nfKinerja.pillar : "aman";
+      const meta = MAP_PILLAR_META[pillar];
+      const geo = buildPolresVoronoiGeo();
+      const rows = (geo && geo.features ? geo.features : [])
+        .filter((feature) => feature.properties && feature.properties.polda === nfKinerja.polda)
+        .map((feature, index) => {
+          const ev = polresPillarEval(pillar, nfKinerja.polda, feature.properties.polres, scope.yearFactor);
+          return { name: feature.properties.polres, ev, index };
+        })
+        .sort((a, b) => (b.ev.value || 0) - (a.ev.value || 0));
+      const query = nfRankQuery.trim().toLowerCase();
+      const shown = rows.filter((row) => !query || row.name.toLowerCase().indexOf(query) >= 0);
+      const monthSel = document.getElementById("mapMonth");
+      const monthText = monthSel && monthSel.selectedOptions[0] ? monthSel.selectedOptions[0].textContent : (isEn ? "All months" : "Semua bulan");
+      const worst = rows[0];
+      const best = rows.length ? rows[rows.length - 1] : null;
+      const peak = rows.reduce((max, row) => Math.max(max, Number(row.ev.value) || 0), 0) || 1;
+      const pair = worst && best
+        ? "<div class=\"nf-rank-pair\">"
+          + "<div><small>" + (isEn ? "Highest" : "Terburuk") + "</small><strong>" + esc(worst.name) + "</strong><em style=\"color:" + worst.ev.fill + "\">" + esc(worst.ev.valText) + "</em></div>"
+          + "<div><small>" + (isEn ? "Lowest" : "Terbaik") + "</small><strong>" + esc(best.name) + "</strong><em style=\"color:" + best.ev.fill + "\">" + esc(best.ev.valText) + "</em></div>"
+          + "</div>"
+        : "";
+      const list = shown.length
+        ? "<ol class=\"nf-rank-list\">"
+          + shown.map((row) => {
+            const rank = rows.findIndex((item) => item.name === row.name) + 1;
+            const hot = hoveredMapPolres === nfKinerja.polda + "::" + row.name ? " is-hot" : "";
+            const medal = rank <= 3 ? " is-top-" + rank : "";
+            const pct = Math.max(6, Math.min(100, ((Number(row.ev.value) || 0) / peak) * 100));
+            return "<li><button type=\"button\" class=\"nf-rank-row" + hot + medal + "\" data-rank-polres=\"" + esc(row.name) + "\" style=\"--rank-fill:" + row.ev.fill + "\" title=\"" + esc(row.ev.status + " · " + row.ev.valText) + "\">"
+              + "<b>" + rank + "</b>"
+              + "<span class=\"nf-rank-main\"><em>" + esc(row.name) + "</em><s><i style=\"width:" + pct.toFixed(0) + "%\"></i></s></span>"
+              + "<strong>" + esc(row.ev.valText) + "</strong>"
+              + "</button></li>";
+          }).join("")
+          + "</ol>"
+        : "<p class=\"nf-rank-empty\">" + esc(isEn ? "No Polres matches that search." : "Tidak ada Polres yang cocok.") + "</p>";
+      host.innerHTML = ""
+        + "<section class=\"nf-rank-hero\">"
+        +   "<div class=\"nf-rank-hero-top\"><span>" + esc(meta.label) + " · " + esc(meta.short) + "</span><b>" + rows.length + (isEn ? " units" : " Polres") + "</b></div>"
+        +   "<p>" + esc(mapBorderLabel(nfKinerja.polda)) + " · " + esc(String(scope.year)) + " · " + esc(monthText) + "</p>"
+        +   pair
+        +   "<i class=\"nf-rank-scale\" style=\"background:" + meta.grad + "\"></i>"
+        +   "<div class=\"nf-rank-scale-labels\"><span>" + esc(meta.low) + "</span><span>" + esc(isEn ? "Worst first" : "Terburuk di atas") + "</span><span>" + esc(meta.high) + "</span></div>"
+        + "</section>"
+        + "<label class=\"nf-rank-search\"><i class=\"fa-solid fa-magnifying-glass\" aria-hidden=\"true\"></i><input id=\"nfRankSearch\" type=\"search\" placeholder=\"" + (isEn ? "Search Polres" : "Cari Polres") + "\" value=\"" + esc(nfRankQuery) + "\"></label>"
+        + list;
+      const input = document.getElementById("nfRankSearch");
+      if (input) {
+        input.addEventListener("input", () => {
+          nfRankQuery = input.value;
+          const caret = input.selectionStart;
+          paintPolresRank();
+          const next = document.getElementById("nfRankSearch");
+          if (next) {
+            next.focus();
+            if (typeof caret === "number") next.setSelectionRange(caret, caret);
+          }
+        });
+      }
+      host.querySelectorAll("[data-rank-polres]").forEach((btn) => {
+        const name = btn.getAttribute("data-rank-polres");
+        btn.addEventListener("mouseenter", () => {
+          hoveredMapPolres = nfKinerja.polda + "::" + name;
+          styleMapBorders();
+          syncRankHover();
+        });
+        btn.addEventListener("mouseleave", () => {
+          hoveredMapPolres = "";
+          styleMapBorders();
+          syncRankHover();
+        });
+        btn.addEventListener("click", () => {
+          const polSel = document.getElementById("mapPolres");
+          if (!polSel || polSel.disabled) return;
+          if (![...polSel.options].some((option) => option.value === name)) return;
+          polSel.value = name;
+          polSel.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+      });
+    }
+
     function paintKinerjaBrief() {
       const host = document.getElementById("nfKinerja");
       const panel = document.getElementById("newsFeedPanel");
       if (!host || !nfKinerja) return;
-      if (panel) panel.classList.add("is-kinerja");
+      if (panel) {
+        panel.classList.add("is-kinerja");
+        panel.classList.remove("is-rank");
+      }
       const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
       const scope = mapHudScope();
       const pillar = MAP_PILLAR_META[nfKinerja.pillar] ? nfKinerja.pillar : "aman";
@@ -7509,7 +7889,12 @@
       const allBtn = document.getElementById("nfToggleAll");
       if (allBtn) {
         allBtn.classList.remove("is-expanded");
-        allBtn.innerHTML = (isEn ? "Back to News" : "Kembali ke Berita") + " <i class=\"fa-solid fa-arrow-left\"></i>";
+        allBtn.title = nfKinerja.polres
+          ? (isEn ? "Back to ranking" : "Kembali ke peringkat")
+          : (isEn ? "Back to news" : "Kembali ke Berita");
+        allBtn.innerHTML = nfKinerja.polres
+          ? ((isEn ? "Rank" : "Peringkat") + " <i class=\"fa-solid fa-arrow-left\"></i>")
+          : ((isEn ? "News" : "Berita") + " <i class=\"fa-solid fa-arrow-left\"></i>");
       }
       const scaleCaps = { aman: 8, tertib: 100, selamat: 40, lancar: 0.48 };
       const scalePct = Math.max(6, Math.min(94, ((Number(cur.value) || 0) / (scaleCaps[pillar] || 8)) * 100));
@@ -7566,12 +7951,19 @@
       const heroEl = document.getElementById("nfHero");
       const listEl = document.getElementById("nfList");
       if (!heroEl || !listEl) return;
+      if (nfKinerja && !nfKinerja.polres) {
+        paintPolresRank();
+        return;
+      }
       if (nfKinerja) {
         paintKinerjaBrief();
         return;
       }
       const panel = document.getElementById("newsFeedPanel");
-      if (panel) panel.classList.remove("is-kinerja");
+      if (panel) {
+        panel.classList.remove("is-kinerja");
+        panel.classList.remove("is-rank");
+      }
       const titleEl = panel ? panel.querySelector(".nf-head-title h3") : null;
       const iconEl = panel ? panel.querySelector(".nf-head-title i") : null;
       const isEnHead = typeof window.arsyIsEn === "function" && window.arsyIsEn();
@@ -7651,7 +8043,10 @@
       if (!open && nfKinerja) {
         nfKinerja = null;
         const panelEl = document.getElementById("newsFeedPanel");
-        if (panelEl) panelEl.classList.remove("is-kinerja");
+        if (panelEl) {
+          panelEl.classList.remove("is-kinerja");
+          panelEl.classList.remove("is-rank");
+        }
       }
       panel.classList.toggle("is-open", open);
       panel.setAttribute("aria-hidden", open ? "false" : "true");
@@ -7797,6 +8192,14 @@
       if (topIkuBtn) {
         topIkuBtn.addEventListener("click", () => {
           const iku = document.getElementById("mapIkuCard");
+          const hud = document.getElementById("mapHud");
+          const covered = Boolean(hud && (hud.classList.contains("has-news-open") || hud.classList.contains("has-drawer-open")));
+          if (covered) {
+            if (typeof setNewsFeedOpen === "function") setNewsFeedOpen(false, true);
+            if (typeof setMapDrawer === "function") setMapDrawer(false, true);
+            setIkuCardOpen(true);
+            return;
+          }
           const isCurrentlyOpen = Boolean(iku && !iku.classList.contains("is-legend-off"));
           setIkuCardOpen(!isCurrentlyOpen);
         });
@@ -7866,6 +8269,14 @@
             return;
           }
           if (event.target.closest("#nfToggleAll")) {
+            if (nfKinerja && nfKinerja.polres) {
+              const polSel = document.getElementById("mapPolres");
+              if (polSel && !polSel.disabled) {
+                polSel.value = "all";
+                polSel.dispatchEvent(new Event("change", { bubbles: true }));
+              }
+              return;
+            }
             if (nfKinerja) {
               nfKinerja = null;
               renderNewsFeedPanel();
