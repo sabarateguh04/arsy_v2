@@ -53,13 +53,95 @@
 
           <div id="mapHud">
             <div class="map-hud-left">
-            <aside id="mapIkuCard" class="map-iku-card" aria-label="Ringkasan IKU KAMSEL">
+            <div id="mapLegendWrap" class="map-legend-wrap is-folded">
+              <div id="mapLegendMenu" class="map-legend-menu" role="menu" aria-label="Pilih warna peta kinerja" aria-hidden="true">
+                <button type="button" data-choro-pillar="aman" class="is-on" role="menuitemradio" aria-checked="true">
+                  <i style="background:#3b82f6"></i><span><b>Keamanan</b><small>Risiko Laka</small></span>
+                </button>
+                <button type="button" data-choro-pillar="tertib" role="menuitemradio" aria-checked="false">
+                  <i style="background:#10b981"></i><span><b>Ketertiban</b><small>Pelanggaran (HRVR)</small></span>
+                </button>
+                <button type="button" data-choro-pillar="selamat" role="menuitemradio" aria-checked="false">
+                  <i style="background:#f97316"></i><span><b>Keselamatan</b><small>Fatalitas (CFR)</small></span>
+                </button>
+                <button type="button" data-choro-pillar="lancar" role="menuitemradio" aria-checked="false">
+                  <i style="background:#06b6d4"></i><span><b>Kelancaran</b><small>Arus Jalan (VCR)</small></span>
+                </button>
+              </div>
+              <div class="map-legend-card" aria-label="Keterangan warna dan jalur peta">
+                <div class="map-legend-bar-head">
+                  <span class="map-legend-kicker"><i class="fa-solid fa-map-location-dot"></i> Keterangan Peta</span>
+                  <button type="button" id="mapLegendFold" class="map-legend-fold" aria-expanded="false" title="Sembunyikan atau tampilkan rincian legenda">
+                    <i class="fa-solid fa-chevron-down"></i>
+                  </button>
+                </div>
+                <div class="map-legend-body">
+                  <div class="map-legend-sec">
+                    <span class="map-legend-sec-title">Layer</span>
+                    <ul class="map-legend-list">
+                      <li>
+                        <label class="map-legend-check">
+                          <i class="leg-score"></i>
+                          <span>Nilai Kinerja</span>
+                          <input type="checkbox" id="legendLayerKinerja" checked>
+                        </label>
+                      </li>
+                      <li>
+                        <label class="map-legend-check">
+                          <i class="leg-line leg-tol"></i>
+                          <span>Jalan Tol</span>
+                          <input type="checkbox" id="legendLayerTol">
+                        </label>
+                      </li>
+                      <li>
+                        <label class="map-legend-check">
+                          <i class="leg-line leg-arteri"></i>
+                          <span>Arteri</span>
+                          <input type="checkbox" id="legendLayerArteri">
+                        </label>
+                      </li>
+                      <li>
+                        <label class="map-legend-check">
+                          <i class="leg-line leg-rail"></i>
+                          <span>Kereta</span>
+                          <input type="checkbox" id="legendLayerRail">
+                        </label>
+                      </li>
+                      <li>
+                        <label class="map-legend-check">
+                          <i class="leg-line leg-polres"></i>
+                          <span>Batas Wilayah</span>
+                          <input type="checkbox" id="legendLayerPolresBound" checked>
+                        </label>
+                      </li>
+                      <li id="legendOpRow">
+                        <label class="map-legend-check">
+                          <i class="leg-op-pin"></i>
+                          <span>Laporan Operator <b id="legendOpCount" class="leg-op-count">0</b></span>
+                          <input type="checkbox" id="legendLayerOperator">
+                        </label>
+                      </li>
+                    </ul>
+                    <input type="checkbox" id="legendLayerIku" hidden>
+                    <input type="checkbox" id="legendLayerHubs" hidden>
+                  </div>
+                  <div class="map-legend-sec map-legend-sec-choro">
+                    <span class="map-legend-sec-title">Warna Wilayah</span>
+                    <p class="map-legend-indicator" id="mapLegendLabel">Keamanan</p>
+                    <ul class="map-legend-scale-list" id="mapLegendScale"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+            </div>
+
+            <aside id="mapIkuCard" class="map-iku-card is-legend-off" aria-label="Ringkasan IKU KAMSEL">
               <div class="map-iku-head">
                 <div class="map-iku-head-left">
                   <span class="map-iku-bullseye" aria-hidden="true"><i class="fa-solid fa-bullseye"></i></span>
                   <div class="min-w-0">
                     <h3>IKU (KAMSEL)</h3>
-                    <p>Berdasarkan Renstra Polri 2025–2029</p>
+                    <p>Berdasarkan Renstra &amp; Target Kinerja 2026</p>
                   </div>
                 </div>
                 <div class="map-iku-head-actions">
@@ -87,7 +169,7 @@
                   <div class="map-iku-row">
                     <span class="map-iku-num">2</span>
                     <span class="map-iku-ic"><i class="fa-solid fa-bullhorn"></i></span>
-                    <div class="map-iku-label">Realisasi Penyampaian Informasi Budaya Tertib Lalu Lintas</div>
+                    <div class="map-iku-label">Realisasi Penyampaian Informasi</div>
                     <div class="map-iku-metric">
                       <strong id="mapIkuEduVal">78,40%</strong>
                       <span><i class="fa-solid fa-caret-up"></i> <em id="mapIkuEduDelta">+6,2% dari 2025</em></span>
@@ -97,7 +179,7 @@
                   <div class="map-iku-row">
                     <span class="map-iku-num">3</span>
                     <span class="map-iku-ic"><i class="fa-solid fa-users"></i></span>
-                    <div class="map-iku-label">Rasio Interaksi Masyarakat terhadap Konten Edukasi Media Sosial</div>
+                    <div class="map-iku-label">Rasio Interaksi &amp; Pengaduan</div>
                     <div class="map-iku-metric">
                       <strong id="mapIkuFbVal">72,41%</strong>
                       <span><i class="fa-solid fa-caret-up"></i> <em id="mapIkuFbDelta">+10,7% dari 2025</em></span>
@@ -109,7 +191,7 @@
                   <span class="map-iku-target-ic" aria-hidden="true"><i class="fa-solid fa-bullseye"></i></span>
                   <div class="min-w-0">
                     <strong id="mapIkuTargetYear">Target IKU (KAMSEL) 2026</strong>
-                    <p>RSI: <b id="mapIkuTargetRsi">3,70</b> <span>|</span> Inf. Budaya: <b id="mapIkuTargetEdu">78,40%</b> <span>|</span> Interaksi: <b id="mapIkuTargetFb">72,41%</b></p>
+                    <p>RSI: <b id="mapIkuTargetRsi">3,70</b> <span>|</span> Inf. Budaya: <b id="mapIkuTargetEdu">78,40%</b> <span>|</span> Rasio: <b id="mapIkuTargetFb">72,41%</b></p>
                   </div>
                 </div>
 
@@ -119,119 +201,6 @@
                 </button>
               </div>
             </aside>
-
-            <div id="mapLegendWrap" class="map-legend-wrap">
-              <div id="mapLegendMenu" class="map-legend-menu" role="menu" aria-label="Pilih warna peta kinerja" aria-hidden="true">
-                <button type="button" data-choro-pillar="aman" class="is-on" role="menuitemradio" aria-checked="true">
-                  <i style="background:#3b82f6"></i><span><b>Keamanan</b><small>Risiko Laka</small></span>
-                </button>
-                <button type="button" data-choro-pillar="tertib" role="menuitemradio" aria-checked="false">
-                  <i style="background:#10b981"></i><span><b>Ketertiban</b><small>Pelanggaran (HRVR)</small></span>
-                </button>
-                <button type="button" data-choro-pillar="selamat" role="menuitemradio" aria-checked="false">
-                  <i style="background:#f97316"></i><span><b>Keselamatan</b><small>Fatalitas (CFR)</small></span>
-                </button>
-                <button type="button" data-choro-pillar="lancar" role="menuitemradio" aria-checked="false">
-                  <i style="background:#06b6d4"></i><span><b>Kelancaran</b><small>Arus Jalan (VCR)</small></span>
-                </button>
-              </div>
-              <div class="map-legend-card" aria-label="Keterangan warna dan jalur peta">
-                <div class="map-legend-bar-head">
-                  <span class="map-legend-kicker"><i class="fa-solid fa-map-location-dot"></i> Keterangan Peta</span>
-                  <button type="button" id="mapLegendFold" class="map-legend-fold" aria-expanded="true" title="Sembunyikan atau tampilkan rincian legenda">
-                    <i class="fa-solid fa-chevron-down"></i>
-                  </button>
-                </div>
-                <div class="map-legend-body">
-                  <div class="map-legend-sec">
-                    <span class="map-legend-sec-title">Tampilan</span>
-                    <ul class="map-legend-list">
-                      <li>
-                        <label class="map-legend-check">
-                          <i class="leg-iku"></i>
-                          <span>Kartu IKU</span>
-                          <input type="checkbox" id="legendLayerIku" checked>
-                        </label>
-                      </li>
-                      <li>
-                        <label class="map-legend-check">
-                          <i class="leg-score"></i>
-                          <span>Nilai Kinerja</span>
-                          <input type="checkbox" id="legendLayerKinerja" checked>
-                        </label>
-                      </li>
-                    </ul>
-                  </div>
-                  <div class="map-legend-sec">
-                    <span class="map-legend-sec-title">Jalur Peta</span>
-                    <ul class="map-legend-list">
-                      <li>
-                        <label class="map-legend-check">
-                          <i class="leg-line leg-tol"></i>
-                          <span>Jalan Tol Nasional</span>
-                          <input type="checkbox" id="legendLayerTol" checked>
-                        </label>
-                      </li>
-                      <li>
-                        <label class="map-legend-check">
-                          <i class="leg-line leg-arteri"></i>
-                          <span>Jalan Arteri Nasional</span>
-                          <input type="checkbox" id="legendLayerArteri" checked>
-                        </label>
-                      </li>
-                      <li>
-                        <label class="map-legend-check">
-                          <i class="leg-line leg-rail"></i>
-                          <span>Jalur Kereta Api</span>
-                          <input type="checkbox" id="legendLayerRail" checked>
-                        </label>
-                      </li>
-                      <li>
-                        <label class="map-legend-check">
-                          <i class="leg-line leg-polres"></i>
-                          <span>Batas Wilayah Polres/Kota</span>
-                          <input type="checkbox" id="legendLayerPolresBound" checked>
-                        </label>
-                      </li>
-                      <li>
-                        <label class="map-legend-check">
-                          <i class="leg-hub"></i>
-                          <span>Simpul Kota Utama</span>
-                          <input type="checkbox" id="legendLayerHubs" checked>
-                        </label>
-                      </li>
-                      <li id="legendOpRow">
-                        <label class="map-legend-check">
-                          <i class="leg-op-pin"></i>
-                          <span>Laporan Operator <b id="legendOpCount" class="leg-op-count">0</b></span>
-                          <input type="checkbox" id="legendLayerOperator" checked>
-                        </label>
-                      </li>
-                    </ul>
-                  </div>
-                  <div class="map-legend-sec map-legend-sec-choro">
-                    <button type="button" id="mapLegendBtn" class="map-legend-pill" aria-haspopup="true" aria-expanded="false" title="Ganti indikator warna wilayah di peta">
-                      <span class="map-legend-head">
-                        <span class="map-legend-title"><em id="mapLegendDot" style="background:#3b82f6"></em><b id="mapLegendLabel">Keamanan</b></span>
-                        <span class="map-legend-caret"><i class="fa-solid fa-chevron-up"></i></span>
-                      </span>
-                      <span class="map-legend-scale">
-                        <span id="mapLegendLow">Aman</span>
-                        <i id="mapLegendBar"></i>
-                        <span id="mapLegendHigh">Rawan</span>
-                      </span>
-                    </button>
-                    <div class="map-legend-swatches" aria-label="Skala warna status wilayah">
-                      <span><i style="background:#10b981"></i>Aman</span>
-                      <span><i style="background:#84cc16"></i>Waspada</span>
-                      <span><i style="background:#f59e0b"></i>Siaga</span>
-                      <span><i style="background:#e11d48"></i>Rawan</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            </div>
 
             <div class="map-tools">
               <div class="map-theme-switch" role="group" aria-label="Gaya peta">
@@ -243,6 +212,10 @@
               <button type="button" id="map3dToggle" class="map-3d-btn" aria-pressed="false" title="Aktifkan atau matikan tampilan peta 3D">
                 <i class="fa-solid fa-cubes"></i>
                 <span>3D</span>
+              </button>
+              <button type="button" id="ikuCardToggle" class="map-drawer-btn map-iku-btn" aria-expanded="false" title="Buka atau tutup kartu IKU (KAMSEL)">
+                <i class="fa-solid fa-bullseye"></i>
+                <span>IKU</span>
               </button>
               <button type="button" id="newsFeedToggle" class="map-drawer-btn map-news-btn" aria-expanded="false" title="Buka atau tutup panel Berita &amp; Kampanye">
                 <i class="fa-regular fa-newspaper"></i>

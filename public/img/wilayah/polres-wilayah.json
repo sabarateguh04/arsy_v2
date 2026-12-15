@@ -1,0 +1,5507 @@
+{
+  "crs": "WGS84",
+  "order": "[lng, lat]",
+  "source": "Batas kabupaten/kota Indonesia (38 provinsi, kode Kemendagri), disederhanakan untuk peta. Bukan Voronoi dan bukan lingkaran.",
+  "rows": [
+    {
+      "polresId": "14",
+      "poldaKey": "Aceh",
+      "label": "Aceh Barat",
+      "codes": [
+        "11.05"
+      ],
+      "wilayah": "KAB. ACEH BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "22",
+      "poldaKey": "Aceh",
+      "label": "Aceh Barat Daya",
+      "codes": [
+        "11.12"
+      ],
+      "wilayah": "KAB. ACEH BARAT DAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "465",
+      "poldaKey": "Aceh",
+      "label": "Aceh Besar",
+      "codes": [
+        "11.06"
+      ],
+      "wilayah": "KAB. ACEH BESAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "10",
+      "poldaKey": "Aceh",
+      "label": "Aceh Jaya",
+      "codes": [
+        "11.14"
+      ],
+      "wilayah": "KAB. ACEH JAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "06",
+      "poldaKey": "Aceh",
+      "label": "Aceh Selatan",
+      "codes": [
+        "11.01"
+      ],
+      "wilayah": "KAB. ACEH SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "19",
+      "poldaKey": "Aceh",
+      "label": "Aceh Singkil",
+      "codes": [
+        "11.10"
+      ],
+      "wilayah": "KAB. ACEH SINGKIL",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "13",
+      "poldaKey": "Aceh",
+      "label": "Aceh Tamiang",
+      "codes": [
+        "11.16"
+      ],
+      "wilayah": "KAB. ACEH TAMIANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "21",
+      "poldaKey": "Aceh",
+      "label": "Aceh Tengah",
+      "codes": [
+        "11.04"
+      ],
+      "wilayah": "KAB. ACEH TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "09",
+      "poldaKey": "Aceh",
+      "label": "Aceh Tenggara",
+      "codes": [
+        "11.02"
+      ],
+      "wilayah": "KAB. ACEH TENGGARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "17",
+      "poldaKey": "Aceh",
+      "label": "Aceh Timur",
+      "codes": [
+        "11.03"
+      ],
+      "wilayah": "KAB. ACEH TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "05",
+      "poldaKey": "Aceh",
+      "label": "Aceh Utara",
+      "codes": [
+        "11.08"
+      ],
+      "wilayah": "KAB. ACEH UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "12",
+      "poldaKey": "Aceh",
+      "label": "Bener Meriah",
+      "codes": [
+        "11.17"
+      ],
+      "wilayah": "KAB. BENER MERIAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "03",
+      "poldaKey": "Aceh",
+      "label": "Bireuen",
+      "codes": [
+        "11.11"
+      ],
+      "wilayah": "KAB. BIREUEN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "08",
+      "poldaKey": "Aceh",
+      "label": "Gayo Lues",
+      "codes": [
+        "11.13"
+      ],
+      "wilayah": "KAB. GAYO LUES",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "15",
+      "poldaKey": "Aceh",
+      "label": "Langsa",
+      "codes": [
+        "11.74"
+      ],
+      "wilayah": "KOTA LANGSA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "02",
+      "poldaKey": "Aceh",
+      "label": "Lhokseumawe",
+      "codes": [
+        "11.73"
+      ],
+      "wilayah": "KOTA LHOKSEUMAWE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "16",
+      "poldaKey": "Aceh",
+      "label": "Nagan Raya",
+      "codes": [
+        "11.15"
+      ],
+      "wilayah": "KAB. NAGAN RAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "18",
+      "poldaKey": "Aceh",
+      "label": "Pidie",
+      "codes": [
+        "11.07"
+      ],
+      "wilayah": "KAB. PIDIE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "464",
+      "poldaKey": "Aceh",
+      "label": "Pidie Jaya",
+      "codes": [
+        "11.18"
+      ],
+      "wilayah": "KAB. PIDIE JAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "04",
+      "poldaKey": "Aceh",
+      "label": "Sabang",
+      "codes": [
+        "11.72"
+      ],
+      "wilayah": "KOTA SABANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "11",
+      "poldaKey": "Aceh",
+      "label": "Simeulue",
+      "codes": [
+        "11.09"
+      ],
+      "wilayah": "KAB. SIMEULUE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "466",
+      "poldaKey": "Aceh",
+      "label": "Subulussalam",
+      "codes": [
+        "11.75"
+      ],
+      "wilayah": "KOTA SUBULUSSALAM",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "07",
+      "poldaKey": "Aceh",
+      "label": "Banda Aceh Kota",
+      "codes": [
+        "11.71"
+      ],
+      "wilayah": "KOTA BANDA ACEH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "48",
+      "poldaKey": "Sumatera Utara",
+      "label": "Asahan",
+      "codes": [
+        "12.09"
+      ],
+      "wilayah": "KAB. ASAHAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "33",
+      "poldaKey": "Sumatera Utara",
+      "label": "Batu Bara",
+      "codes": [
+        "12.19"
+      ],
+      "wilayah": "KAB. BATU BARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "42",
+      "poldaKey": "Sumatera Utara",
+      "label": "Binjai",
+      "codes": [
+        "12.75"
+      ],
+      "wilayah": "KOTA BINJAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "27",
+      "poldaKey": "Sumatera Utara",
+      "label": "Dairi",
+      "codes": [
+        "12.11"
+      ],
+      "wilayah": "KAB. DAIRI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "46",
+      "poldaKey": "Sumatera Utara",
+      "label": "Humbang Hasundutan",
+      "codes": [
+        "12.16"
+      ],
+      "wilayah": "KAB. HUMBANG HASUNDUTAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "31",
+      "poldaKey": "Sumatera Utara",
+      "label": "Labuhan Batu",
+      "codes": [
+        "12.10"
+      ],
+      "wilayah": "KAB. LABUHANBATU",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "625",
+      "poldaKey": "Sumatera Utara",
+      "label": "Labuhan Batu Selatan",
+      "codes": [
+        "12.22"
+      ],
+      "wilayah": "KAB. LABUHANBATU SELATAN",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "41",
+      "poldaKey": "Sumatera Utara",
+      "label": "Langkat",
+      "codes": [
+        "12.05"
+      ],
+      "wilayah": "KAB. LANGKAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "26",
+      "poldaKey": "Sumatera Utara",
+      "label": "Mandailing Natal",
+      "codes": [
+        "12.13"
+      ],
+      "wilayah": "KAB. MANDAILING NATAL",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "36",
+      "poldaKey": "Sumatera Utara",
+      "label": "Nias",
+      "codes": [
+        "12.04"
+      ],
+      "wilayah": "KAB. NIAS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "45",
+      "poldaKey": "Sumatera Utara",
+      "label": "Nias Selatan",
+      "codes": [
+        "12.14"
+      ],
+      "wilayah": "KAB. NIAS SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "469",
+      "poldaKey": "Sumatera Utara",
+      "label": "Padang Lawas",
+      "codes": [
+        "12.21"
+      ],
+      "wilayah": "KAB. PADANG LAWAS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "40",
+      "poldaKey": "Sumatera Utara",
+      "label": "Padang Sidempuan",
+      "codes": [
+        "12.77"
+      ],
+      "wilayah": "KOTA PADANGSIDIMPUAN",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "50",
+      "poldaKey": "Sumatera Utara",
+      "label": "Pakpak Bharat",
+      "codes": [
+        "12.15"
+      ],
+      "wilayah": "KAB. PAKPAK BHARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "30",
+      "poldaKey": "Sumatera Utara",
+      "label": "Pematang Siantar",
+      "codes": [
+        "12.72"
+      ],
+      "wilayah": "KOTA PEMATANGSIANTAR",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "44",
+      "poldaKey": "Sumatera Utara",
+      "label": "Samosir",
+      "codes": [
+        "12.17"
+      ],
+      "wilayah": "KAB. SAMOSIR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "29",
+      "poldaKey": "Sumatera Utara",
+      "label": "Serdang Bedagai",
+      "codes": [
+        "12.18"
+      ],
+      "wilayah": "KAB. SERDANG BEDAGAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "39",
+      "poldaKey": "Sumatera Utara",
+      "label": "Sibolga",
+      "codes": [
+        "12.73"
+      ],
+      "wilayah": "KOTA SIBOLGA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "49",
+      "poldaKey": "Sumatera Utara",
+      "label": "Simalungun",
+      "codes": [
+        "12.08"
+      ],
+      "wilayah": "KAB. SIMALUNGUN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "24",
+      "poldaKey": "Sumatera Utara",
+      "label": "Medan Kota",
+      "codes": [
+        "12.71"
+      ],
+      "wilayah": "KOTA MEDAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "37",
+      "poldaKey": "Sumatera Utara",
+      "label": "Deli Serdang Kota",
+      "codes": [
+        "12.07"
+      ],
+      "wilayah": "KAB. DELI SERDANG",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "34",
+      "poldaKey": "Sumatera Utara",
+      "label": "Tanah Karo",
+      "codes": [
+        "12.06"
+      ],
+      "wilayah": "KAB. KARO",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "43",
+      "poldaKey": "Sumatera Utara",
+      "label": "Tanjung Balai",
+      "codes": [
+        "12.74"
+      ],
+      "wilayah": "KOTA TANJUNG BALAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "28",
+      "poldaKey": "Sumatera Utara",
+      "label": "Tapanuli Selatan",
+      "codes": [
+        "12.03"
+      ],
+      "wilayah": "KAB. TAPANULI SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "38",
+      "poldaKey": "Sumatera Utara",
+      "label": "Tapanuli Tengah",
+      "codes": [
+        "12.01"
+      ],
+      "wilayah": "KAB. TAPANULI TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "47",
+      "poldaKey": "Sumatera Utara",
+      "label": "Tapanuli Utara",
+      "codes": [
+        "12.02"
+      ],
+      "wilayah": "KAB. TAPANULI UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "25",
+      "poldaKey": "Sumatera Utara",
+      "label": "Tebing Tinggi",
+      "codes": [
+        "12.76"
+      ],
+      "wilayah": "KOTA TEBING TINGGI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "32",
+      "poldaKey": "Sumatera Utara",
+      "label": "Toba Samosir",
+      "codes": [
+        "12.12"
+      ],
+      "wilayah": "KAB. TOBA",
+      "how": "tabel-kode",
+      "note": "Nama lama Toba Samosir; batas resmi sekarang Kabupaten Toba (12.12)"
+    },
+    {
+      "polresId": "53",
+      "poldaKey": "Riau",
+      "label": "Bengkalis",
+      "codes": [
+        "14.03"
+      ],
+      "wilayah": "KAB. BENGKALIS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "52",
+      "poldaKey": "Riau",
+      "label": "Dumai",
+      "codes": [
+        "14.72"
+      ],
+      "wilayah": "KOTA DUMAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "57",
+      "poldaKey": "Riau",
+      "label": "Indragiri Hilir",
+      "codes": [
+        "14.04"
+      ],
+      "wilayah": "KAB. INDRAGIRI HILIR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "60",
+      "poldaKey": "Riau",
+      "label": "Indragiri Hulu",
+      "codes": [
+        "14.02"
+      ],
+      "wilayah": "KAB. INDRAGIRI HULU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "55",
+      "poldaKey": "Riau",
+      "label": "Kampar",
+      "codes": [
+        "14.01"
+      ],
+      "wilayah": "KAB. KAMPAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "480",
+      "poldaKey": "Riau",
+      "label": "Kepulauan Meranti",
+      "codes": [
+        "14.10"
+      ],
+      "wilayah": "KAB. KEPULAUAN MERANTI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "58",
+      "poldaKey": "Riau",
+      "label": "Kuantan Singingi",
+      "codes": [
+        "14.09"
+      ],
+      "wilayah": "KAB. KUANTAN SINGINGI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "61",
+      "poldaKey": "Riau",
+      "label": "Pelalawan",
+      "codes": [
+        "14.05"
+      ],
+      "wilayah": "KAB. PELALAWAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "59",
+      "poldaKey": "Riau",
+      "label": "Rokan Hilir",
+      "codes": [
+        "14.07"
+      ],
+      "wilayah": "KAB. ROKAN HILIR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "56",
+      "poldaKey": "Riau",
+      "label": "Rokan Hulu",
+      "codes": [
+        "14.06"
+      ],
+      "wilayah": "KAB. ROKAN HULU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "54",
+      "poldaKey": "Riau",
+      "label": "Siak",
+      "codes": [
+        "14.08"
+      ],
+      "wilayah": "KAB. SIAK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "51",
+      "poldaKey": "Riau",
+      "label": "Pekanbaru Kota",
+      "codes": [
+        "14.71"
+      ],
+      "wilayah": "KOTA PEKANBARU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "494",
+      "poldaKey": "Kepulauan Riau",
+      "label": "Bintan",
+      "codes": [
+        "21.01"
+      ],
+      "wilayah": "KAB. BINTAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "65",
+      "poldaKey": "Kepulauan Riau",
+      "label": "Karimun",
+      "codes": [
+        "21.02"
+      ],
+      "wilayah": "KAB. KARIMUN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "493",
+      "poldaKey": "Kepulauan Riau",
+      "label": "Kepulauan Anambas",
+      "codes": [
+        "21.05"
+      ],
+      "wilayah": "KAB. KEPULAUAN ANAMBAS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "66",
+      "poldaKey": "Kepulauan Riau",
+      "label": "Lingga",
+      "codes": [
+        "21.04"
+      ],
+      "wilayah": "KAB. LINGGA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "64",
+      "poldaKey": "Kepulauan Riau",
+      "label": "Natuna",
+      "codes": [
+        "21.03"
+      ],
+      "wilayah": "KAB. NATUNA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "62",
+      "poldaKey": "Kepulauan Riau",
+      "label": "Barelang Kota",
+      "codes": [
+        "21.71"
+      ],
+      "wilayah": "KOTA BATAM",
+      "how": "tabel-kode",
+      "note": "Polresta Barelang = Kota Batam (Batam, Rempang, Galang), kode 21.71"
+    },
+    {
+      "polresId": "63",
+      "poldaKey": "Kepulauan Riau",
+      "label": "Tanjung Pinang Kota",
+      "codes": [
+        "21.72"
+      ],
+      "wilayah": "KOTA TANJUNGPINANG",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "73",
+      "poldaKey": "Sumatera Barat",
+      "label": "Agam",
+      "codes": [
+        "13.06"
+      ],
+      "wilayah": "KAB. AGAM",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "80",
+      "poldaKey": "Sumatera Barat",
+      "label": "Dharmasraya",
+      "codes": [
+        "13.10"
+      ],
+      "wilayah": "KAB. DHARMASRAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "86",
+      "poldaKey": "Sumatera Barat",
+      "label": "Kepulauan Mentawai",
+      "codes": [
+        "13.09"
+      ],
+      "wilayah": "KAB. KEPULAUAN MENTAWAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "76",
+      "poldaKey": "Sumatera Barat",
+      "label": "Lima Puluh Kota",
+      "codes": [
+        "13.07"
+      ],
+      "wilayah": "KAB. LIMA PULUH KOTA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "75",
+      "poldaKey": "Sumatera Barat",
+      "label": "Padang Panjang",
+      "codes": [
+        "13.74"
+      ],
+      "wilayah": "KOTA PADANG PANJANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "477",
+      "poldaKey": "Sumatera Barat",
+      "label": "Padang Pariaman",
+      "codes": [
+        "13.05"
+      ],
+      "wilayah": "KAB. PADANG PARIAMAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "83",
+      "poldaKey": "Sumatera Barat",
+      "label": "Pariaman",
+      "codes": [
+        "13.77"
+      ],
+      "wilayah": "KOTA PARIAMAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "476",
+      "poldaKey": "Sumatera Barat",
+      "label": "Pasaman",
+      "codes": [
+        "13.08"
+      ],
+      "wilayah": "KAB. PASAMAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "72",
+      "poldaKey": "Sumatera Barat",
+      "label": "Pasaman Barat",
+      "codes": [
+        "13.12"
+      ],
+      "wilayah": "KAB. PASAMAN BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "85",
+      "poldaKey": "Sumatera Barat",
+      "label": "Payakumbuh",
+      "codes": [
+        "13.76"
+      ],
+      "wilayah": "KOTA PAYAKUMBUH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "71",
+      "poldaKey": "Sumatera Barat",
+      "label": "Pesisir Selatan",
+      "codes": [
+        "13.01"
+      ],
+      "wilayah": "KAB. PESISIR SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "78",
+      "poldaKey": "Sumatera Barat",
+      "label": "Sawahlunto",
+      "codes": [
+        "13.73"
+      ],
+      "wilayah": "KOTA SAWAHLUNTO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "84",
+      "poldaKey": "Sumatera Barat",
+      "label": "Sijunjung",
+      "codes": [
+        "13.03"
+      ],
+      "wilayah": "KAB. SIJUNJUNG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "475",
+      "poldaKey": "Sumatera Barat",
+      "label": "Solok",
+      "codes": [
+        "13.02"
+      ],
+      "wilayah": "KAB. SOLOK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "81",
+      "poldaKey": "Sumatera Barat",
+      "label": "Solok Kota",
+      "codes": [
+        "13.72"
+      ],
+      "wilayah": "KOTA SOLOK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "70",
+      "poldaKey": "Sumatera Barat",
+      "label": "Solok Selatan",
+      "codes": [
+        "13.11"
+      ],
+      "wilayah": "KAB. SOLOK SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "68",
+      "poldaKey": "Sumatera Barat",
+      "label": "Bukittinggi Kota",
+      "codes": [
+        "13.75"
+      ],
+      "wilayah": "KOTA BUKITTINGGI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "77",
+      "poldaKey": "Sumatera Barat",
+      "label": "Tanah Datar",
+      "codes": [
+        "13.04"
+      ],
+      "wilayah": "KAB. TANAH DATAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "478",
+      "poldaKey": "Sumatera Barat",
+      "label": "Padang Kota",
+      "codes": [
+        "13.71"
+      ],
+      "wilayah": "KOTA PADANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "88",
+      "poldaKey": "Jambi",
+      "label": "Batang Hari",
+      "codes": [
+        "15.04"
+      ],
+      "wilayah": "KAB. BATANG HARI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "97",
+      "poldaKey": "Jambi",
+      "label": "Bungo",
+      "codes": [
+        "15.08"
+      ],
+      "wilayah": "KAB. BUNGO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "92",
+      "poldaKey": "Jambi",
+      "label": "Kerinci",
+      "codes": [
+        "15.01"
+      ],
+      "wilayah": "KAB. KERINCI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "95",
+      "poldaKey": "Jambi",
+      "label": "Merangin",
+      "codes": [
+        "15.02"
+      ],
+      "wilayah": "KAB. MERANGIN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "90",
+      "poldaKey": "Jambi",
+      "label": "Muaro Jambi",
+      "codes": [
+        "15.05"
+      ],
+      "wilayah": "KAB. MUARO JAMBI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "93",
+      "poldaKey": "Jambi",
+      "label": "Sarolangun",
+      "codes": [
+        "15.03"
+      ],
+      "wilayah": "KAB. SAROLANGUN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "89",
+      "poldaKey": "Jambi",
+      "label": "Jambi Kota",
+      "codes": [
+        "15.71"
+      ],
+      "wilayah": "KOTA JAMBI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "91",
+      "poldaKey": "Jambi",
+      "label": "Tanjung Jabung Barat",
+      "codes": [
+        "15.06"
+      ],
+      "wilayah": "KAB. TANJUNG JABUNG BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "96",
+      "poldaKey": "Jambi",
+      "label": "Tanjung Jabung Timur",
+      "codes": [
+        "15.07"
+      ],
+      "wilayah": "KAB. TANJUNG JABUNG TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "94",
+      "poldaKey": "Jambi",
+      "label": "Tebo",
+      "codes": [
+        "15.09"
+      ],
+      "wilayah": "KAB. TEBO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "110",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Banyuasin",
+      "codes": [
+        "16.07"
+      ],
+      "wilayah": "KAB. BANYUASIN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "102",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Empat Lawang",
+      "codes": [
+        "16.11"
+      ],
+      "wilayah": "KAB. EMPAT LAWANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "107",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Lahat",
+      "codes": [
+        "16.04"
+      ],
+      "wilayah": "KAB. LAHAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "112",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Lubuk Linggau",
+      "codes": [
+        "16.73"
+      ],
+      "wilayah": "KOTA LUBUKLINGGAU",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "98",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Muara Enim",
+      "codes": [
+        "16.03"
+      ],
+      "wilayah": "KAB. MUARA ENIM",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "104",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Musi Banyuasin",
+      "codes": [
+        "16.06"
+      ],
+      "wilayah": "KAB. MUSI BANYUASIN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "109",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Musi Rawas",
+      "codes": [
+        "16.05"
+      ],
+      "wilayah": "KAB. MUSI RAWAS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "581",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Musi Rawas Utara",
+      "codes": [
+        "16.13"
+      ],
+      "wilayah": "KAB. MUSI RAWAS UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "101",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Ogan Ilir",
+      "codes": [
+        "16.10"
+      ],
+      "wilayah": "KAB. OGAN ILIR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "485",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Ogan Komering Ilir",
+      "codes": [
+        "16.02"
+      ],
+      "wilayah": "KAB. OGAN KOMERING ILIR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "111",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Ogan Komering Ulu",
+      "codes": [
+        "16.01"
+      ],
+      "wilayah": "KAB. OGAN KOMERING ULU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "484",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Ogan Komering Ulu Selatan",
+      "codes": [
+        "16.09"
+      ],
+      "wilayah": "KAB. OGAN KOMERING ULU SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "483",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Ogan Komering Ulu Timur",
+      "codes": [
+        "16.08"
+      ],
+      "wilayah": "KAB. OGAN KOMERING ULU TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "100",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Pagar Alam",
+      "codes": [
+        "16.72"
+      ],
+      "wilayah": "KOTA PAGAR ALAM",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "486",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Penukal Abab Lematang Ilir",
+      "codes": [
+        "16.12"
+      ],
+      "wilayah": "KAB. PENUKAL ABAB LEMATANG ILIR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "105",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Prabumulih",
+      "codes": [
+        "16.74"
+      ],
+      "wilayah": "KOTA PRABUMULIH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "99",
+      "poldaKey": "Sumatera Selatan",
+      "label": "Palembang Kota",
+      "codes": [
+        "16.71"
+      ],
+      "wilayah": "KOTA PALEMBANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "117",
+      "poldaKey": "Bengkulu",
+      "label": "Bengkulu Selatan",
+      "codes": [
+        "17.01"
+      ],
+      "wilayah": "KAB. BENGKULU SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "586",
+      "poldaKey": "Bengkulu",
+      "label": "Bengkulu Tengah",
+      "codes": [
+        "17.09"
+      ],
+      "wilayah": "KAB. BENGKULU TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "114",
+      "poldaKey": "Bengkulu",
+      "label": "Bengkulu Utara",
+      "codes": [
+        "17.03"
+      ],
+      "wilayah": "KAB. BENGKULU UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "122",
+      "poldaKey": "Bengkulu",
+      "label": "Kaur",
+      "codes": [
+        "17.04"
+      ],
+      "wilayah": "KAB. KAUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "487",
+      "poldaKey": "Bengkulu",
+      "label": "Kepahiang",
+      "codes": [
+        "17.08"
+      ],
+      "wilayah": "KAB. KEPAHIANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "118",
+      "poldaKey": "Bengkulu",
+      "label": "Lebong",
+      "codes": [
+        "17.07"
+      ],
+      "wilayah": "KAB. LEBONG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "121",
+      "poldaKey": "Bengkulu",
+      "label": "Muko Muko",
+      "codes": [
+        "17.06"
+      ],
+      "wilayah": "KAB. MUKOMUKO",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "116",
+      "poldaKey": "Bengkulu",
+      "label": "Rejang Lebong",
+      "codes": [
+        "17.02"
+      ],
+      "wilayah": "KAB. REJANG LEBONG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "119",
+      "poldaKey": "Bengkulu",
+      "label": "Seluma",
+      "codes": [
+        "17.05"
+      ],
+      "wilayah": "KAB. SELUMA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "115",
+      "poldaKey": "Bengkulu",
+      "label": "Bengkulu Kota",
+      "codes": [
+        "17.71"
+      ],
+      "wilayah": "KOTA BENGKULU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "129",
+      "poldaKey": "Lampung",
+      "label": "Lampung Barat",
+      "codes": [
+        "18.04"
+      ],
+      "wilayah": "KAB. LAMPUNG BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "132",
+      "poldaKey": "Lampung",
+      "label": "Lampung Selatan",
+      "codes": [
+        "18.01"
+      ],
+      "wilayah": "KAB. LAMPUNG SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "127",
+      "poldaKey": "Lampung",
+      "label": "Lampung Tengah",
+      "codes": [
+        "18.02"
+      ],
+      "wilayah": "KAB. LAMPUNG TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "130",
+      "poldaKey": "Lampung",
+      "label": "Lampung Timur",
+      "codes": [
+        "18.07"
+      ],
+      "wilayah": "KAB. LAMPUNG TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "125",
+      "poldaKey": "Lampung",
+      "label": "Lampung Utara",
+      "codes": [
+        "18.03"
+      ],
+      "wilayah": "KAB. LAMPUNG UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "488",
+      "poldaKey": "Lampung",
+      "label": "Mesuji",
+      "codes": [
+        "18.11"
+      ],
+      "wilayah": "KAB. MESUJI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "124",
+      "poldaKey": "Lampung",
+      "label": "Metro",
+      "codes": [
+        "18.72"
+      ],
+      "wilayah": "KOTA METRO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "492",
+      "poldaKey": "Lampung",
+      "label": "Pesawaran",
+      "codes": [
+        "18.09"
+      ],
+      "wilayah": "KAB. PESAWARAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "491",
+      "poldaKey": "Lampung",
+      "label": "Pesisir Barat",
+      "codes": [
+        "18.13"
+      ],
+      "wilayah": "KAB. PESISIR BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "489",
+      "poldaKey": "Lampung",
+      "label": "Pringsewu",
+      "codes": [
+        "18.10"
+      ],
+      "wilayah": "KAB. PRINGSEWU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "123",
+      "poldaKey": "Lampung",
+      "label": "Bandar Lampung Kota",
+      "codes": [
+        "18.71"
+      ],
+      "wilayah": "KOTA BANDAR LAMPUNG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "128",
+      "poldaKey": "Lampung",
+      "label": "Tanggamus",
+      "codes": [
+        "18.06"
+      ],
+      "wilayah": "KAB. TANGGAMUS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "131",
+      "poldaKey": "Lampung",
+      "label": "Tulang Bawang",
+      "codes": [
+        "18.05"
+      ],
+      "wilayah": "KAB. TULANG BAWANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "490",
+      "poldaKey": "Lampung",
+      "label": "Tulang Bawang Barat",
+      "codes": [
+        "18.12"
+      ],
+      "wilayah": "KAB. TULANG BAWANG BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "126",
+      "poldaKey": "Lampung",
+      "label": "Way Kanan",
+      "codes": [
+        "18.08"
+      ],
+      "wilayah": "KAB. WAY KANAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "136",
+      "poldaKey": "Kepulauan Bangka Belitung",
+      "label": "Bangka",
+      "codes": [
+        "19.01"
+      ],
+      "wilayah": "KAB. BANGKA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "135",
+      "poldaKey": "Kepulauan Bangka Belitung",
+      "label": "Bangka Barat",
+      "codes": [
+        "19.05"
+      ],
+      "wilayah": "KAB. BANGKA BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "138",
+      "poldaKey": "Kepulauan Bangka Belitung",
+      "label": "Bangka Selatan",
+      "codes": [
+        "19.03"
+      ],
+      "wilayah": "KAB. BANGKA SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "140",
+      "poldaKey": "Kepulauan Bangka Belitung",
+      "label": "Bangka Tengah",
+      "codes": [
+        "19.04"
+      ],
+      "wilayah": "KAB. BANGKA TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "137",
+      "poldaKey": "Kepulauan Bangka Belitung",
+      "label": "Belitung",
+      "codes": [
+        "19.02"
+      ],
+      "wilayah": "KAB. BELITUNG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "139",
+      "poldaKey": "Kepulauan Bangka Belitung",
+      "label": "Belitung Timur",
+      "codes": [
+        "19.06"
+      ],
+      "wilayah": "KAB. BELITUNG TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "134",
+      "poldaKey": "Kepulauan Bangka Belitung",
+      "label": "Pangkal Pinang Kota",
+      "codes": [
+        "19.71"
+      ],
+      "wilayah": "KOTA PANGKALPINANG",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "145",
+      "poldaKey": "Banten",
+      "label": "Cilegon",
+      "codes": [
+        "36.72"
+      ],
+      "wilayah": "KOTA CILEGON",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "143",
+      "poldaKey": "Banten",
+      "label": "Lebak",
+      "codes": [
+        "36.02"
+      ],
+      "wilayah": "KAB. LEBAK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "142",
+      "poldaKey": "Banten",
+      "label": "Pandeglang",
+      "codes": [
+        "36.01"
+      ],
+      "wilayah": "KAB. PANDEGLANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "144",
+      "poldaKey": "Banten",
+      "label": "Serang",
+      "codes": [
+        "36.04"
+      ],
+      "wilayah": "KAB. SERANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "587",
+      "poldaKey": "Banten",
+      "label": "Serang Kota",
+      "codes": [
+        "36.73"
+      ],
+      "wilayah": "KOTA SERANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "154",
+      "poldaKey": "Banten",
+      "label": "Tangerang Kota",
+      "codes": [
+        "36.71"
+      ],
+      "wilayah": "KOTA TANGERANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "147",
+      "poldaKey": "Jakarta Raya",
+      "label": "Kepulauan Seribu",
+      "codes": [
+        "31.01"
+      ],
+      "wilayah": "KAB. ADM. KEPULAUAN SERIBU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "155",
+      "poldaKey": "Jakarta Raya",
+      "label": "Metro Bekasi",
+      "codes": [
+        "32.16"
+      ],
+      "wilayah": "KAB. BEKASI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "156",
+      "poldaKey": "Jakarta Raya",
+      "label": "Metro Bekasi Kota",
+      "codes": [
+        "32.75"
+      ],
+      "wilayah": "KOTA BEKASI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "151",
+      "poldaKey": "Jakarta Raya",
+      "label": "Metro Jakarta Barat",
+      "codes": [
+        "31.73"
+      ],
+      "wilayah": "KOTA ADM. JAKARTA BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "148",
+      "poldaKey": "Jakarta Raya",
+      "label": "Metro Jakarta Pusat",
+      "codes": [
+        "31.71"
+      ],
+      "wilayah": "KOTA ADM. JAKARTA PUSAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "150",
+      "poldaKey": "Jakarta Raya",
+      "label": "Metro Jakarta Selatan",
+      "codes": [
+        "31.74"
+      ],
+      "wilayah": "KOTA ADM. JAKARTA SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "152",
+      "poldaKey": "Jakarta Raya",
+      "label": "Metro Jakarta Timur",
+      "codes": [
+        "31.75"
+      ],
+      "wilayah": "KOTA ADM. JAKARTA TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "149",
+      "poldaKey": "Jakarta Raya",
+      "label": "Metro Jakarta Utara",
+      "codes": [
+        "31.72"
+      ],
+      "wilayah": "KOTA ADM. JAKARTA UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "157",
+      "poldaKey": "Jakarta Raya",
+      "label": "Metropolitan Depok",
+      "codes": [
+        "32.76"
+      ],
+      "wilayah": "KOTA DEPOK",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "817",
+      "poldaKey": "Jakarta Raya",
+      "label": "Tangerang, Kab",
+      "codes": [
+        "36.03"
+      ],
+      "wilayah": "KAB. TANGERANG",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "146",
+      "poldaKey": "Jakarta Raya",
+      "label": "Tangerang Selatan Kota",
+      "codes": [
+        "36.74"
+      ],
+      "wilayah": "KOTA TANGERANG SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "180",
+      "poldaKey": "Jawa Barat",
+      "label": "Banjar",
+      "codes": [
+        "32.79"
+      ],
+      "wilayah": "KOTA BANJAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "163",
+      "poldaKey": "Jawa Barat",
+      "label": "Bogor",
+      "codes": [
+        "32.01"
+      ],
+      "wilayah": "KAB. BOGOR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "179",
+      "poldaKey": "Jawa Barat",
+      "label": "Ciamis",
+      "codes": [
+        "32.07"
+      ],
+      "wilayah": "KAB. CIAMIS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "166",
+      "poldaKey": "Jawa Barat",
+      "label": "Cianjur",
+      "codes": [
+        "32.03"
+      ],
+      "wilayah": "KAB. CIANJUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "174",
+      "poldaKey": "Jawa Barat",
+      "label": "Cimahi",
+      "codes": [
+        "32.77"
+      ],
+      "wilayah": "KOTA CIMAHI",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "169",
+      "poldaKey": "Jawa Barat",
+      "label": "Cirebon Kota",
+      "codes": [
+        "32.74"
+      ],
+      "wilayah": "KOTA CIREBON",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "496",
+      "poldaKey": "Jawa Barat",
+      "label": "Garut",
+      "codes": [
+        "32.05"
+      ],
+      "wilayah": "KAB. GARUT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "171",
+      "poldaKey": "Jawa Barat",
+      "label": "Indramayu",
+      "codes": [
+        "32.12"
+      ],
+      "wilayah": "KAB. INDRAMAYU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "160",
+      "poldaKey": "Jawa Barat",
+      "label": "Karawang",
+      "codes": [
+        "32.15"
+      ],
+      "wilayah": "KAB. KARAWANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "173",
+      "poldaKey": "Jawa Barat",
+      "label": "Kuningan",
+      "codes": [
+        "32.08"
+      ],
+      "wilayah": "KAB. KUNINGAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "172",
+      "poldaKey": "Jawa Barat",
+      "label": "Majalengka",
+      "codes": [
+        "32.10"
+      ],
+      "wilayah": "KAB. MAJALENGKA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "497",
+      "poldaKey": "Jawa Barat",
+      "label": "Pangandaran",
+      "codes": [
+        "32.18"
+      ],
+      "wilayah": "KAB. PANGANDARAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "167",
+      "poldaKey": "Jawa Barat",
+      "label": "Purwakarta",
+      "codes": [
+        "32.14"
+      ],
+      "wilayah": "KAB. PURWAKARTA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "168",
+      "poldaKey": "Jawa Barat",
+      "label": "Subang",
+      "codes": [
+        "32.13"
+      ],
+      "wilayah": "KAB. SUBANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "165",
+      "poldaKey": "Jawa Barat",
+      "label": "Sukabumi",
+      "codes": [
+        "32.02"
+      ],
+      "wilayah": "KAB. SUKABUMI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "164",
+      "poldaKey": "Jawa Barat",
+      "label": "Sukabumi Kota",
+      "codes": [
+        "32.72"
+      ],
+      "wilayah": "KOTA SUKABUMI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "175",
+      "poldaKey": "Jawa Barat",
+      "label": "Sumedang",
+      "codes": [
+        "32.11"
+      ],
+      "wilayah": "KAB. SUMEDANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "161",
+      "poldaKey": "Jawa Barat",
+      "label": "Bandung Kota",
+      "codes": [
+        "32.73"
+      ],
+      "wilayah": "KOTA BANDUNG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "162",
+      "poldaKey": "Jawa Barat",
+      "label": "Bogor Kota",
+      "codes": [
+        "32.71"
+      ],
+      "wilayah": "KOTA BOGOR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "177",
+      "poldaKey": "Jawa Barat",
+      "label": "Tasikmalaya",
+      "codes": [
+        "32.06"
+      ],
+      "wilayah": "KAB. TASIKMALAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "178",
+      "poldaKey": "Jawa Barat",
+      "label": "Tasikmalaya Kota",
+      "codes": [
+        "32.78"
+      ],
+      "wilayah": "KOTA TASIKMALAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "185",
+      "poldaKey": "Jawa Tengah",
+      "label": "Banjarnegara",
+      "codes": [
+        "33.04"
+      ],
+      "wilayah": "KAB. BANJARNEGARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "500",
+      "poldaKey": "Jawa Tengah",
+      "label": "Batang",
+      "codes": [
+        "33.25"
+      ],
+      "wilayah": "KAB. BATANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "190",
+      "poldaKey": "Jawa Tengah",
+      "label": "Blora",
+      "codes": [
+        "33.16"
+      ],
+      "wilayah": "KAB. BLORA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "193",
+      "poldaKey": "Jawa Tengah",
+      "label": "Boyolali",
+      "codes": [
+        "33.09"
+      ],
+      "wilayah": "KAB. BOYOLALI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "187",
+      "poldaKey": "Jawa Tengah",
+      "label": "Brebes",
+      "codes": [
+        "33.29"
+      ],
+      "wilayah": "KAB. BREBES",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "183",
+      "poldaKey": "Jawa Tengah",
+      "label": "Demak",
+      "codes": [
+        "33.21"
+      ],
+      "wilayah": "KAB. DEMAK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "216",
+      "poldaKey": "Jawa Tengah",
+      "label": "Grobogan",
+      "codes": [
+        "33.15"
+      ],
+      "wilayah": "KAB. GROBOGAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "215",
+      "poldaKey": "Jawa Tengah",
+      "label": "Jepara",
+      "codes": [
+        "33.20"
+      ],
+      "wilayah": "KAB. JEPARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "198",
+      "poldaKey": "Jawa Tengah",
+      "label": "Karanganyar",
+      "codes": [
+        "33.13"
+      ],
+      "wilayah": "KAB. KARANGANYAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "499",
+      "poldaKey": "Jawa Tengah",
+      "label": "Kebumen",
+      "codes": [
+        "33.05"
+      ],
+      "wilayah": "KAB. KEBUMEN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "213",
+      "poldaKey": "Jawa Tengah",
+      "label": "Kendal",
+      "codes": [
+        "33.24"
+      ],
+      "wilayah": "KAB. KENDAL",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "207",
+      "poldaKey": "Jawa Tengah",
+      "label": "Klaten",
+      "codes": [
+        "33.10"
+      ],
+      "wilayah": "KAB. KLATEN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "188",
+      "poldaKey": "Jawa Tengah",
+      "label": "Kudus",
+      "codes": [
+        "33.19"
+      ],
+      "wilayah": "KAB. KUDUS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "209",
+      "poldaKey": "Jawa Tengah",
+      "label": "Magelang Kota",
+      "codes": [
+        "33.71"
+      ],
+      "wilayah": "KOTA MAGELANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "202",
+      "poldaKey": "Jawa Tengah",
+      "label": "Pekalongan",
+      "codes": [
+        "33.26"
+      ],
+      "wilayah": "KAB. PEKALONGAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "203",
+      "poldaKey": "Jawa Tengah",
+      "label": "Pekalongan Kota",
+      "codes": [
+        "33.75"
+      ],
+      "wilayah": "KOTA PEKALONGAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "186",
+      "poldaKey": "Jawa Tengah",
+      "label": "Pemalang",
+      "codes": [
+        "33.27"
+      ],
+      "wilayah": "KAB. PEMALANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "200",
+      "poldaKey": "Jawa Tengah",
+      "label": "Purbalingga",
+      "codes": [
+        "33.03"
+      ],
+      "wilayah": "KAB. PURBALINGGA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "501",
+      "poldaKey": "Jawa Tengah",
+      "label": "Purworejo",
+      "codes": [
+        "33.06"
+      ],
+      "wilayah": "KAB. PURWOREJO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "189",
+      "poldaKey": "Jawa Tengah",
+      "label": "Rembang",
+      "codes": [
+        "33.17"
+      ],
+      "wilayah": "KAB. REMBANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "197",
+      "poldaKey": "Jawa Tengah",
+      "label": "Salatiga",
+      "codes": [
+        "33.73"
+      ],
+      "wilayah": "KOTA SALATIGA",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "212",
+      "poldaKey": "Jawa Tengah",
+      "label": "Semarang",
+      "codes": [
+        "33.22"
+      ],
+      "wilayah": "KAB. SEMARANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "502",
+      "poldaKey": "Jawa Tengah",
+      "label": "Sragen",
+      "codes": [
+        "33.14"
+      ],
+      "wilayah": "KAB. SRAGEN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "192",
+      "poldaKey": "Jawa Tengah",
+      "label": "Sukoharjo",
+      "codes": [
+        "33.11"
+      ],
+      "wilayah": "KAB. SUKOHARJO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "184",
+      "poldaKey": "Jawa Tengah",
+      "label": "Banyumas Kota",
+      "codes": [
+        "33.02"
+      ],
+      "wilayah": "KAB. BANYUMAS",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "217",
+      "poldaKey": "Jawa Tengah",
+      "label": "Semarang Kota",
+      "codes": [
+        "33.74"
+      ],
+      "wilayah": "KOTA SEMARANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "201",
+      "poldaKey": "Jawa Tengah",
+      "label": "Cilacap Kota",
+      "codes": [
+        "33.01"
+      ],
+      "wilayah": "KAB. CILACAP",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "214",
+      "poldaKey": "Jawa Tengah",
+      "label": "Pati Kota",
+      "codes": [
+        "33.18"
+      ],
+      "wilayah": "KAB. PATI",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "191",
+      "poldaKey": "Jawa Tengah",
+      "label": "Surakarta Kota",
+      "codes": [
+        "33.72"
+      ],
+      "wilayah": "KOTA SURAKARTA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "205",
+      "poldaKey": "Jawa Tengah",
+      "label": "Tegal",
+      "codes": [
+        "33.28"
+      ],
+      "wilayah": "KAB. TEGAL",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "206",
+      "poldaKey": "Jawa Tengah",
+      "label": "Tegal Kota",
+      "codes": [
+        "33.76"
+      ],
+      "wilayah": "KOTA TEGAL",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "210",
+      "poldaKey": "Jawa Tengah",
+      "label": "Temanggung",
+      "codes": [
+        "33.23"
+      ],
+      "wilayah": "KAB. TEMANGGUNG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "195",
+      "poldaKey": "Jawa Tengah",
+      "label": "Wonogiri",
+      "codes": [
+        "33.12"
+      ],
+      "wilayah": "KAB. WONOGIRI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "211",
+      "poldaKey": "Jawa Tengah",
+      "label": "Wonosobo",
+      "codes": [
+        "33.07"
+      ],
+      "wilayah": "KAB. WONOSOBO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "219",
+      "poldaKey": "Yogyakarta",
+      "label": "Bantul",
+      "codes": [
+        "34.02"
+      ],
+      "wilayah": "KAB. BANTUL",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "220",
+      "poldaKey": "Yogyakarta",
+      "label": "Gunungkidul",
+      "codes": [
+        "34.03"
+      ],
+      "wilayah": "KAB. GUNUNGKIDUL",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "221",
+      "poldaKey": "Yogyakarta",
+      "label": "Kulonprogo",
+      "codes": [
+        "34.01"
+      ],
+      "wilayah": "KAB. KULON PROGO",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "222",
+      "poldaKey": "Yogyakarta",
+      "label": "Sleman Kota",
+      "codes": [
+        "34.04"
+      ],
+      "wilayah": "KAB. SLEMAN",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "223",
+      "poldaKey": "Yogyakarta",
+      "label": "Yogyakarta Kota",
+      "codes": [
+        "34.71"
+      ],
+      "wilayah": "KOTA YOGYAKARTA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "234",
+      "poldaKey": "Jawa Timur",
+      "label": "Bangkalan",
+      "codes": [
+        "35.26"
+      ],
+      "wilayah": "KAB. BANGKALAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "506",
+      "poldaKey": "Jawa Timur",
+      "label": "Batu",
+      "codes": [
+        "35.79"
+      ],
+      "wilayah": "KOTA BATU",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "247",
+      "poldaKey": "Jawa Timur",
+      "label": "Blitar",
+      "codes": [
+        "35.05"
+      ],
+      "wilayah": "KAB. BLITAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "248",
+      "poldaKey": "Jawa Timur",
+      "label": "Blitar Kota",
+      "codes": [
+        "35.72"
+      ],
+      "wilayah": "KOTA BLITAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "255",
+      "poldaKey": "Jawa Timur",
+      "label": "Bojonegoro",
+      "codes": [
+        "35.22"
+      ],
+      "wilayah": "KAB. BOJONEGORO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "242",
+      "poldaKey": "Jawa Timur",
+      "label": "Bondowoso",
+      "codes": [
+        "35.11"
+      ],
+      "wilayah": "KAB. BONDOWOSO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "225",
+      "poldaKey": "Jawa Timur",
+      "label": "Gresik",
+      "codes": [
+        "35.25"
+      ],
+      "wilayah": "KAB. GRESIK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "230",
+      "poldaKey": "Jawa Timur",
+      "label": "Jember",
+      "codes": [
+        "35.09"
+      ],
+      "wilayah": "KAB. JEMBER",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "233",
+      "poldaKey": "Jawa Timur",
+      "label": "Jombang",
+      "codes": [
+        "35.17"
+      ],
+      "wilayah": "KAB. JOMBANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "245",
+      "poldaKey": "Jawa Timur",
+      "label": "Kediri",
+      "codes": [
+        "35.06"
+      ],
+      "wilayah": "KAB. KEDIRI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "507",
+      "poldaKey": "Jawa Timur",
+      "label": "Kediri Kota",
+      "codes": [
+        "35.71"
+      ],
+      "wilayah": "KOTA KEDIRI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "257",
+      "poldaKey": "Jawa Timur",
+      "label": "Lamongan",
+      "codes": [
+        "35.24"
+      ],
+      "wilayah": "KAB. LAMONGAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "229",
+      "poldaKey": "Jawa Timur",
+      "label": "Lumajang",
+      "codes": [
+        "35.08"
+      ],
+      "wilayah": "KAB. LUMAJANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "232",
+      "poldaKey": "Jawa Timur",
+      "label": "Madiun",
+      "codes": [
+        "35.19"
+      ],
+      "wilayah": "KAB. MADIUN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "509",
+      "poldaKey": "Jawa Timur",
+      "label": "Madiun Kota",
+      "codes": [
+        "35.77"
+      ],
+      "wilayah": "KOTA MADIUN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "253",
+      "poldaKey": "Jawa Timur",
+      "label": "Magetan",
+      "codes": [
+        "35.20"
+      ],
+      "wilayah": "KAB. MAGETAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "226",
+      "poldaKey": "Jawa Timur",
+      "label": "Malang",
+      "codes": [
+        "35.07"
+      ],
+      "wilayah": "KAB. MALANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "508",
+      "poldaKey": "Jawa Timur",
+      "label": "Mojokerto",
+      "codes": [
+        "35.16"
+      ],
+      "wilayah": "KAB. MOJOKERTO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "258",
+      "poldaKey": "Jawa Timur",
+      "label": "Mojokerto Kota",
+      "codes": [
+        "35.76"
+      ],
+      "wilayah": "KOTA MOJOKERTO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "249",
+      "poldaKey": "Jawa Timur",
+      "label": "Nganjuk",
+      "codes": [
+        "35.18"
+      ],
+      "wilayah": "KAB. NGANJUK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "252",
+      "poldaKey": "Jawa Timur",
+      "label": "Ngawi",
+      "codes": [
+        "35.21"
+      ],
+      "wilayah": "KAB. NGAWI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "254",
+      "poldaKey": "Jawa Timur",
+      "label": "Pacitan",
+      "codes": [
+        "35.01"
+      ],
+      "wilayah": "KAB. PACITAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "259",
+      "poldaKey": "Jawa Timur",
+      "label": "Pamekasan",
+      "codes": [
+        "35.28"
+      ],
+      "wilayah": "KAB. PAMEKASAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "228",
+      "poldaKey": "Jawa Timur",
+      "label": "Pasuruan",
+      "codes": [
+        "35.14"
+      ],
+      "wilayah": "KAB. PASURUAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "588",
+      "poldaKey": "Jawa Timur",
+      "label": "Pasuruan Kota",
+      "codes": [
+        "35.75"
+      ],
+      "wilayah": "KOTA PASURUAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "239",
+      "poldaKey": "Jawa Timur",
+      "label": "Ponorogo",
+      "codes": [
+        "35.02"
+      ],
+      "wilayah": "KAB. PONOROGO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "261",
+      "poldaKey": "Jawa Timur",
+      "label": "Probolinggo",
+      "codes": [
+        "35.13"
+      ],
+      "wilayah": "KAB. PROBOLINGGO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "227",
+      "poldaKey": "Jawa Timur",
+      "label": "Probolinggo Kota",
+      "codes": [
+        "35.74"
+      ],
+      "wilayah": "KOTA PROBOLINGGO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "235",
+      "poldaKey": "Jawa Timur",
+      "label": "Sampang",
+      "codes": [
+        "35.27"
+      ],
+      "wilayah": "KAB. SAMPANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "243",
+      "poldaKey": "Jawa Timur",
+      "label": "Situbondo",
+      "codes": [
+        "35.12"
+      ],
+      "wilayah": "KAB. SITUBONDO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "236",
+      "poldaKey": "Jawa Timur",
+      "label": "Sumenep",
+      "codes": [
+        "35.29"
+      ],
+      "wilayah": "KAB. SUMENEP",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "244",
+      "poldaKey": "Jawa Timur",
+      "label": "Banyuwangi Kota",
+      "codes": [
+        "35.10"
+      ],
+      "wilayah": "KAB. BANYUWANGI",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "504",
+      "poldaKey": "Jawa Timur",
+      "label": "Surabaya Kota",
+      "codes": [
+        "35.78"
+      ],
+      "wilayah": "KOTA SURABAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "240",
+      "poldaKey": "Jawa Timur",
+      "label": "Malang Kota",
+      "codes": [
+        "35.73"
+      ],
+      "wilayah": "KOTA MALANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "260",
+      "poldaKey": "Jawa Timur",
+      "label": "Sidoarjo Kota",
+      "codes": [
+        "35.15"
+      ],
+      "wilayah": "KAB. SIDOARJO",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "250",
+      "poldaKey": "Jawa Timur",
+      "label": "Trenggalek",
+      "codes": [
+        "35.03"
+      ],
+      "wilayah": "KAB. TRENGGALEK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "256",
+      "poldaKey": "Jawa Timur",
+      "label": "Tuban",
+      "codes": [
+        "35.23"
+      ],
+      "wilayah": "KAB. TUBAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "231",
+      "poldaKey": "Jawa Timur",
+      "label": "Tulung Agung",
+      "codes": [
+        "35.04"
+      ],
+      "wilayah": "KAB. TULUNGAGUNG",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "265",
+      "poldaKey": "Bali",
+      "label": "Badung",
+      "codes": [
+        "51.03"
+      ],
+      "wilayah": "KAB. BADUNG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "269",
+      "poldaKey": "Bali",
+      "label": "Bangli",
+      "codes": [
+        "51.06"
+      ],
+      "wilayah": "KAB. BANGLI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "266",
+      "poldaKey": "Bali",
+      "label": "Buleleng",
+      "codes": [
+        "51.08"
+      ],
+      "wilayah": "KAB. BULELENG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "268",
+      "poldaKey": "Bali",
+      "label": "Gianyar",
+      "codes": [
+        "51.04"
+      ],
+      "wilayah": "KAB. GIANYAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "264",
+      "poldaKey": "Bali",
+      "label": "Jembrana",
+      "codes": [
+        "51.01"
+      ],
+      "wilayah": "KAB. JEMBRANA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "270",
+      "poldaKey": "Bali",
+      "label": "Karangasem",
+      "codes": [
+        "51.07"
+      ],
+      "wilayah": "KAB. KARANGASEM",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "263",
+      "poldaKey": "Bali",
+      "label": "Klungkung",
+      "codes": [
+        "51.05"
+      ],
+      "wilayah": "KAB. KLUNGKUNG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "267",
+      "poldaKey": "Bali",
+      "label": "Tabanan",
+      "codes": [
+        "51.02"
+      ],
+      "wilayah": "KAB. TABANAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "271",
+      "poldaKey": "Bali",
+      "label": "Denpasar Kota",
+      "codes": [
+        "51.71"
+      ],
+      "wilayah": "KOTA DENPASAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "280",
+      "poldaKey": "Nusa Tenggara Barat",
+      "label": "Bima",
+      "codes": [
+        "52.06"
+      ],
+      "wilayah": "KAB. BIMA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "277",
+      "poldaKey": "Nusa Tenggara Barat",
+      "label": "Bima Kota",
+      "codes": [
+        "52.72"
+      ],
+      "wilayah": "KOTA BIMA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "276",
+      "poldaKey": "Nusa Tenggara Barat",
+      "label": "Dompu",
+      "codes": [
+        "52.05"
+      ],
+      "wilayah": "KAB. DOMPU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "278",
+      "poldaKey": "Nusa Tenggara Barat",
+      "label": "Lombok Barat",
+      "codes": [
+        "52.01"
+      ],
+      "wilayah": "KAB. LOMBOK BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "273",
+      "poldaKey": "Nusa Tenggara Barat",
+      "label": "Lombok Tengah",
+      "codes": [
+        "52.02"
+      ],
+      "wilayah": "KAB. LOMBOK TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "274",
+      "poldaKey": "Nusa Tenggara Barat",
+      "label": "Lombok Timur",
+      "codes": [
+        "52.03"
+      ],
+      "wilayah": "KAB. LOMBOK TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "582",
+      "poldaKey": "Nusa Tenggara Barat",
+      "label": "Lombok Utara",
+      "codes": [
+        "52.08"
+      ],
+      "wilayah": "KAB. LOMBOK UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "585",
+      "poldaKey": "Nusa Tenggara Barat",
+      "label": "Sumbawa",
+      "codes": [
+        "52.04"
+      ],
+      "wilayah": "KAB. SUMBAWA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "590",
+      "poldaKey": "Nusa Tenggara Barat",
+      "label": "Sumbawa Barat",
+      "codes": [
+        "52.07"
+      ],
+      "wilayah": "KAB. SUMBAWA BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "272",
+      "poldaKey": "Nusa Tenggara Barat",
+      "label": "Mataram Kota",
+      "codes": [
+        "52.71"
+      ],
+      "wilayah": "KOTA MATARAM",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "511",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Alor",
+      "codes": [
+        "53.05"
+      ],
+      "wilayah": "KAB. ALOR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "284",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Belu",
+      "codes": [
+        "53.04"
+      ],
+      "wilayah": "KAB. BELU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "287",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Ende",
+      "codes": [
+        "53.08"
+      ],
+      "wilayah": "KAB. ENDE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "289",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Flores Timur",
+      "codes": [
+        "53.06"
+      ],
+      "wilayah": "KAB. FLORES TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "293",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Kupang",
+      "codes": [
+        "53.01"
+      ],
+      "wilayah": "KAB. KUPANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "294",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Lembata",
+      "codes": [
+        "53.13"
+      ],
+      "wilayah": "KAB. LEMBATA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "591",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Malaka",
+      "codes": [
+        "53.21"
+      ],
+      "wilayah": "KAB. MALAKA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "597",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Manggarai",
+      "codes": [
+        "53.10"
+      ],
+      "wilayah": "KAB. MANGGARAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "296",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Manggarai Barat",
+      "codes": [
+        "53.15"
+      ],
+      "wilayah": "KAB. MANGGARAI BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "518",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Manggarai Timur",
+      "codes": [
+        "53.19"
+      ],
+      "wilayah": "KAB. MANGGARAI TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "512",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Nagekeo",
+      "codes": [
+        "53.16"
+      ],
+      "wilayah": "KAB. NAGEKEO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "290",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Ngada",
+      "codes": [
+        "53.09"
+      ],
+      "wilayah": "KAB. NGADA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "295",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Rote Ndao",
+      "codes": [
+        "53.14"
+      ],
+      "wilayah": "KAB. ROTE NDAO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "520",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Sabu Raijua",
+      "codes": [
+        "53.20"
+      ],
+      "wilayah": "KAB. SABU RAIJUA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "288",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Sikka",
+      "codes": [
+        "53.07"
+      ],
+      "wilayah": "KAB. SIKKA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "515",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Sumba Barat",
+      "codes": [
+        "53.12"
+      ],
+      "wilayah": "KAB. SUMBA BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "514",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Sumba Barat Daya",
+      "codes": [
+        "53.18"
+      ],
+      "wilayah": "KAB. SUMBA BARAT DAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "517",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Sumba Timur",
+      "codes": [
+        "53.11"
+      ],
+      "wilayah": "KAB. SUMBA TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "281",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Kupang Kota",
+      "codes": [
+        "53.71"
+      ],
+      "wilayah": "KOTA KUPANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "282",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Timor Tengah Selatan",
+      "codes": [
+        "53.02"
+      ],
+      "wilayah": "KAB. TIMOR TENGAH SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "283",
+      "poldaKey": "Nusa Tenggara Timur",
+      "label": "Timor Tengah Utara",
+      "codes": [
+        "53.03"
+      ],
+      "wilayah": "KAB. TIMOR TENGAH UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "308",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Bengkayang",
+      "codes": [
+        "61.07"
+      ],
+      "wilayah": "KAB. BENGKAYANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "302",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Kapuas Hulu",
+      "codes": [
+        "61.06"
+      ],
+      "wilayah": "KAB. KAPUAS HULU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "523",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Kayong Utara",
+      "codes": [
+        "61.11"
+      ],
+      "wilayah": "KAB. KAYONG UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "297",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Ketapang",
+      "codes": [
+        "61.04"
+      ],
+      "wilayah": "KAB. KETAPANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "522",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Kubu Raya",
+      "codes": [
+        "61.12"
+      ],
+      "wilayah": "KAB. KUBU RAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "306",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Landak",
+      "codes": [
+        "61.08"
+      ],
+      "wilayah": "KAB. LANDAK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "300",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Melawi",
+      "codes": [
+        "61.10"
+      ],
+      "wilayah": "KAB. MELAWI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "589",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Mempawah",
+      "codes": [
+        "61.02"
+      ],
+      "wilayah": "KAB. MEMPAWAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "303",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Sambas",
+      "codes": [
+        "61.01"
+      ],
+      "wilayah": "KAB. SAMBAS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "307",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Sanggau",
+      "codes": [
+        "61.03"
+      ],
+      "wilayah": "KAB. SANGGAU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "301",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Sekadau",
+      "codes": [
+        "61.09"
+      ],
+      "wilayah": "KAB. SEKADAU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "305",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Singkawang",
+      "codes": [
+        "61.72"
+      ],
+      "wilayah": "KOTA SINGKAWANG",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "299",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Sintang",
+      "codes": [
+        "61.05"
+      ],
+      "wilayah": "KAB. SINTANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "298",
+      "poldaKey": "Kalimantan Barat",
+      "label": "Pontianak Kota",
+      "codes": [
+        "61.71"
+      ],
+      "wilayah": "KOTA PONTIANAK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "315",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Balangan",
+      "codes": [
+        "63.11"
+      ],
+      "wilayah": "KAB. BALANGAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "319",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Banjar",
+      "codes": [
+        "63.03"
+      ],
+      "wilayah": "KAB. BANJAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "309",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Banjarbaru",
+      "codes": [
+        "63.72"
+      ],
+      "wilayah": "KOTA BANJARBARU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "312",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Barito Kuala",
+      "codes": [
+        "63.04"
+      ],
+      "wilayah": "KAB. BARITO KUALA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "317",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Hulu Sungai Selatan",
+      "codes": [
+        "63.06"
+      ],
+      "wilayah": "KAB. HULU SUNGAI SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "321",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Hulu Sungai Tengah",
+      "codes": [
+        "63.07"
+      ],
+      "wilayah": "KAB. HULU SUNGAI TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "314",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Hulu Sungai Utara",
+      "codes": [
+        "63.08"
+      ],
+      "wilayah": "KAB. HULU SUNGAI UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "318",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Kotabaru",
+      "codes": [
+        "63.02"
+      ],
+      "wilayah": "KAB. KOTABARU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "311",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Tabalong",
+      "codes": [
+        "63.09"
+      ],
+      "wilayah": "KAB. TABALONG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "310",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Banjarmasin Kota",
+      "codes": [
+        "63.71"
+      ],
+      "wilayah": "KOTA BANJARMASIN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "529",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Tanah Bumbu",
+      "codes": [
+        "63.10"
+      ],
+      "wilayah": "KAB. TANAH BUMBU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "316",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Tanah Laut",
+      "codes": [
+        "63.01"
+      ],
+      "wilayah": "KAB. TANAH LAUT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "320",
+      "poldaKey": "Kalimantan Selatan",
+      "label": "Tapin",
+      "codes": [
+        "63.05"
+      ],
+      "wilayah": "KAB. TAPIN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "332",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Barito Selatan",
+      "codes": [
+        "62.04"
+      ],
+      "wilayah": "KAB. BARITO SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "325",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Barito Timur",
+      "codes": [
+        "62.13"
+      ],
+      "wilayah": "KAB. BARITO TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "329",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Barito Utara",
+      "codes": [
+        "62.05"
+      ],
+      "wilayah": "KAB. BARITO UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "334",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Gunung Mas",
+      "codes": [
+        "62.10"
+      ],
+      "wilayah": "KAB. GUNUNG MAS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "322",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Kapuas",
+      "codes": [
+        "62.03"
+      ],
+      "wilayah": "KAB. KAPUAS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "327",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Katingan",
+      "codes": [
+        "62.06"
+      ],
+      "wilayah": "KAB. KATINGAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "525",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Kotawaringin Barat",
+      "codes": [
+        "62.01"
+      ],
+      "wilayah": "KAB. KOTAWARINGIN BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "524",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Kotawaringin Timur",
+      "codes": [
+        "62.02"
+      ],
+      "wilayah": "KAB. KOTAWARINGIN TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "328",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Lamandau",
+      "codes": [
+        "62.09"
+      ],
+      "wilayah": "KAB. LAMANDAU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "333",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Murung Raya",
+      "codes": [
+        "62.12"
+      ],
+      "wilayah": "KAB. MURUNG RAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "326",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Pulang Pisau",
+      "codes": [
+        "62.11"
+      ],
+      "wilayah": "KAB. PULANG PISAU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "330",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Seruyan",
+      "codes": [
+        "62.07"
+      ],
+      "wilayah": "KAB. SERUYAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "335",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Sukamara",
+      "codes": [
+        "62.08"
+      ],
+      "wilayah": "KAB. SUKAMARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "323",
+      "poldaKey": "Kalimantan Tengah",
+      "label": "Palangka Raya Kota",
+      "codes": [
+        "62.71"
+      ],
+      "wilayah": "KOTA PALANGKA RAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "342",
+      "poldaKey": "Kalimantan Timur",
+      "label": "Berau",
+      "codes": [
+        "64.03"
+      ],
+      "wilayah": "KAB. BERAU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "347",
+      "poldaKey": "Kalimantan Timur",
+      "label": "Bontang",
+      "codes": [
+        "64.74"
+      ],
+      "wilayah": "KOTA BONTANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "349",
+      "poldaKey": "Kalimantan Timur",
+      "label": "Kutai Barat",
+      "codes": [
+        "64.07"
+      ],
+      "wilayah": "KAB. KUTAI BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "530",
+      "poldaKey": "Kalimantan Timur",
+      "label": "Kutai Kartanegara",
+      "codes": [
+        "64.02"
+      ],
+      "wilayah": "KAB. KUTAI KARTANEGARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "341",
+      "poldaKey": "Kalimantan Timur",
+      "label": "Kutai Timur",
+      "codes": [
+        "64.08"
+      ],
+      "wilayah": "KAB. KUTAI TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "626",
+      "poldaKey": "Kalimantan Timur",
+      "label": "Mahakam Ulu",
+      "codes": [
+        "64.11"
+      ],
+      "wilayah": "KAB. MAHAKAM ULU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "339",
+      "poldaKey": "Kalimantan Timur",
+      "label": "Paser",
+      "codes": [
+        "64.01"
+      ],
+      "wilayah": "KAB. PASER",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "343",
+      "poldaKey": "Kalimantan Timur",
+      "label": "Penajam Paser Utara",
+      "codes": [
+        "64.09"
+      ],
+      "wilayah": "KAB. PENAJAM PASER UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "337",
+      "poldaKey": "Kalimantan Timur",
+      "label": "Balikpapan Kota",
+      "codes": [
+        "64.71"
+      ],
+      "wilayah": "KOTA BALIKPAPAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "338",
+      "poldaKey": "Kalimantan Timur",
+      "label": "Samarinda Kota",
+      "codes": [
+        "64.72"
+      ],
+      "wilayah": "KOTA SAMARINDA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "364",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Bantaeng",
+      "codes": [
+        "73.03"
+      ],
+      "wilayah": "KAB. BANTAENG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "366",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Barru",
+      "codes": [
+        "73.11"
+      ],
+      "wilayah": "KAB. BARRU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "374",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Bone",
+      "codes": [
+        "73.08"
+      ],
+      "wilayah": "KAB. BONE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "357",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Bulukumba",
+      "codes": [
+        "73.02"
+      ],
+      "wilayah": "KAB. BULUKUMBA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "373",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Enrekang",
+      "codes": [
+        "73.16"
+      ],
+      "wilayah": "KAB. ENREKANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "360",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Gowa",
+      "codes": [
+        "73.06"
+      ],
+      "wilayah": "KAB. GOWA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "365",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Jeneponto",
+      "codes": [
+        "73.04"
+      ],
+      "wilayah": "KAB. JENEPONTO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "551",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Kepulauan Selayar",
+      "codes": [
+        "73.01"
+      ],
+      "wilayah": "KAB. KEPULAUAN SELAYAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "372",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Luwu",
+      "codes": [
+        "73.17"
+      ],
+      "wilayah": "KAB. LUWU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "379",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Luwu Timur",
+      "codes": [
+        "73.24"
+      ],
+      "wilayah": "KAB. LUWU TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "378",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Luwu Utara",
+      "codes": [
+        "73.22"
+      ],
+      "wilayah": "KAB. LUWU UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "356",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Maros",
+      "codes": [
+        "73.09"
+      ],
+      "wilayah": "KAB. MAROS",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "382",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Palopo",
+      "codes": [
+        "73.73"
+      ],
+      "wilayah": "KOTA PALOPO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "363",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Pangkep",
+      "codes": [
+        "73.10"
+      ],
+      "wilayah": "KAB. PANGKAJENE DAN KEPULAUAN",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "354",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Parepare",
+      "codes": [
+        "73.72"
+      ],
+      "wilayah": "KOTA PAREPARE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "368",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Pinrang",
+      "codes": [
+        "73.15"
+      ],
+      "wilayah": "KAB. PINRANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "546",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Sidenreng Rappang",
+      "codes": [
+        "73.14"
+      ],
+      "wilayah": "KAB. SIDENRENG RAPPANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "377",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Sinjai",
+      "codes": [
+        "73.07"
+      ],
+      "wilayah": "KAB. SINJAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "376",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Soppeng",
+      "codes": [
+        "73.12"
+      ],
+      "wilayah": "KAB. SOPPENG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "351",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Makassar Kota",
+      "codes": [
+        "73.71"
+      ],
+      "wilayah": "KOTA MAKASSAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "361",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Takalar",
+      "codes": [
+        "73.05"
+      ],
+      "wilayah": "KAB. TAKALAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "353",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Tana Toraja",
+      "codes": [
+        "73.18"
+      ],
+      "wilayah": "KAB. TANA TORAJA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "549",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Toraja Utara",
+      "codes": [
+        "73.26"
+      ],
+      "wilayah": "KAB. TORAJA UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "375",
+      "poldaKey": "Sulawesi Selatan",
+      "label": "Wajo",
+      "codes": [
+        "73.13"
+      ],
+      "wilayah": "KAB. WAJO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "698",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Banggai",
+      "codes": [
+        "72.01"
+      ],
+      "wilayah": "KAB. BANGGAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "386",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Banggai Kepulauan",
+      "codes": [
+        "72.07"
+      ],
+      "wilayah": "KAB. BANGGAI KEPULAUAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "393",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Buol",
+      "codes": [
+        "72.05"
+      ],
+      "wilayah": "KAB. BUOL",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "387",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Donggala",
+      "codes": [
+        "72.03"
+      ],
+      "wilayah": "KAB. DONGGALA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "390",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Morowali",
+      "codes": [
+        "72.06"
+      ],
+      "wilayah": "KAB. MOROWALI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "694",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Morowali Utara",
+      "codes": [
+        "72.12"
+      ],
+      "wilayah": "KAB. MOROWALI UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "543",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Parigi Moutong",
+      "codes": [
+        "72.08"
+      ],
+      "wilayah": "KAB. PARIGI MOUTONG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "384",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Poso",
+      "codes": [
+        "72.02"
+      ],
+      "wilayah": "KAB. POSO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "545",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Sigi",
+      "codes": [
+        "72.10"
+      ],
+      "wilayah": "KAB. SIGI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "385",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Palu Kota",
+      "codes": [
+        "72.71"
+      ],
+      "wilayah": "KOTA PALU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "544",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Tojo Una-Una",
+      "codes": [
+        "72.09"
+      ],
+      "wilayah": "KAB. TOJO UNA-UNA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "389",
+      "poldaKey": "Sulawesi Tengah",
+      "label": "Toli-Toli",
+      "codes": [
+        "72.04"
+      ],
+      "wilayah": "KAB. TOLITOLI",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "397",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Baubau",
+      "codes": [
+        "74.72"
+      ],
+      "wilayah": "KOTA BAUBAU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "403",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Bombana",
+      "codes": [
+        "74.06"
+      ],
+      "wilayah": "KAB. BOMBANA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "399",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Buton",
+      "codes": [
+        "74.04"
+      ],
+      "wilayah": "KAB. BUTON",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "601",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Buton Tengah",
+      "codes": [
+        "74.14"
+      ],
+      "wilayah": "KAB. BUTON TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "557",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Buton Utara",
+      "codes": [
+        "74.10"
+      ],
+      "wilayah": "KAB. BUTON UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "553",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Kolaka",
+      "codes": [
+        "74.01"
+      ],
+      "wilayah": "KAB. KOLAKA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "600",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Kolaka Timur",
+      "codes": [
+        "74.11"
+      ],
+      "wilayah": "KAB. KOLAKA TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "396",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Kolaka Utara",
+      "codes": [
+        "74.08"
+      ],
+      "wilayah": "KAB. KOLAKA UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "401",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Konawe",
+      "codes": [
+        "74.02"
+      ],
+      "wilayah": "KAB. KONAWE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "821",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Konawe Kepulauan",
+      "codes": [
+        "74.12"
+      ],
+      "wilayah": "KAB. KONAWE KEPULAUAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "554",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Konawe Selatan",
+      "codes": [
+        "74.05"
+      ],
+      "wilayah": "KAB. KONAWE SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "555",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Konawe Utara",
+      "codes": [
+        "74.09"
+      ],
+      "wilayah": "KAB. KONAWE UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "400",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Muna",
+      "codes": [
+        "74.03"
+      ],
+      "wilayah": "KAB. MUNA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "395",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Kendari Kota",
+      "codes": [
+        "74.71"
+      ],
+      "wilayah": "KOTA KENDARI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "556",
+      "poldaKey": "Sulawesi Tenggara",
+      "label": "Wakatobi",
+      "codes": [
+        "74.07"
+      ],
+      "wilayah": "KAB. WAKATOBI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "409",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Bitung",
+      "codes": [
+        "71.72"
+      ],
+      "wilayah": "KOTA BITUNG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "531",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Bolaang Mongondow",
+      "codes": [
+        "71.01"
+      ],
+      "wilayah": "KAB. BOLAANG MONGONDOW",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "532",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Bolaang Mongondow Selatan",
+      "codes": [
+        "71.11"
+      ],
+      "wilayah": "KAB. BOLAANG MONGONDOW SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "539",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Bolaang Mongondow Timur",
+      "codes": [
+        "71.10"
+      ],
+      "wilayah": "KAB. BOLAANG MONGONDOW TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "538",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Bolaang Mongondow Utara",
+      "codes": [
+        "71.08"
+      ],
+      "wilayah": "KAB. BOLAANG MONGONDOW UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "534",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Kepulauan Sangihe",
+      "codes": [
+        "71.03"
+      ],
+      "wilayah": "KAB. KEPULAUAN SANGIHE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "537",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Kepulauan Siau Tagulandang Biaro (Sitaro)",
+      "codes": [
+        "71.09"
+      ],
+      "wilayah": "KAB. KEPULAUAN SIAU TAGULANDANG BIARO",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "536",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Kepulauan Talaud",
+      "codes": [
+        "71.04"
+      ],
+      "wilayah": "KAB. KEPULAUAN TALAUD",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "541",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Kotamobagu",
+      "codes": [
+        "71.74"
+      ],
+      "wilayah": "KOTA KOTAMOBAGU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "405",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Minahasa",
+      "codes": [
+        "71.02"
+      ],
+      "wilayah": "KAB. MINAHASA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "533",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Minahasa Selatan",
+      "codes": [
+        "71.05"
+      ],
+      "wilayah": "KAB. MINAHASA SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "540",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Minahasa Tenggara",
+      "codes": [
+        "71.07"
+      ],
+      "wilayah": "KAB. MINAHASA TENGGARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "535",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Minahasa Utara",
+      "codes": [
+        "71.06"
+      ],
+      "wilayah": "KAB. MINAHASA UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "406",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Manado Kota",
+      "codes": [
+        "71.71"
+      ],
+      "wilayah": "KOTA MANADO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "412",
+      "poldaKey": "Sulawesi Utara",
+      "label": "Tomohon",
+      "codes": [
+        "71.73"
+      ],
+      "wilayah": "KOTA TOMOHON",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "419",
+      "poldaKey": "Gorontalo",
+      "label": "Boalemo",
+      "codes": [
+        "75.02"
+      ],
+      "wilayah": "KAB. BOALEMO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "559",
+      "poldaKey": "Gorontalo",
+      "label": "Bone Bolango",
+      "codes": [
+        "75.03"
+      ],
+      "wilayah": "KAB. BONE BOLANGO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "415",
+      "poldaKey": "Gorontalo",
+      "label": "Gorontalo",
+      "codes": [
+        "75.01"
+      ],
+      "wilayah": "KAB. GORONTALO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "414",
+      "poldaKey": "Gorontalo",
+      "label": "Gorontalo Kota",
+      "codes": [
+        "75.71"
+      ],
+      "wilayah": "KOTA GORONTALO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "558",
+      "poldaKey": "Gorontalo",
+      "label": "Gorontalo Utara",
+      "codes": [
+        "75.05"
+      ],
+      "wilayah": "KAB. GORONTALO UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "418",
+      "poldaKey": "Gorontalo",
+      "label": "Pohuwato",
+      "codes": [
+        "75.04"
+      ],
+      "wilayah": "KAB. POHUWATO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "562",
+      "poldaKey": "Maluku",
+      "label": "Buru Selatan",
+      "codes": [
+        "81.09"
+      ],
+      "wilayah": "KAB. BURU SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "627",
+      "poldaKey": "Maluku",
+      "label": "Kepulauan Tanimbar",
+      "codes": [
+        "81.03"
+      ],
+      "wilayah": "KAB. KEPULAUAN TANIMBAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "561",
+      "poldaKey": "Maluku",
+      "label": "Maluku Barat Daya",
+      "codes": [
+        "81.08"
+      ],
+      "wilayah": "KAB. MALUKU BARAT DAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "422",
+      "poldaKey": "Maluku",
+      "label": "Maluku Tengah",
+      "codes": [
+        "81.01"
+      ],
+      "wilayah": "KAB. MALUKU TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "421",
+      "poldaKey": "Maluku",
+      "label": "Maluku Tenggara",
+      "codes": [
+        "81.02"
+      ],
+      "wilayah": "KAB. MALUKU TENGGARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "423",
+      "poldaKey": "Maluku",
+      "label": "Pulau Buru",
+      "codes": [
+        "81.04"
+      ],
+      "wilayah": "KAB. BURU",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "427",
+      "poldaKey": "Maluku",
+      "label": "Pulau-Pulau Aru",
+      "codes": [
+        "81.07"
+      ],
+      "wilayah": "KAB. KEPULAUAN ARU",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "425",
+      "poldaKey": "Maluku",
+      "label": "Seram Bagian Barat",
+      "codes": [
+        "81.06"
+      ],
+      "wilayah": "KAB. SERAM BAGIAN BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "426",
+      "poldaKey": "Maluku",
+      "label": "Seram Bagian Timur",
+      "codes": [
+        "81.05"
+      ],
+      "wilayah": "KAB. SERAM BAGIAN TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "420",
+      "poldaKey": "Maluku",
+      "label": "P.Ambon Dan P.P. Lease Kota",
+      "codes": [
+        "81.71"
+      ],
+      "wilayah": "KOTA AMBON",
+      "how": "tabel-kode",
+      "note": "Geometri yang dipakai hanya Kota Ambon (81.71). Pulau-pulau Lease tidak digabung karena daftar kecamatan resmi tidak tersedia"
+    },
+    {
+      "polresId": "563",
+      "poldaKey": "Maluku",
+      "label": "Tual",
+      "codes": [
+        "81.72"
+      ],
+      "wilayah": "KOTA TUAL",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "432",
+      "poldaKey": "Maluku Utara",
+      "label": "Halmahera Barat",
+      "codes": [
+        "82.01"
+      ],
+      "wilayah": "KAB. HALMAHERA BARAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "433",
+      "poldaKey": "Maluku Utara",
+      "label": "Halmahera Selatan",
+      "codes": [
+        "82.04"
+      ],
+      "wilayah": "KAB. HALMAHERA SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "435",
+      "poldaKey": "Maluku Utara",
+      "label": "Halmahera Tengah",
+      "codes": [
+        "82.02"
+      ],
+      "wilayah": "KAB. HALMAHERA TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "434",
+      "poldaKey": "Maluku Utara",
+      "label": "Halmahera Timur",
+      "codes": [
+        "82.06"
+      ],
+      "wilayah": "KAB. HALMAHERA TIMUR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "430",
+      "poldaKey": "Maluku Utara",
+      "label": "Halmahera Utara",
+      "codes": [
+        "82.03"
+      ],
+      "wilayah": "KAB. HALMAHERA UTARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "431",
+      "poldaKey": "Maluku Utara",
+      "label": "Kepulauan Sula",
+      "codes": [
+        "82.05"
+      ],
+      "wilayah": "KAB. KEPULAUAN SULA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "565",
+      "poldaKey": "Maluku Utara",
+      "label": "Pulau Morotai",
+      "codes": [
+        "82.07"
+      ],
+      "wilayah": "KAB. PULAU MOROTAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "695",
+      "poldaKey": "Maluku Utara",
+      "label": "Taliabu Kota",
+      "codes": [
+        "82.08"
+      ],
+      "wilayah": "KAB. PULAU TALIABU",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "564",
+      "poldaKey": "Maluku Utara",
+      "label": "Tidore Kota",
+      "codes": [
+        "82.72"
+      ],
+      "wilayah": "KOTA TIDORE KEPULAUAN",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "428",
+      "poldaKey": "Maluku Utara",
+      "label": "Ternate",
+      "codes": [
+        "82.71"
+      ],
+      "wilayah": "KOTA TERNATE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "445",
+      "poldaKey": "Papua",
+      "label": "Asmat",
+      "codes": [
+        "91.18"
+      ],
+      "wilayah": "KAB. ASMAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "441",
+      "poldaKey": "Papua",
+      "label": "Biak Numfor",
+      "codes": [
+        "91.06"
+      ],
+      "wilayah": "KAB. BIAK NUMFOR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "454",
+      "poldaKey": "Papua",
+      "label": "Boven Digoel",
+      "codes": [
+        "91.16"
+      ],
+      "wilayah": "KAB. BOVEN DIGOEL",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "574",
+      "poldaKey": "Papua",
+      "label": "Deiyai",
+      "codes": [
+        "91.28"
+      ],
+      "wilayah": "KAB. DEIYAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "567",
+      "poldaKey": "Papua",
+      "label": "Dogiyai",
+      "codes": [
+        "91.26"
+      ],
+      "wilayah": "KAB. DOGIYAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "573",
+      "poldaKey": "Papua",
+      "label": "Intan Jaya",
+      "codes": [
+        "91.27"
+      ],
+      "wilayah": "KAB. INTAN JAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "438",
+      "poldaKey": "Papua",
+      "label": "Jayapura",
+      "codes": [
+        "91.03"
+      ],
+      "wilayah": "KAB. JAYAPURA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "568",
+      "poldaKey": "Papua",
+      "label": "Jayawijaya",
+      "codes": [
+        "91.02"
+      ],
+      "wilayah": "KAB. JAYAWIJAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "440",
+      "poldaKey": "Papua",
+      "label": "Keerom",
+      "codes": [
+        "91.11"
+      ],
+      "wilayah": "KAB. KEEROM",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "448",
+      "poldaKey": "Papua",
+      "label": "Kepulauan Yapen",
+      "codes": [
+        "91.05"
+      ],
+      "wilayah": "KAB. KEPULAUAN YAPEN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "569",
+      "poldaKey": "Papua",
+      "label": "Lanny Jaya",
+      "codes": [
+        "91.23"
+      ],
+      "wilayah": "KAB. LANNY JAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "575",
+      "poldaKey": "Papua",
+      "label": "Mamberamo Raya",
+      "codes": [
+        "91.20"
+      ],
+      "wilayah": "KAB. MAMBERAMO RAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "576",
+      "poldaKey": "Papua",
+      "label": "Mamberamo Tengah",
+      "codes": [
+        "91.21"
+      ],
+      "wilayah": "KAB. MAMBERAMO TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "455",
+      "poldaKey": "Papua",
+      "label": "Mappi",
+      "codes": [
+        "91.17"
+      ],
+      "wilayah": "KAB. MAPPI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "442",
+      "poldaKey": "Papua",
+      "label": "Merauke",
+      "codes": [
+        "91.01"
+      ],
+      "wilayah": "KAB. MERAUKE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "443",
+      "poldaKey": "Papua",
+      "label": "Mimika",
+      "codes": [
+        "91.09"
+      ],
+      "wilayah": "KAB. MIMIKA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "447",
+      "poldaKey": "Papua",
+      "label": "Nabire",
+      "codes": [
+        "91.04"
+      ],
+      "wilayah": "KAB. NABIRE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "570",
+      "poldaKey": "Papua",
+      "label": "Nduga",
+      "codes": [
+        "91.24"
+      ],
+      "wilayah": "KAB. NDUGA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "450",
+      "poldaKey": "Papua",
+      "label": "Paniai",
+      "codes": [
+        "91.08"
+      ],
+      "wilayah": "KAB. PANIAI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "451",
+      "poldaKey": "Papua",
+      "label": "Pegunungan Bintang",
+      "codes": [
+        "91.12"
+      ],
+      "wilayah": "KAB. PEGUNUNGAN BINTANG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "695",
+      "poldaKey": "Papua",
+      "label": "Puncak",
+      "codes": [
+        "91.25"
+      ],
+      "wilayah": "KAB. PUNCAK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "452",
+      "poldaKey": "Papua",
+      "label": "Puncak Jaya",
+      "codes": [
+        "91.07"
+      ],
+      "wilayah": "KAB. PUNCAK JAYA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "439",
+      "poldaKey": "Papua",
+      "label": "Sarmi",
+      "codes": [
+        "91.10"
+      ],
+      "wilayah": "KAB. SARMI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "446",
+      "poldaKey": "Papua",
+      "label": "Supiori",
+      "codes": [
+        "91.19"
+      ],
+      "wilayah": "KAB. SUPIORI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "437",
+      "poldaKey": "Papua",
+      "label": "Jayapura Kota",
+      "codes": [
+        "91.71"
+      ],
+      "wilayah": "KOTA JAYAPURA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "444",
+      "poldaKey": "Papua",
+      "label": "Tolikara",
+      "codes": [
+        "91.14"
+      ],
+      "wilayah": "KAB. TOLIKARA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "453",
+      "poldaKey": "Papua",
+      "label": "Waropen",
+      "codes": [
+        "91.15"
+      ],
+      "wilayah": "KAB. WAROPEN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "449",
+      "poldaKey": "Papua",
+      "label": "Yahukimo",
+      "codes": [
+        "91.13"
+      ],
+      "wilayah": "KAB. YAHUKIMO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "697",
+      "poldaKey": "Papua",
+      "label": "Yalimo",
+      "codes": [
+        "91.22"
+      ],
+      "wilayah": "KAB. YALIMO",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "369",
+      "poldaKey": "Sulawesi Barat",
+      "label": "Majene",
+      "codes": [
+        "76.05"
+      ],
+      "wilayah": "KAB. MAJENE",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "381",
+      "poldaKey": "Sulawesi Barat",
+      "label": "Mamasa",
+      "codes": [
+        "76.03"
+      ],
+      "wilayah": "KAB. MAMASA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "593",
+      "poldaKey": "Sulawesi Barat",
+      "label": "Mamuju Tengah",
+      "codes": [
+        "76.06"
+      ],
+      "wilayah": "KAB. MAMUJU TENGAH",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "355",
+      "poldaKey": "Sulawesi Barat",
+      "label": "Pasang Kayu",
+      "codes": [
+        "76.01"
+      ],
+      "wilayah": "KAB. PASANGKAYU",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "560",
+      "poldaKey": "Sulawesi Barat",
+      "label": "Polewali Mandar",
+      "codes": [
+        "76.04"
+      ],
+      "wilayah": "KAB. POLEWALI MANDAR",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "371",
+      "poldaKey": "Sulawesi Barat",
+      "label": "Mamuju Kota",
+      "codes": [
+        "76.02"
+      ],
+      "wilayah": "KAB. MAMUJU",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "579",
+      "poldaKey": "Kalimantan Utara",
+      "label": "Malinau",
+      "codes": [
+        "65.02"
+      ],
+      "wilayah": "KAB. MALINAU",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "580",
+      "poldaKey": "Kalimantan Utara",
+      "label": "Nunukan",
+      "codes": [
+        "65.03"
+      ],
+      "wilayah": "KAB. NUNUKAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "578",
+      "poldaKey": "Kalimantan Utara",
+      "label": "Bulungan Kota",
+      "codes": [
+        "65.01"
+      ],
+      "wilayah": "KAB. BULUNGAN",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "598",
+      "poldaKey": "Kalimantan Utara",
+      "label": "Tana Tidung",
+      "codes": [
+        "65.04"
+      ],
+      "wilayah": "KAB. TANA TIDUNG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "583",
+      "poldaKey": "Kalimantan Utara",
+      "label": "Tarakan",
+      "codes": [
+        "65.71"
+      ],
+      "wilayah": "KOTA TARAKAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "460",
+      "poldaKey": "Papua Barat",
+      "label": "Fakfak",
+      "codes": [
+        "92.03"
+      ],
+      "wilayah": "KAB. FAKFAK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "462",
+      "poldaKey": "Papua Barat",
+      "label": "Kaimana",
+      "codes": [
+        "92.08"
+      ],
+      "wilayah": "KAB. KAIMANA",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "592",
+      "poldaKey": "Papua Barat",
+      "label": "Manokwari Selatan",
+      "codes": [
+        "92.11"
+      ],
+      "wilayah": "KAB. MANOKWARI SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "624",
+      "poldaKey": "Papua Barat",
+      "label": "Maybrat",
+      "codes": [
+        "92.10"
+      ],
+      "wilayah": "KAB. MAYBRAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "622",
+      "poldaKey": "Papua Barat",
+      "label": "Pegunungan Arfak",
+      "codes": [
+        "92.12"
+      ],
+      "wilayah": "KAB. PEGUNUNGAN ARFAK",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "461",
+      "poldaKey": "Papua Barat",
+      "label": "Raja Ampat",
+      "codes": [
+        "92.05"
+      ],
+      "wilayah": "KAB. RAJA AMPAT",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "457",
+      "poldaKey": "Papua Barat",
+      "label": "Sorong",
+      "codes": [
+        "92.01"
+      ],
+      "wilayah": "KAB. SORONG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "459",
+      "poldaKey": "Papua Barat",
+      "label": "Sorong Selatan",
+      "codes": [
+        "92.04"
+      ],
+      "wilayah": "KAB. SORONG SELATAN",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "456",
+      "poldaKey": "Papua Barat",
+      "label": "Manokwari Kota",
+      "codes": [
+        "92.02"
+      ],
+      "wilayah": "KAB. MANOKWARI",
+      "how": "tabel-kode",
+      "note": ""
+    },
+    {
+      "polresId": "623",
+      "poldaKey": "Papua Barat",
+      "label": "Tambrauw",
+      "codes": [
+        "92.09"
+      ],
+      "wilayah": "KAB. TAMBRAUW",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "641",
+      "poldaKey": "Papua Barat",
+      "label": "Sorong Kota",
+      "codes": [
+        "92.71"
+      ],
+      "wilayah": "KOTA SORONG",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "463",
+      "poldaKey": "Papua Barat",
+      "label": "Teluk Bintuni",
+      "codes": [
+        "92.06"
+      ],
+      "wilayah": "KAB. TELUK BINTUNI",
+      "how": "kode-tunggal",
+      "note": ""
+    },
+    {
+      "polresId": "584",
+      "poldaKey": "Papua Barat",
+      "label": "Teluk Wondama",
+      "codes": [
+        "92.07"
+      ],
+      "wilayah": "KAB. TELUK WONDAMA",
+      "how": "kode-tunggal",
+      "note": ""
+    }
+  ]
+}

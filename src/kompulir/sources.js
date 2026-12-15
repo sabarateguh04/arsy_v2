@@ -812,11 +812,26 @@ const COORD_OK_SQL = `lat IS NOT NULL AND lng IS NOT NULL
           AND lat BETWEEN -11.5 AND 6.5
           AND lng BETWEEN 94.5 AND 141.5`;
 
+function rawCoordOkSql(alias) {
+  const lat = coordExpr(alias, "lat");
+  const lng = coordExpr(alias, "lng");
+  return `${lat} IS NOT NULL AND ${lng} IS NOT NULL
+          AND abs(${lat}) > 0.000001 AND abs(${lng}) > 0.000001
+          AND ${lat} BETWEEN -11.5 AND 6.5
+          AND ${lng} BETWEEN 94.5 AND 141.5`;
+}
+
 function mapCoordPin(row) {
+  const lat = Number(row.lat);
+  const lng = Number(row.lng);
+  const coordOk = Number.isFinite(lat) && Number.isFinite(lng)
+    && Math.abs(lat) > 0.000001 && Math.abs(lng) > 0.000001;
+  const value = Number(row.value);
   return {
     id: String(row.id || ""),
-    lat: Number(row.lat),
-    lng: Number(row.lng),
+    lat: coordOk ? lat : null,
+    lng: coordOk ? lng : null,
+    value: Number.isFinite(value) && value > 0 ? value : 1,
     polda: String(row.polda || "").trim(),
     polres: String(row.polres || "").trim(),
     title: String(row.title || "").trim(),
@@ -1064,7 +1079,28 @@ async function loadMapHudPins({ start, end, polda, polres }) {
             coalesce(nullif(btrim(x.polda::text), ''), '') AS polda,
             coalesce(nullif(btrim(x.polres::text), ''), '') AS polres`;
 
-  const wrap = (fromSql) => `SELECT * FROM (${fromSql}) pin WHERE ${COORD_OK_SQL}`;
+  const rawCoordOk = rawCoordOkSql("x");
+  const pinQuery = (fromWhere, titleExpr, descExpr, statusExpr, fallbackTitle) => {
+    const located = `SELECT ${coreCols},
+              ${titleExpr} AS title,
+              ${descExpr} AS desc,
+              ${statusExpr} AS status,
+              1::int AS value
+         ${fromWhere}`;
+    const missing = `SELECT ''::text AS id,
+              NULL::float8 AS lat,
+              NULL::float8 AS lng,
+              coalesce(nullif(btrim(x.polda::text), ''), '') AS polda,
+              coalesce(nullif(btrim(x.polres::text), ''), '') AS polres,
+              '${fallbackTitle}' AS title,
+              ''::text AS desc,
+              ''::text AS status,
+              count(DISTINCT x.rowid)::int AS value
+         ${fromWhere}
+           AND NOT (${rawCoordOk})
+         GROUP BY 4, 5`;
+    return `SELECT * FROM (${located}) pin WHERE ${COORD_OK_SQL} UNION ALL ${missing}`;
+  };
 
   const [
     blackspot,
@@ -1076,56 +1112,65 @@ async function loadMapHudPins({ start, end, polda, polres }) {
     rawanbencana,
     obv,
   ] = await Promise.all([
-    safeQuery(wrap(`SELECT ${coreCols},
-              coalesce(nullif(btrim(x.nama_jalan), ''), 'BlackSpot') AS title,
-              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
-              coalesce(nullif(btrim(x.status_blackspot::text), ''), '') AS status
-         FROM tbl_import_blackspot x
-        WHERE ${baseWhere}`), scoped),
-    safeQuery(wrap(`SELECT ${coreCols},
-              coalesce(nullif(btrim(x.nama_jalan), ''), 'TroubleSpot') AS title,
-              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
-              coalesce(nullif(btrim(x.status_troublespot::text), ''), '') AS status
-         FROM tbl_import_troublespot x
-        WHERE ${baseWhere}`), scoped),
-    safeQuery(wrap(`SELECT ${coreCols},
-              coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Laka') AS title,
-              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
-              '' AS status
-         FROM tbl_import_rawan_laka x
-        WHERE ${baseWhere} AND ${RAWN_JALAN_SQL}`), scoped),
-    safeQuery(wrap(`SELECT ${coreCols},
-              coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Langgar') AS title,
-              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
-              '' AS status
-         FROM tbl_import_rawan_langgar x
-        WHERE ${baseWhere} AND ${RAWN_JALAN_SQL} AND x.tanggal <= CURRENT_DATE`), scoped),
-    safeQuery(wrap(`SELECT ${coreCols},
-              coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Perlambatan') AS title,
-              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
-              '' AS status
-         FROM tbl_import_rawan_macet x
-        WHERE ${baseWhere} AND ${RAWN_JALAN_SQL} AND x.tanggal <= CURRENT_DATE`), scoped),
-    safeQuery(wrap(`SELECT ${coreCols},
-              coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Tindak Pidana') AS title,
-              coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '') AS desc,
-              '' AS status
-         FROM tbl_import_rawan_tindak_pidana x
-        WHERE ${baseWhere} AND ${RAWN_JALAN_SQL}`), scoped),
-    safeQuery(wrap(`SELECT ${coreCols},
-              coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Bencana') AS title,
-              coalesce(nullif(btrim(x.jenis_bencana::text), ''), nullif(btrim(x.penyebab), ''), '') AS desc,
-              '' AS status
-         FROM tbl_import_rawan_bencana x
-        WHERE ${baseWhere} AND ${RAWN_JALAN_SQL}`), scoped),
-    safeQuery(wrap(`SELECT ${coreCols},
-              coalesce(nullif(btrim(x.nama_fasilitas), ''), nullif(btrim(y.fasilitas), ''), nullif(btrim(x.jenis_fasilitas), ''), 'Objek Vital') AS title,
-              coalesce(nullif(btrim(x.keterangan_fasilitas), ''), nullif(btrim(x.jenis_fasilitas), ''), '') AS desc,
-              coalesce(nullif(btrim(x.kategori_fasilitas), ''), '') AS status
-         FROM tbl_import_object_vital x
+    safeQuery(pinQuery(
+      `FROM tbl_import_blackspot x WHERE ${baseWhere}`,
+      "coalesce(nullif(btrim(x.nama_jalan), ''), 'BlackSpot')",
+      "coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '')",
+      "coalesce(nullif(btrim(x.status_blackspot::text), ''), '')",
+      "BlackSpot"
+    ), scoped),
+    safeQuery(pinQuery(
+      `FROM tbl_import_troublespot x WHERE ${baseWhere}`,
+      "coalesce(nullif(btrim(x.nama_jalan), ''), 'TroubleSpot')",
+      "coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '')",
+      "coalesce(nullif(btrim(x.status_troublespot::text), ''), '')",
+      "TroubleSpot"
+    ), scoped),
+    safeQuery(pinQuery(
+      `FROM tbl_import_rawan_laka x WHERE ${baseWhere} AND ${RAWN_JALAN_SQL}`,
+      "coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Laka')",
+      "coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '')",
+      "''",
+      "Rawan Laka"
+    ), scoped),
+    safeQuery(pinQuery(
+      `FROM tbl_import_rawan_langgar x WHERE ${baseWhere} AND ${RAWN_JALAN_SQL} AND x.tanggal <= CURRENT_DATE`,
+      "coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Langgar')",
+      "coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '')",
+      "''",
+      "Rawan Langgar"
+    ), scoped),
+    safeQuery(pinQuery(
+      `FROM tbl_import_rawan_macet x WHERE ${baseWhere} AND ${RAWN_JALAN_SQL} AND x.tanggal <= CURRENT_DATE`,
+      "coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Perlambatan')",
+      "coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '')",
+      "''",
+      "Rawan Perlambatan"
+    ), scoped),
+    safeQuery(pinQuery(
+      `FROM tbl_import_rawan_tindak_pidana x WHERE ${baseWhere} AND ${RAWN_JALAN_SQL}`,
+      "coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Tindak Pidana')",
+      "coalesce(nullif(btrim(x.penyebab), ''), nullif(btrim(x.keterangan), ''), '')",
+      "''",
+      "Rawan Tindak Pidana"
+    ), scoped),
+    safeQuery(pinQuery(
+      `FROM tbl_import_rawan_bencana x WHERE ${baseWhere} AND ${RAWN_JALAN_SQL}`,
+      "coalesce(nullif(btrim(x.nama_jalan), ''), 'Rawan Bencana')",
+      "coalesce(nullif(btrim(x.jenis_bencana::text), ''), nullif(btrim(x.penyebab), ''), '')",
+      "''",
+      "Rawan Bencana"
+    ), scoped),
+    safeQuery(pinQuery(
+      `FROM tbl_import_object_vital x
          LEFT JOIN mstr_fasilitas y
            ON upper(btrim(y.fasilitas)) = upper(btrim(x.jenis_fasilitas))
-        WHERE ${baseWhere}`), scoped),
+        WHERE ${baseWhere}`,
+      "coalesce(nullif(btrim(x.nama_fasilitas), ''), nullif(btrim(y.fasilitas), ''), nullif(btrim(x.jenis_fasilitas), ''), 'Objek Vital')",
+      "coalesce(nullif(btrim(x.keterangan_fasilitas), ''), nullif(btrim(x.jenis_fasilitas), ''), '')",
+      "coalesce(nullif(btrim(x.kategori_fasilitas), ''), '')",
+      "Objek Vital"
+    ), scoped),
   ]);
 
   return {

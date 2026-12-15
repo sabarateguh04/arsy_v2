@@ -11,6 +11,7 @@ const markerGuard = "<script>console.warn=function(original){return function(){v
 
 router.use("/assets", express.static(path.join(distDir, "assets"), { index: false, fallthrough: false }));
 router.use("/img", express.static(path.join(distDir, "img"), { index: false, fallthrough: false }));
+router.use("/data", express.static(path.join(distDir, "data"), { index: false, fallthrough: false }));
 
 router.get(["/favicon.ico", "/favicon.svg"], (req, res) => {
   res.type("image/svg+xml");
