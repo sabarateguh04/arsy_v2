@@ -570,11 +570,16 @@
         )
         : "Menampilkan estimasi sementara saat worker LSE belum menyelesaikan crawl pada periode/wilayah ini.";
 
-      if (topic === "rsi-hero" || topic === "rsi-trend" || topic === "rsi-rank") {
-        kicker = "IKU 1 · Road Safety Index (RSI)";
-        title = topic === "rsi-hero"
-          ? "Cara Hitung Road Safety Index (RSI)"
-          : (topic === "rsi-trend" ? "Penjelasan Tren RSI" : "Penjelasan Ranking RSI per Polda");
+      const rsiTrend = live && live.rsi && live.rsi.trend;
+      const rsiRank = (live && live.rsi && Array.isArray(live.rsi.ranking)) ? live.rsi.ranking : [];
+      const pubTrend = live && live.publikasi && live.publikasi.trend;
+      const pubRank = (live && live.publikasi && Array.isArray(live.publikasi.ranking)) ? live.publikasi.ranking : [];
+      const intTrend = intData && intData.trend;
+      const intRank = (intData && Array.isArray(intData.ranking)) ? intData.ranking : [];
+
+      if (topic === "rsi-hero") {
+        kicker = "IKU 1 · Kartu Utama Road Safety Index (RSI)";
+        title = "Cara Hitung Road Safety Index (RSI)";
         html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Apa Data Ini?</p>"
           + "<p><strong>Road Safety Index (RSI)</strong> mengukur tingkat keselamatan lalu lintas (skala <strong>1,00 – 5,00</strong>) sesuai Renstra Polri 2025–2029. Makin kecil angka fatalitas &amp; luka berat terhadap populasi dan kendaraan, makin tinggi skor RSI (mendekati 5,00).</p></div>";
         html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Rumus Resmi &amp; Konversi Indeks (Skala 1–5)</p>"
@@ -600,16 +605,45 @@
               ["K (Populasi Ranmor ERI)", fmtIntId(rsiSum.jumlah_ranmor)]
             ]) + "</div>";
         }
-        if (topic === "rsi-rank") {
-          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Cara Pemeringkatan</p>"
-            + "<p>Mengurutkan <strong>Top 5 Polda</strong> dengan nilai RSI tertinggi pada periode terpilih dari seluruh Polda yang memiliki data lengkap IRSMS, Penduduk, dan Ranmor ERI.</p></div>";
+        html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-database\"></i><span><strong>Sumber Data:</strong> SM-Connect (<code>iku-rsi</code>) → DB Algoritma (IRSMS valid, Penduduk, dan Ranmor ERI tanggal terbaru).</span></div>";
+      } else if (topic === "rsi-trend") {
+        kicker = "IKU 1 · Grafik Tren RSI";
+        title = "Cara Membaca Grafik Tren RSI";
+        html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Apa yang Ditampilkan Grafik Ini?</p>"
+          + "<p>Menunjukkan pergerakan skor <strong>Road Safety Index (RSI)</strong> antar periode "
+          + (isMonthly ? "<strong>bulanan (Jan–Des)</strong> pada tahun terpilih" : "<strong>tahunan (2021–" + esc(filters.tahun || "2026") + ")</strong>")
+          + " untuk memantau apakah tingkat keselamatan lalu lintas membaik (kurva naik) atau memburuk (kurva turun).</p></div>";
+        html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Aturan Titik Kosong &amp; Validitas Data</p>"
+          + "<p>Jika suatu tahun/bulan belum memiliki data lengkap (misalnya <strong>2021–2023</strong> belum memiliki data populasi Ranmor ERI di DB Algoritma), titik grafik dibiarkan <strong>kosong (0)</strong> apa adanya tanpa meminjam data dari tahun lain.</p></div>";
+        if (rsiTrend && Array.isArray(rsiTrend.labels) && Array.isArray(rsiTrend.values)) {
+          const pairs = rsiTrend.labels.map((lbl, idx) => {
+            const v = Number(rsiTrend.values[idx] || 0);
+            return [String(lbl), v > 0 ? fmtDecimalId(v, 2) : "Kosong (belum ada data lengkap)"];
+          });
+          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Nilai Titik Grafik Saat Ini (" + esc(periodText) + ")</p>"
+            + kvGridHtml(pairs) + "</div>";
         }
-        html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-database\"></i><span><strong>Sumber Data:</strong> SM-Connect (<code>iku-rsi</code>) → DB Algoritma — Data Kecelakaan IRSMS, Populasi Penduduk, dan Populasi Ranmor ERI.</span></div>";
-      } else if (topic === "edu-hero" || topic === "edu-trend" || topic === "edu-rank") {
-        kicker = "IKU 2 · Edukasi Budaya Keselamatan";
-        title = topic === "edu-hero"
-          ? "Cara Hitung Persentase Edukasi Budaya Keselamatan"
-          : (topic === "edu-trend" ? "Penjelasan Tren Edukasi Budaya Keselamatan" : "Penjelasan Ranking Total Posting Edukasi");
+        html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-chart-line\"></i><span><strong>Sumber Grafik:</strong> Seri historis <code>trend</code> dari SM-Connect (<code>iku-rsi</code>) — DB Algoritma.</span></div>";
+      } else if (topic === "rsi-rank") {
+        kicker = "IKU 1 · Peringkat Wilayah";
+        title = "Cara Pemeringkatan Top 5 RSI per Polda";
+        html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Apa yang Ditampilkan Tabel Ini?</p>"
+          + "<p>Menampilkan <strong>5 Polda dengan skor RSI tertinggi</strong> (paling selamat) pada periode terpilih. Pemeringkatan hanya menyertakan Polda yang memiliki data lengkap IRSMS, Penduduk, dan Ranmor ERI pada periode tersebut.</p></div>";
+        html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Kriteria Pengurutan</p>"
+          + "<pre class=\"iku-help-formula\">Urutan = DESC(RSI Polda) → RSI tertinggi di peringkat #1\n"
+          + "Syarat = Populasi ≥ 100.000, Ranmor ≥ 10.000, dan ada catatan IRSMS valid</pre></div>";
+        if (rsiRank.length) {
+          const pairs = rsiRank.slice(0, 5).map((r, i) => [
+            "#" + (i + 1) + " " + String(r.polda || "-"),
+            "RSI " + fmtDecimalId(r.rsi, 2) + " (MD: " + fmtIntId(r.jumlah_md) + ")"
+          ]);
+          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Rincian Top 5 Polda (" + esc(periodText) + ")</p>"
+            + kvGridHtml(pairs) + "</div>";
+        }
+        html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-ranking-star\"></i><span><strong>Sumber Peringkat:</strong> Agregasi per Polda dari SM-Connect (<code>iku-rsi</code>) — DB Algoritma.</span></div>";
+      } else if (topic === "edu-hero") {
+        kicker = "IKU 2 · Kartu Utama Edukasi Budaya Keselamatan";
+        title = "Cara Hitung Persentase Edukasi Budaya Keselamatan";
         html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Apa Data Ini?</p>"
           + "<p>Mengukur realisasi penyampaian informasi dan publikasi kampanye budaya tertib berlalu lintas yang dihimpun dari <strong>5 Database Smart City Wilayah</strong> (Bali, Medan, Bandung, Solo, Jogja).</p></div>";
         html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Rumus Perhitungan</p>"
@@ -626,16 +660,45 @@
               ["Perbandingan Periode", pubSum.delta_text || "-"]
             ]) + "</div>";
         }
-        if (topic === "edu-rank") {
-          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Pemetaan Wilayah 5 DB Smart City</p>"
-            + "<p>SM Bali → <strong>Polda Bali</strong> · SM Medan → <strong>Polda Sumatera Utara</strong> · SM Bandung → <strong>Polda Jawa Barat</strong> · SM Solo → <strong>Polda Jawa Tengah</strong> · SM Jogja → <strong>Polda DI Yogyakarta</strong>.</p></div>";
-        }
         html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-database\"></i><span><strong>Sumber Data:</strong> SM-Connect (<code>iku-publikasi-media</code>) → 5 DB Smart City Wilayah (Bali, Medan, Bandung, Solo, Jogja).</span></div>";
-      } else if (topic === "fb-hero" || topic === "fb-trend" || topic === "fb-rank") {
-        kicker = "IKU 3 · Rasio Interaksi Masyarakat (LSE)";
-        title = topic === "fb-hero"
-          ? "Cara Hitung Rasio Interaksi Masyarakat"
-          : (topic === "fb-trend" ? "Penjelasan Tren Feedback Masyarakat" : "Penjelasan Ranking Feedback Terbanyak");
+      } else if (topic === "edu-trend") {
+        kicker = "IKU 2 · Grafik Tren Edukasi";
+        title = "Cara Membaca Grafik Tren Edukasi Budaya Keselamatan";
+        html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Apa yang Ditampilkan Grafik Ini?</p>"
+          + "<p>Grafik batang ini memperlihatkan perkembangan <strong>persentase realisasi publikasi edukasi</strong> dari periode ke periode. Batang berwarna <strong>hijau</strong> menandai periode aktif/tertinggi, sedangkan periode tanpa aktivitas publikasi tampil <strong>0,0%</strong> sesuai kondisi riil DB.</p></div>";
+        if (pubTrend && Array.isArray(pubTrend.labels) && Array.isArray(pubTrend.persentase)) {
+          const counts = Array.isArray(pubTrend.counts) ? pubTrend.counts : [];
+          const pairs = pubTrend.labels.map((lbl, idx) => {
+            const pct = Number(pubTrend.persentase[idx] || 0);
+            const cnt = counts[idx];
+            return [
+              String(lbl),
+              fmtDecimalId(pct, 1) + "%" + (cnt !== undefined ? (" (" + fmtIntId(cnt) + " post)") : "")
+            ];
+          });
+          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Capaian per Periode pada Grafik (" + esc(periodText) + ")</p>"
+            + kvGridHtml(pairs) + "</div>";
+        }
+        html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-chart-column\"></i><span><strong>Sumber Grafik:</strong> Agregasi historis <code>tbl_activity</code> dari 5 DB Smart City via SM-Connect (<code>iku-publikasi-media</code>).</span></div>";
+      } else if (topic === "edu-rank") {
+        kicker = "IKU 2 · Peringkat Publikasi Wilayah";
+        title = "Cara Pemeringkatan Total Posting Edukasi";
+        html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Apa yang Ditampilkan Tabel Ini?</p>"
+          + "<p>Mengurutkan <strong>5 Polda Smart City</strong> berdasarkan total konten publikasi edukasi terbanyak yang tercatat di tabel <code>tbl_activity</code> pada periode terpilih.</p></div>";
+        html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Pemetaan 5 DB Smart City ke Polda</p>"
+          + "<p>SM Bali → <strong>Polda Bali</strong> · SM Medan → <strong>Polda Sumatera Utara</strong> · SM Bandung → <strong>Polda Jawa Barat</strong> · SM Solo → <strong>Polda Jawa Tengah</strong> · SM Jogja → <strong>Polda DI Yogyakarta</strong>.</p></div>";
+        if (pubRank.length) {
+          const pairs = pubRank.slice(0, 5).map((r, i) => [
+            "#" + (i + 1) + " " + String(r.polda || "-"),
+            fmtIntId(r.total_publikasi) + " post (" + fmtDecimalId(r.persentase, 1) + "%)"
+          ]);
+          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Rincian Top 5 Wilayah (" + esc(periodText) + ")</p>"
+            + kvGridHtml(pairs) + "</div>";
+        }
+        html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-ranking-star\"></i><span><strong>Sumber Peringkat:</strong> Count baris <code>tbl_activity</code> per DB Smart City via SM-Connect (<code>iku-publikasi-media</code>).</span></div>";
+      } else if (topic === "fb-hero") {
+        kicker = "IKU 3 · Kartu Utama Interaksi Masyarakat (LSE)";
+        title = "Cara Hitung Rasio Interaksi Masyarakat";
         html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Apa Data Ini?</p>"
           + "<p>Mengukur respon &amp; interaksi nyata masyarakat (<strong>likes, komentar, share</strong>) terhadap konten edukasi media sosial yang dipublikasikan di <code>tbl_activity</code> dan di-crawl langsung oleh <strong>Social Listening Engine (LSE)</strong>.</p></div>";
         html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Rumus Perhitungan</p>"
@@ -652,9 +715,48 @@
             ]) + "</div>";
         } else {
           html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Status Data</p>"
-            + "<p>Menampilkan estimasi sementara saat worker LSE belum menyelesaikan scraping pada periode/wilayah terpilih.</p></div>";
+            + "<p>Belum ada data interaksi ter-crawl LSE pada periode/wilayah terpilih (ditampilkan <strong>0,00%</strong> apa adanya).</p></div>";
         }
-        html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-satellite-dish\"></i><span><strong>Sumber Data:</strong> Social Listening Engine / LSE (<code>/api/v1/iku-interactions</code>) dari daftar tautan publikasi SM-Connect (<code>iku-publikasi-links</code>).</span></div>";
+        html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-satellite-dish\"></i><span><strong>Sumber Data:</strong> Social Listening Engine / LSE (<code>/api/v1/iku-interactions</code>) dari daftar tautan SM-Connect (<code>iku-publikasi-links</code>).</span></div>";
+      } else if (topic === "fb-trend") {
+        kicker = "IKU 3 · Grafik Tren Feedback Masyarakat";
+        title = "Cara Membaca Grafik Tren Feedback Masyarakat";
+        html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Apa yang Ditampilkan Grafik Ini?</p>"
+          + "<p>Menunjukkan tren <strong>Rasio Interaksi Masyarakat (%)</strong> lintas periode terhadap konten edukasi yang sudah di-crawl LSE, sedangkan badge angka di kanan atas ("
+          + "<strong>" + esc(intSum ? fmtIntId(intSum.total_interactions) : "0") + "</strong>) menunjukkan <strong>total volume interaksi</strong> (Likes + Comments + Shares) pada periode terpilih.</p></div>";
+        if (intTrend && Array.isArray(intTrend.labels) && Array.isArray(intTrend.persentase)) {
+          const counts = Array.isArray(intTrend.interactions) ? intTrend.interactions : [];
+          const pairs = intTrend.labels.map((lbl, idx) => {
+            const pct = Number(intTrend.persentase[idx] || 0);
+            const cnt = counts[idx];
+            return [
+              String(lbl),
+              fmtDecimalId(pct, 1) + "%" + (cnt !== undefined ? (" (" + fmtIntId(cnt) + " interaksi)") : "")
+            ];
+          });
+          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Nilai Titik Grafik Saat Ini (" + esc(periodText) + ")</p>"
+            + kvGridHtml(pairs) + "</div>";
+        }
+        html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-chart-area\"></i><span><strong>Sumber Grafik:</strong> Seri historis crawl riil LSE (<code>/api/v1/iku-interactions</code>).</span></div>";
+      } else if (topic === "fb-rank") {
+        kicker = "IKU 3 · Peringkat Feedback Wilayah";
+        title = "Cara Pemeringkatan Feedback Terbanyak per Polda";
+        html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Apa yang Ditampilkan Tabel Ini?</p>"
+          + "<p>Mengurutkan <strong>Top 5 Polda</strong> berdasarkan <strong>total akumulasi interaksi riil</strong> (Likes + Comments + Shares) yang berhasil di-crawl LSE dari tautan media sosial milik masing-masing wilayah Smart City.</p></div>";
+        html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Kriteria Pengurutan</p>"
+          + "<pre class=\"iku-help-formula\">Urutan = DESC(Total Likes + Comments + Shares) per Polda pada periode terpilih</pre></div>";
+        if (intRank.length) {
+          const pairs = intRank.slice(0, 5).map((r, i) => [
+            "#" + (i + 1) + " " + String(r.polda || "-"),
+            fmtIntId(r.total_interactions) + " interaksi (" + fmtDecimalId(r.persentase, 1) + "%)"
+          ]);
+          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Rincian Top 5 Wilayah (" + esc(periodText) + ")</p>"
+            + kvGridHtml(pairs) + "</div>";
+        } else {
+          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Status Peringkat</p>"
+            + "<p>Belum ada interaksi ter-crawl pada periode ini.</p></div>";
+        }
+        html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-ranking-star\"></i><span><strong>Sumber Peringkat:</strong> Agregasi per Polda dari tabel terisolasi LSE (<code>si_iku_publication_links</code>).</span></div>";
       } else if (topic === "map-iku") {
         kicker = "Ringkasan IKU (KAMSEL) · Dashboard Peta";
         title = "Rumus & Perhitungan Valid IKU (" + periodText + ")";
