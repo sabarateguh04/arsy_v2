@@ -7056,9 +7056,10 @@
       panMapForPopup(parsed.lng, parsed.lat);
       const color = operatorPinColor(row.tingkat);
       const levelName = (typeof SURVEY_LEVEL !== "undefined" && SURVEY_LEVEL[row.tingkat]) ? SURVEY_LEVEL[row.tingkat] : (row.tingkat || "Gangguan");
+      const rKind = typeof gangguanRawanKind === "function" ? gangguanRawanKind(row.rawan) : "";
       const photo = Array.isArray(row.photos) && row.photos[0] && row.photos[0].url
         ? row.photos[0].url
-        : "/img/stock/a0c58c277311.jpg";
+        : ((rKind && GIS_PHOTO[rKind]) || "/img/stock/a0c58c277311.jpg");
       const poldaLabel = typeof surveyRowPoldaName === "function" ? surveyRowPoldaName(row) : (row.polda || "—");
       const polresLabel = typeof surveyRowPolresName === "function" ? surveyRowPolresName(row) : (row.polres || row.kota || "—");
       const dateText = typeof surveyKegiatanShort === "function" && row.kegiatanDate
