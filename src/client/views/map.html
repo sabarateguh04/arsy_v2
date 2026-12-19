@@ -71,9 +71,13 @@
             <label class="map-filter-slim">
               <span>Tahun</span>
               <select id="mapYear" class="safe-select" aria-label="Tahun">
-                <option>2024</option>
-                <option>2025</option>
-                <option selected>2026</option>
+                <option value="2020">2020</option>
+                <option value="2021">2021</option>
+                <option value="2022">2022</option>
+                <option value="2023">2023</option>
+                <option value="2024">2024</option>
+                <option value="2025">2025</option>
+                <option value="2026" selected>2026</option>
               </select>
             </label>
             <label class="map-filter-slim">
@@ -126,7 +130,7 @@
                 </button>
               </div>
               <div class="map-legend-card" aria-label="Keterangan warna dan jalur peta">
-                <div class="map-legend-bar-head">
+                <div class="map-legend-bar-head" title="Klik untuk tampilkan atau sembunyikan Keterangan Peta">
                   <span class="map-legend-kicker"><i class="fa-solid fa-map-location-dot"></i> Keterangan Peta</span>
                   <button type="button" id="mapLegendFold" class="map-legend-fold" aria-expanded="false" title="Sembunyikan atau tampilkan rincian legenda">
                     <i class="fa-solid fa-chevron-down"></i>
@@ -184,7 +188,11 @@
                   </div>
                   <div class="map-legend-sec map-legend-sec-choro">
                     <span class="map-legend-sec-title">Warna Wilayah</span>
-                    <p class="map-legend-indicator" id="mapLegendLabel">Keamanan</p>
+                    <button type="button" id="mapLegendBtn" class="map-legend-indicator-btn" aria-haspopup="menu" aria-expanded="false" title="Klik untuk ganti warna peta berdasarkan indikator kinerja">
+                      <span id="mapLegendDot" class="map-legend-dot"></span>
+                      <span class="map-legend-indicator" id="mapLegendLabel">Keamanan</span>
+                      <i class="fa-solid fa-chevron-down map-legend-caret" aria-hidden="true"></i>
+                    </button>
                     <ul class="map-legend-scale-list" id="mapLegendScale"></ul>
                   </div>
                 </div>
@@ -360,66 +368,98 @@
               <span id="mapPillarScope" class="map-pillar-scope">Per Polda</span>
             </div>
 
-            <div class="map-kpi-dock">
+            <div class="map-kpi-dock" id="mapKpiDock">
               <div class="map-kpi map-kpi-aman is-map-active" data-kpi-pillar="aman">
-                <button type="button" class="map-kpi-main" data-hud-view="viewKeamanan" title="Buka detail Kinerja Keamanan">
+                <button type="button" class="map-kpi-main" data-kpi-select="aman" title="Klik untuk mewarnai peta berdasarkan Keamanan (Risiko Laka)">
                   <span class="map-kpi-head">
                     <span class="map-kpi-dot"></span>
                     <span class="map-kpi-label">Keamanan</span>
                     <span class="map-kpi-sub">· Risiko Laka</span>
                   </span>
-                  <span class="map-kpi-val"><strong id="hudKpiAman">—</strong></span>
-                  <span id="hudKpiAmanDelta" class="map-kpi-delta is-bad">—</span>
+                  <span class="map-kpi-metrics">
+                    <span class="map-kpi-val"><strong id="hudKpiAman">—</strong></span>
+                    <span id="hudKpiAmanDelta" class="map-kpi-delta is-bad">—</span>
+                  </span>
                 </button>
-                <button type="button" class="map-kpi-help" data-hud-help="aman" aria-label="Penjelasan nilai Keamanan" title="Penjelasan nilai Keamanan">
-                  <i class="fa-solid fa-question"></i>
-                </button>
+                <div class="map-kpi-actions">
+                  <button type="button" class="map-kpi-open" data-hud-view="viewKeamanan" aria-label="Buka dashboard Keamanan" title="Buka detail Keamanan">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  </button>
+                  <button type="button" class="map-kpi-help" data-hud-help="aman" aria-label="Penjelasan nilai Keamanan" title="Penjelasan nilai Keamanan">
+                    <i class="fa-solid fa-question"></i>
+                  </button>
+                </div>
               </div>
 
               <div class="map-kpi map-kpi-tertib" data-kpi-pillar="tertib">
-                <button type="button" class="map-kpi-main" data-hud-view="viewKetertiban" title="Buka detail Kinerja Ketertiban">
+                <button type="button" class="map-kpi-main" data-kpi-select="tertib" title="Klik untuk mewarnai peta berdasarkan Ketertiban (Pelanggaran)">
                   <span class="map-kpi-head">
                     <span class="map-kpi-dot"></span>
                     <span class="map-kpi-label">Ketertiban</span>
                     <span class="map-kpi-sub">· Pelanggaran</span>
                   </span>
-                  <span class="map-kpi-val"><strong id="hudKpiTertib">—</strong></span>
-                  <span id="hudKpiTertibDelta" class="map-kpi-delta is-bad">—</span>
+                  <span class="map-kpi-metrics">
+                    <span class="map-kpi-val"><strong id="hudKpiTertib">—</strong></span>
+                    <span id="hudKpiTertibDelta" class="map-kpi-delta is-bad">—</span>
+                  </span>
                 </button>
-                <button type="button" class="map-kpi-help" data-hud-help="tertib" aria-label="Penjelasan nilai Ketertiban" title="Penjelasan nilai Ketertiban">
-                  <i class="fa-solid fa-question"></i>
-                </button>
+                <div class="map-kpi-actions">
+                  <button type="button" class="map-kpi-open" data-hud-view="viewKetertiban" aria-label="Buka dashboard Ketertiban" title="Buka detail Ketertiban">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  </button>
+                  <button type="button" class="map-kpi-help" data-hud-help="tertib" aria-label="Penjelasan nilai Ketertiban" title="Penjelasan nilai Ketertiban">
+                    <i class="fa-solid fa-question"></i>
+                  </button>
+                </div>
               </div>
 
               <div class="map-kpi map-kpi-selamat" data-kpi-pillar="selamat">
-                <button type="button" class="map-kpi-main" data-hud-view="viewKeselamatan" title="Buka detail Kinerja Keselamatan">
+                <button type="button" class="map-kpi-main" data-kpi-select="selamat" title="Klik untuk mewarnai peta berdasarkan Keselamatan (Fatalitas)">
                   <span class="map-kpi-head">
                     <span class="map-kpi-dot"></span>
                     <span class="map-kpi-label">Keselamatan</span>
                     <span class="map-kpi-sub">· Fatalitas</span>
                   </span>
-                  <span class="map-kpi-val"><strong id="hudKpiSelamat">—</strong></span>
-                  <span id="hudKpiSelamatDelta" class="map-kpi-delta is-good">—</span>
+                  <span class="map-kpi-metrics">
+                    <span class="map-kpi-val"><strong id="hudKpiSelamat">—</strong></span>
+                    <span id="hudKpiSelamatDelta" class="map-kpi-delta is-good">—</span>
+                  </span>
                 </button>
-                <button type="button" class="map-kpi-help" data-hud-help="selamat" aria-label="Penjelasan nilai Keselamatan" title="Penjelasan nilai Keselamatan">
-                  <i class="fa-solid fa-question"></i>
-                </button>
+                <div class="map-kpi-actions">
+                  <button type="button" class="map-kpi-open" data-hud-view="viewKeselamatan" aria-label="Buka dashboard Keselamatan" title="Buka detail Keselamatan">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  </button>
+                  <button type="button" class="map-kpi-help" data-hud-help="selamat" aria-label="Penjelasan nilai Keselamatan" title="Penjelasan nilai Keselamatan">
+                    <i class="fa-solid fa-question"></i>
+                  </button>
+                </div>
               </div>
 
               <div class="map-kpi map-kpi-lancar" data-kpi-pillar="lancar">
-                <button type="button" class="map-kpi-main" data-hud-view="viewKelancaran" title="Buka detail Kinerja Kelancaran">
+                <button type="button" class="map-kpi-main" data-kpi-select="lancar" title="Klik untuk mewarnai peta berdasarkan Kelancaran (Pelayanan Jalan)">
                   <span class="map-kpi-head">
                     <span class="map-kpi-dot"></span>
                     <span class="map-kpi-label">Kelancaran</span>
                     <span class="map-kpi-sub">· Pelayanan Jalan</span>
                   </span>
-                  <span class="map-kpi-val"><strong id="hudKpiLancar">—</strong></span>
-                  <span id="hudKpiLancarDelta" class="map-kpi-delta is-warn">—</span>
+                  <span class="map-kpi-metrics">
+                    <span class="map-kpi-val"><strong id="hudKpiLancar">—</strong></span>
+                    <span id="hudKpiLancarDelta" class="map-kpi-delta is-warn">—</span>
+                  </span>
                 </button>
-                <button type="button" class="map-kpi-help" data-hud-help="lancar" aria-label="Penjelasan nilai Kelancaran" title="Penjelasan nilai Kelancaran">
-                  <i class="fa-solid fa-question"></i>
-                </button>
+                <div class="map-kpi-actions">
+                  <button type="button" class="map-kpi-open" data-hud-view="viewKelancaran" aria-label="Buka dashboard Kelancaran" title="Buka detail Kelancaran">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  </button>
+                  <button type="button" class="map-kpi-help" data-hud-help="lancar" aria-label="Penjelasan nilai Kelancaran" title="Penjelasan nilai Kelancaran">
+                    <i class="fa-solid fa-question"></i>
+                  </button>
+                </div>
               </div>
+
+              <button type="button" id="mapKpiDockToggle" class="map-kpi-dock-toggle" aria-expanded="true" title="Ringkas bar 4 Pilar" aria-label="Ringkas atau bentangkan bar 4 Pilar">
+                <i class="fa-solid fa-chevron-down"></i>
+              </button>
             </div>
 
             <aside id="mapDrawer" class="map-drawer" aria-label="Master Data: Data Summary dan Data Primary" aria-hidden="true">

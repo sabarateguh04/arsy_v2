@@ -491,6 +491,8 @@
       const row = strategicObjects.find((item) => Number(item.id) === Number(id));
       const modal = document.getElementById("strategicDetailModal");
       if (!row || !modal) return;
+      if (typeof closeSurveyDetail === "function") closeSurveyDetail();
+      if (typeof closeMapOverlaysForDetail === "function") closeMapOverlaysForDetail();
       strategicDetailActiveId = row.id;
       const meta = STRATEGIC_META[row.kategori] || STRATEGIC_META.obvit;
       const when = surveyWhen(row.at);

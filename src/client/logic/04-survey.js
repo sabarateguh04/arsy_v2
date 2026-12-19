@@ -623,6 +623,8 @@
       const row = surveyReports.find((item) => Number(item.id) === Number(id));
       const modal = document.getElementById("surveyDetailModal");
       if (!row || !modal) return;
+      if (typeof closeStrategicDetail === "function") closeStrategicDetail();
+      if (typeof closeMapOverlaysForDetail === "function") closeMapOverlaysForDetail();
       surveyDetailActiveId = row.id;
       const when = surveyWhen(row.at);
       const poldaLabel = surveyRowPoldaName(row);

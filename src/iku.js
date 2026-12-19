@@ -32,8 +32,8 @@ function ttlMs() {
 
 function normalizeYear(raw) {
   const n = Number(raw);
-  if (Number.isInteger(n) && n >= 2021 && n <= 2030) return n;
-  return 2026;
+  if (Number.isInteger(n) && n >= 2020 && n <= 2035) return n;
+  return new Date().getFullYear();
 }
 
 function normalizeMonth(raw) {
