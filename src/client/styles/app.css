@@ -11099,6 +11099,49 @@
       }
     }
 
+    /* ============================================================
+       DATA GANGGUAN & OBJEK STRATEGIS RESPONSIVE TABLES
+       Ensures all columns fit cleanly on Admin / Exec 1 / Exec 2 without clipping
+       ============================================================ */
+    .arsy-table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .arsy-table-wrap::-webkit-scrollbar { height: 7px; }
+    .arsy-table-wrap::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 999px;
+    }
+    .arsy-data-table {
+      width: 100%;
+      table-layout: auto;
+    }
+    .arsy-data-table th {
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .arsy-data-table td p {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    @media (max-width: 1080px) {
+      .arsy-data-table th:last-child,
+      .arsy-data-table td:last-child {
+        position: sticky;
+        right: 0;
+        background: #ffffff;
+        box-shadow: -6px 0 12px -8px rgba(15, 23, 42, 0.16);
+      }
+      .arsy-data-table thead th:last-child {
+        background: #f8fafc;
+      }
+      .arsy-data-table tbody tr:hover td:last-child {
+        background: #f8fafc;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after {

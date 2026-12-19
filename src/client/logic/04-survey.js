@@ -31,10 +31,15 @@
       const officerEl = document.getElementById("surveyOfficer");
       const poldaEl = document.getElementById("surveyPolda");
       const polresEl = document.getElementById("surveyPolres");
+      const scopeBadge = document.getElementById("surveyHeroScope");
       if (dateEl) dateEl.value = surveyStamp();
       if (officerEl) officerEl.value = session.name + " · " + session.id;
       if (poldaEl) poldaEl.value = poldaName;
       if (polresEl) polresEl.value = polresName;
+      if (scopeBadge) {
+        const label = level === "kota" && polresName ? ("Polres " + polresName + " · " + poldaName) : (level === "provinsi" ? ("Polda " + poldaName) : "Nasional · 34 Polda · 500 Polres");
+        scopeBadge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> ${esc(label)}`;
+      }
     }
 
     function surveyTodayYmd() {
@@ -232,6 +237,8 @@
 
     let surveyFilterBound = false;
     let surveyLastUserId = "";
+    let surveyPage = 1;
+    let surveyPageSize = 25;
     const surveyFilterState = {
       search: "",
       polda: "all",
@@ -252,25 +259,19 @@
     }
 
     function surveyColumnsForMode(mode) {
-      if (mode === "exec1") {
-        return ["polda", "polres", "tanggal", "petugas", "lokasi", "penyebab", "status", "tingkat", "action"];
+      if (mode === "exec1" || mode === "exec2") {
+        return ["wilayah", "waktu_petugas", "lokasi", "penyebab", "status_tingkat", "action"];
       }
-      if (mode === "exec2") {
-        return ["polres", "tanggal", "petugas", "lokasi", "penyebab", "status", "tingkat", "action"];
-      }
-      return ["tanggal", "petugas", "lokasi", "penyebab", "status", "tingkat", "action"];
+      return ["waktu_petugas", "lokasi", "penyebab", "status_tingkat", "action"];
     }
 
     const SURVEY_COL_LABEL = {
-      polda: "Polda",
-      polres: "Polres",
-      tanggal: "Tanggal",
-      petugas: "Petugas",
-      lokasi: "Lokasi",
-      penyebab: "Penyebab",
-      status: "Status",
-      tingkat: "Tingkat",
-      action: "Action"
+      wilayah: "Wilayah",
+      waktu_petugas: "Waktu & Petugas",
+      lokasi: "Lokasi & Koordinat",
+      penyebab: "Faktor & Penyebab",
+      status_tingkat: "Status & Tingkat",
+      action: "Aksi"
     };
 
     function surveyRowPoldaName(row) {
@@ -349,6 +350,7 @@
       surveyFilterState.penyebab = "all";
       surveyFilterState.tingkat = "all";
       surveyFilterState.date = "";
+      surveyPage = 1;
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       setVal("surveyFilterSearch", "");
       setVal("surveyFilterPolda", "all");
@@ -359,6 +361,18 @@
       setVal("surveyFilterPenyebab", "all");
       setVal("surveyFilterTingkat", "all");
       setVal("surveyFilterDate", "");
+      syncSurveyTabStyles();
+    }
+
+    function syncSurveyTabStyles() {
+      const sel = document.getElementById("surveyFilterTingkat");
+      if (sel) sel.value = surveyFilterState.tingkat || "all";
+      document.querySelectorAll("#surveyLevelTabs [data-sv-tab]").forEach((btn) => {
+        const active = btn.getAttribute("data-sv-tab") === (surveyFilterState.tingkat || "all");
+        btn.classList.toggle("ring-2", active);
+        btn.classList.toggle("ring-brand-blue", active);
+        btn.classList.toggle("bg-blue-50/40", active);
+      });
     }
 
     function syncSurveyFilterOptions(scopedRows) {
@@ -451,12 +465,46 @@
     function bindSurveyFilters() {
       if (surveyFilterBound) return;
       surveyFilterBound = true;
+      document.querySelectorAll("#surveyLevelTabs [data-sv-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          surveyFilterState.tingkat = btn.getAttribute("data-sv-tab") || "all";
+          surveyPage = 1;
+          syncSurveyTabStyles();
+          renderSurveyTable();
+        });
+      });
+      document.getElementById("surveyStatusStrip")?.addEventListener("click", (event) => {
+        const pill = event.target.closest("[data-sv-status]");
+        if (!pill) return;
+        const st = pill.getAttribute("data-sv-status") || "all";
+        surveyFilterState.status = (st === "all" || surveyFilterState.status === st) ? "all" : st;
+        surveyPage = 1;
+        const sel = document.getElementById("surveyFilterStatus");
+        if (sel) sel.value = surveyFilterState.status;
+        renderSurveyTable();
+      });
+      document.getElementById("surveyPageSize")?.addEventListener("change", (event) => {
+        surveyPageSize = Math.max(10, Number(event.target.value) || 25);
+        surveyPage = 1;
+        renderSurveyTable();
+      });
+      document.getElementById("surveyPageBtns")?.addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-sv-page]");
+        if (!btn) return;
+        const nextP = Number(btn.getAttribute("data-sv-page"));
+        if (Number.isFinite(nextP) && nextP >= 1) {
+          surveyPage = nextP;
+          renderSurveyTable();
+          document.getElementById("surveyResult")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
       const onChange = (id, key, after) => {
         const el = document.getElementById(id);
         if (!el) return;
         const ev = el.tagName === "INPUT" && el.type === "search" ? "input" : "change";
         el.addEventListener(ev, () => {
           surveyFilterState[key] = el.value;
+          surveyPage = 1;
           if (typeof after === "function") after();
           renderSurveyTable();
         });
@@ -476,7 +524,7 @@
         if (penyebabSel) penyebabSel.value = "all";
       });
       onChange("surveyFilterPenyebab", "penyebab");
-      onChange("surveyFilterTingkat", "tingkat");
+      onChange("surveyFilterTingkat", "tingkat", () => { syncSurveyTabStyles(); });
       onChange("surveyFilterDate", "date");
       const resetBtn = document.getElementById("surveyFilterReset");
       if (resetBtn) {
@@ -759,6 +807,68 @@
     function renderSurveyTable() {
       const scopedRows = surveyReports.filter(surveyVisible);
       syncSurveyFilterOptions(scopedRows);
+      syncSurveyTabStyles();
+
+      const fmtNum = (n) => Number(n || 0).toLocaleString("id-ID");
+      const allCnt = scopedRows.length;
+      const pgCnt = scopedRows.filter((r) => r.tingkat === "PG").length;
+      const agCnt = scopedRows.filter((r) => r.tingkat === "AG").length;
+      const gnCnt = scopedRows.filter((r) => r.tingkat === "GN").length;
+      const setSvText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      const pctOf = (n) => allCnt ? (Math.round((n / allCnt) * 1000) / 10).toFixed(1).replace(".0", "") + "%" : "0%";
+      setSvText("svTabCountAll", fmtNum(allCnt));
+      setSvText("svTabCountPG", fmtNum(pgCnt));
+      setSvText("svTabCountAG", fmtNum(agCnt));
+      setSvText("svTabCountGN", fmtNum(gnCnt));
+      setSvText("svTabShareAll", "100% cakupan");
+      setSvText("svTabSharePG", pctOf(pgCnt));
+      setSvText("svTabShareAG", pctOf(agCnt));
+      setSvText("svTabShareGN", pctOf(gnCnt));
+      const setSvBar = (id, n) => { const el = document.getElementById(id); if (el) el.style.width = (allCnt ? Math.round((n / allCnt) * 100) : 0) + "%"; };
+      setSvBar("svTabBarPG", pgCnt);
+      setSvBar("svTabBarAG", agCnt);
+      setSvBar("svTabBarGN", gnCnt);
+
+      const stripEl = document.getElementById("surveyStatusStrip");
+      const baseForStrip = scopedRows.filter((r) => {
+        if (surveyFilterState.tingkat !== "all" && r.tingkat !== surveyFilterState.tingkat) return false;
+        if (surveyFilterState.polda !== "all" && surveyRowPoldaName(r) !== surveyFilterState.polda) return false;
+        if (surveyFilterState.polres !== "all" && surveyRowPolresName(r) !== surveyFilterState.polres) return false;
+        return true;
+      });
+      if (stripEl) {
+        const stCounts = new Map();
+        baseForStrip.forEach((r) => {
+          const st = String(r.rawan || "").trim();
+          if (!st) return;
+          stCounts.set(st, (stCounts.get(st) || 0) + 1);
+        });
+        const sortedSt = [...stCounts.entries()].sort((a, b) => b[1] - a[1]);
+        if (sortedSt.length) {
+          stripEl.classList.remove("hidden");
+          const allOn = surveyFilterState.status === "all";
+          const stIcon = (st) => {
+            if (/black spot/i.test(st)) return { icon: "fa-skull-crossbones", color: "#dc2626" };
+            if (/trouble spot/i.test(st)) return { icon: "fa-traffic-light", color: "#d97706" };
+            if (/bencana/i.test(st)) return { icon: "fa-cloud-showers-heavy", color: "#0284c7" };
+            if (/pidana/i.test(st)) return { icon: "fa-handcuffs", color: "#7c3aed" };
+            if (/perlambatan/i.test(st)) return { icon: "fa-car-burst", color: "#ea580c" };
+            if (/langgar/i.test(st)) return { icon: "fa-ban", color: "#e11d48" };
+            return { icon: "fa-triangle-exclamation", color: "#f59e0b" };
+          };
+          stripEl.innerHTML = `<span class="mr-1 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-tags text-[9px]"></i> Status:</span>`
+            + `<button type="button" data-sv-status="all" class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${allOn ? "border-[#0b1f4a] bg-[#0b1f4a] text-white shadow-xs" : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"}">Semua <span class="tabular-nums opacity-80">${fmtNum(baseForStrip.length)}</span></button>`
+            + sortedSt.map(([st, cnt]) => {
+              const m = stIcon(st);
+              const on = surveyFilterState.status === st;
+              return `<button type="button" data-sv-status="${esc(st)}" class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${on ? "border-brand-blue bg-[#eef4ff] text-brand-blue ring-1 ring-brand-blue/30" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"}"><i class="fa-solid ${m.icon} text-[10px]" style="color:${m.color}"></i>${esc(st)} <span class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-slate-600">${fmtNum(cnt)}</span></button>`;
+            }).join("");
+        } else {
+          stripEl.classList.add("hidden");
+          stripEl.innerHTML = "";
+        }
+      }
+
       const rows = scopedRows.filter(surveyMatchesFilter);
       const mode = surveyRoleMode();
       const cols = surveyColumnsForMode(mode);
@@ -774,27 +884,36 @@
       const body = document.getElementById("surveyRows");
       const count = document.getElementById("surveyCount");
       const tally = document.getElementById("surveyTally");
+      const pagBar = document.getElementById("surveyPaginationBar");
+      const pagInfo = document.getElementById("surveyPageInfo");
+      const pagBtns = document.getElementById("surveyPageBtns");
       if (!body) return;
 
       if (addBtn) addBtn.classList.toggle("hidden", !isOperator);
       if (addEmpty) addEmpty.classList.toggle("hidden", !isOperator || surveyHasActiveFilter());
 
       if (head) {
-        head.innerHTML = `<tr class="border-b border-slate-100 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">${cols.map((col) => `<th class="px-4 py-3 font-semibold${col === "action" ? " text-right" : ""}">${esc(SURVEY_COL_LABEL[col] || col)}</th>`).join("")}</tr>`;
+        head.innerHTML = `<tr class="border-b border-slate-200/80 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">${cols.map((col, idx) => `<th class="py-3 px-3 font-bold${idx === 0 ? " pl-4 sm:pl-5" : ""}${col === "action" ? " pr-4 sm:pr-5 text-right" : ""}">${esc(SURVEY_COL_LABEL[col] || col)}</th>`).join("")}</tr>`;
       }
 
       const total = rows.length;
       const filtered = surveyHasActiveFilter();
       const scoped = session && roleLevel(session) !== "nasional";
+      const totalPages = Math.max(1, Math.ceil(total / surveyPageSize));
+      if (surveyPage > totalPages) surveyPage = totalPages;
+      if (surveyPage < 1) surveyPage = 1;
+      const startIdx = total ? (surveyPage - 1) * surveyPageSize : 0;
+      const pageRows = rows.slice(startIdx, startIdx + surveyPageSize);
+
       count.textContent = total
         ? (filtered
-          ? total + " dari " + scopedRows.length + " laporan sesuai filter"
-          : total + " laporan" + (scoped ? " pada cakupan akun ini" : ""))
+          ? `${fmtNum(total)} dari ${fmtNum(scopedRows.length)} laporan sesuai filter`
+          : `${fmtNum(total)} laporan` + (scoped ? " pada cakupan akun ini" : " seluruh Indonesia"))
         : (filtered
           ? "Tidak ada laporan yang cocok dengan filter."
           : "Belum ada laporan pada cakupan wilayah ini.");
       tally.innerHTML = total
-        ? ["PG", "AG", "GN"].map((level) => `<span class="${SURVEY_BADGE[level]} rounded-full px-2.5 py-1">${level} ${rows.filter((row) => row.tingkat === level).length}</span>`).join("")
+        ? ["PG", "AG", "GN"].map((level) => `<span class="${SURVEY_BADGE[level]} rounded-full px-2.5 py-1">${level} ${fmtNum(rows.filter((row) => row.tingkat === level).length)}</span>`).join("")
         : "";
 
       if (emptyTitle) emptyTitle.textContent = filtered ? "Tidak ada data yang cocok" : "Belum ada laporan";
@@ -806,49 +925,89 @@
 
       empty.classList.toggle("hidden", total > 0);
       wrap.classList.toggle("hidden", total === 0);
+      if (pagBar) pagBar.classList.toggle("hidden", total === 0);
 
-      body.innerHTML = rows.map((row) => {
+      body.innerHTML = pageRows.map((row) => {
         const when = surveyWhen(row.at);
         const poldaLabel = surveyRowPoldaName(row);
         const polresLabel = surveyRowPolresName(row);
+        const iconTile = row.tingkat === "GN"
+          ? { bg: "bg-rose-50 ring-rose-200/70", icon: "fa-burst", color: "#e11d48" }
+          : (row.tingkat === "AG"
+            ? { bg: "bg-amber-50 ring-amber-200/70", icon: "fa-triangle-exclamation", color: "#d97706" }
+            : { bg: "bg-sky-50 ring-sky-200/70", icon: "fa-eye", color: "#0284c7" });
         const cellHtml = {
-          polda: `<td class="whitespace-nowrap px-4 py-3 font-medium text-[#0b1f4a]">${esc(poldaLabel)}</td>`,
-          polres: `<td class="whitespace-nowrap px-4 py-3 font-medium text-[#0b1f4a]">${esc(polresLabel)}</td>`,
-          tanggal: `<td class="whitespace-nowrap px-4 py-3">
-            <p class="font-semibold text-[#0b1f4a]">${esc(surveyKegiatanShort(row.kegiatanDate) || when.day)}</p>
-            <p class="text-xs text-slate-500">${esc(row.giat || "Lapor")} · ${esc(when.time)}</p>
+          wilayah: `<td class="px-3 py-3 pl-4 sm:pl-5 align-top">
+            <p class="font-semibold leading-snug text-[#0b1f4a]">${esc(polresLabel)}</p>
+            ${mode === "exec1" ? `<p class="mt-0.5 text-[11px] font-medium leading-tight text-slate-500">${esc(poldaLabel)}</p>` : ""}
           </td>`,
-          petugas: `<td class="px-4 py-3">
-            <p class="font-medium text-[#0b1f4a]">${esc(row.officer || "—")}</p>
-            ${row.updatedByName ? `<p class="mt-0.5 text-[11px] font-medium text-amber-700"><i class="fa-solid fa-pen-nib mr-1 text-[9px]"></i>Update: ${esc(row.updatedByName)}</p>` : `<p class="mt-0.5 text-[10px] text-slate-400">Inputer awal</p>`}
+          waktu_petugas: `<td class="px-3 py-3 align-top${cols[0] === "waktu_petugas" ? " pl-4 sm:pl-5" : ""}">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="whitespace-nowrap font-bold text-[#0b1f4a]">${esc(surveyKegiatanShort(row.kegiatanDate) || when.day)}</span>
+              <span class="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">${esc(row.giat || "Lapor")}</span>
+            </div>
+            <p class="mt-1 text-xs font-medium text-slate-700">${esc(row.officer || "—")}</p>
+            ${row.updatedByName ? `<p class="mt-0.5 text-[10.5px] font-medium leading-tight text-amber-700"><i class="fa-solid fa-pen-nib mr-1 text-[9px]"></i>Update: ${esc(row.updatedByName)}</p>` : `<p class="mt-0.5 text-[10.5px] text-slate-400">${esc(when.time)}</p>`}
           </td>`,
-          lokasi: `<td class="px-4 py-3">
-            <p class="max-w-[14rem] font-medium text-[#0b1f4a]">${esc(row.road || "—")}</p>
-            ${row.coord ? `<p class="text-[11px] text-slate-400 tabular-nums">${esc(row.coord)}</p>` : ""}
+          lokasi: `<td class="px-3 py-3 align-top">
+            <p class="line-clamp-2 max-w-[15rem] font-medium leading-snug text-slate-700">${esc(row.road || "—")}</p>
+            ${row.coord ? `<p class="mt-1 inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10.5px] text-slate-600 tabular-nums"><i class="fa-solid fa-location-dot text-[9px] text-slate-400"></i> ${esc(row.coord)}</p>` : ""}
           </td>`,
-          penyebab: `<td class="px-4 py-3">
-            <p class="max-w-[12rem] text-[#0b1f4a]">${esc(row.penyebab || "—")}</p>
-            ${row.faktor ? `<p class="text-xs text-slate-500">${esc(row.faktor)}</p>` : ""}
+          penyebab: `<td class="px-3 py-3 align-top">
+            <p class="line-clamp-2 max-w-[14rem] font-semibold leading-snug text-[#0b1f4a]">${esc(row.penyebab || "—")}</p>
+            ${row.faktor ? `<span class="mt-1 inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-600">${esc(row.faktor)}</span>` : ""}
           </td>`,
-          status: `<td class="whitespace-nowrap px-4 py-3">
-            <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">${esc(row.rawan || "—")}</span>
-          </td>`,
-          tingkat: `<td class="whitespace-nowrap px-4 py-3">
-            <span class="${SURVEY_BADGE[row.tingkat] || "survey-pg"} rounded-full px-2.5 py-1 text-xs font-semibold" title="${esc(SURVEY_LEVEL[row.tingkat] || row.tingkat)}">${esc(row.tingkat || "—")}</span>
+          status_tingkat: `<td class="px-3 py-3 align-top">
+            <div class="flex items-start gap-2.5">
+              <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl ring-1 ${iconTile.bg}">
+                <i class="fa-solid ${iconTile.icon} text-xs" style="color:${iconTile.color}"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="${SURVEY_BADGE[row.tingkat] || "survey-pg"} rounded-full px-2 py-0.5 text-[10.5px] font-bold" title="${esc(SURVEY_LEVEL[row.tingkat] || row.tingkat)}">${esc(row.tingkat || "—")}</span>
+                  <span class="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">${esc(row.rawan || "—")}</span>
+                </div>
+                <p class="mt-1 text-[10.5px] text-slate-500">${esc(SURVEY_LEVEL[row.tingkat] || row.tingkat || "")}</p>
+              </div>
+            </div>
           </td>`,
           action: (() => {
             const canEditRow = canEditSurveyRow(row);
             const canDeleteRow = Boolean(session && (session.role === "Admin" || (isOperator && (!row.userId || row.userId === session.id))));
-            return `<td class="whitespace-nowrap px-4 py-3 text-right">
-            <button type="button" data-survey-open="${row.id}" class="inline-flex items-center gap-1 rounded-lg bg-[#eef4ff] px-2.5 py-1 text-xs font-semibold text-brand-blue transition hover:bg-[#dce8ff]"><i class="fa-regular fa-file-lines text-[11px]"></i> Detail</button>
-            ${canEditRow ? `<button type="button" data-survey-edit="${row.id}" class="ml-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">Ubah</button>` : ""}
-            ${canDeleteRow ? `<button type="button" data-survey-del="${row.id}" class="ml-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 transition hover:bg-red-50 hover:text-red-600">Hapus</button>` : ""}
+            return `<td class="whitespace-nowrap px-3 py-3 pr-4 sm:pr-5 text-right align-top">
+            <button type="button" data-survey-open="${row.id}" class="inline-flex items-center gap-1.5 rounded-xl bg-[#eef4ff] px-3 py-1.5 text-xs font-semibold text-brand-blue transition hover:bg-[#dce8ff]"><i class="fa-regular fa-file-lines text-[11px]"></i> Detail</button>
+            ${canEditRow ? `<button type="button" data-survey-edit="${row.id}" class="ml-1 rounded-xl bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">Ubah</button>` : ""}
+            ${canDeleteRow ? `<button type="button" data-survey-del="${row.id}" class="ml-1 rounded-xl px-2 py-1.5 text-xs font-semibold text-slate-400 transition hover:bg-red-50 hover:text-red-600">Hapus</button>` : ""}
           </td>`;
           })()
         };
 
-        return `<tr class="border-b border-[#eef3f8] align-top hover:bg-slate-50/80">${cols.map((c) => cellHtml[c]).join("")}</tr>`;
+        return `<tr class="border-b border-slate-100 align-top transition-colors hover:bg-[#f6f9ff]">${cols.map((c) => cellHtml[c]).join("")}</tr>`;
       }).join("");
+
+      if (pagInfo && total > 0) {
+        const endIdx = Math.min(total, startIdx + pageRows.length);
+        pagInfo.textContent = `Menampilkan ${fmtNum(startIdx + 1)}–${fmtNum(endIdx)} dari ${fmtNum(total)} laporan (Halaman ${fmtNum(surveyPage)} / ${fmtNum(totalPages)})`;
+      }
+      if (pagBtns && total > 0) {
+        const pages = [];
+        const addP = (p) => { if (!pages.includes(p)) pages.push(p); };
+        addP(1);
+        for (let p = Math.max(1, surveyPage - 1); p <= Math.min(totalPages, surveyPage + 1); p++) addP(p);
+        addP(totalPages);
+        pages.sort((a, b) => a - b);
+        const btnCls = "grid h-8 min-w-[2rem] place-items-center rounded-lg border px-2 text-xs font-semibold transition";
+        let html = `<button type="button" data-sv-page="${Math.max(1, surveyPage - 1)}" ${surveyPage <= 1 ? "disabled" : ""} class="${btnCls} ${surveyPage <= 1 ? "border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100"}"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>`;
+        let prev = 0;
+        for (const p of pages) {
+          if (prev && p - prev > 1) html += `<span class="px-1 text-xs text-slate-400">…</span>`;
+          const act = p === surveyPage;
+          html += `<button type="button" data-sv-page="${p}" class="${btnCls} ${act ? "border-[#0b1f4a] bg-[#0b1f4a] text-white shadow-xs" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"}">${fmtNum(p)}</button>`;
+          prev = p;
+        }
+        html += `<button type="button" data-sv-page="${Math.min(totalPages, surveyPage + 1)}" ${surveyPage >= totalPages ? "disabled" : ""} class="${btnCls} ${surveyPage >= totalPages ? "border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100"}"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`;
+        pagBtns.innerHTML = html;
+      }
     }
 
     let surveyDetailActiveId = null;
