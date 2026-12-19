@@ -8,18 +8,16 @@
         color: "#ea580c",
         badgeClass: "bg-amber-100 text-amber-800",
         placeholderNama: "Contoh: Gardu Induk PLN / Terminal Terpadu / Bank",
-        facilities: [
-          "Pemerintahan / Kantor Negara",
-          "Transportasi (Bandara / Pelabuhan / Stasiun / Terminal)",
-          "Energi / Listrik / SPBU / Migas",
-          "Perbankan / Keuangan",
-          "Kawasan Industri / Pabrik",
-          "Kesehatan / Rumah Sakit",
-          "Pendidikan / Kampus",
-          "Pusat Perbelanjaan / Pasar",
-          "Telekomunikasi / Infrastruktur Strategis",
-          "Lainnya"
-        ]
+        subCategories: {
+          "Simpul Transportasi": ["Bandara", "Pelabuhan", "Stasiun", "Terminal", "Dermaga / Penyeberangan", "Gerbang Tol", "Halte / Shelter BRT"],
+          "Energi & Utilitas": ["Gardu Listrik", "SPBU", "SPKLU", "Pembangkit Listrik", "Kilang / Depo Migas", "PDAM / Pengolahan Air"],
+          "Pemerintahan & Pertahanan": ["Kantor Pemerintahan", "Gedung Negara / Istana", "Kantor DPRD", "Markas TNI / Polri", "Lembaga Pemasyarakatan", "Kantor Imigrasi / Bea Cukai"],
+          "Kesehatan & Darurat": ["Rumah Sakit", "Puskesmas / Klinik", "PMI / Bank Darah", "Pos SAR / Damkar"],
+          "Pendidikan & Riset": ["Kampus / Universitas", "Sekolah", "Pesantren / Asrama", "Pusat Riset"],
+          "Ekonomi & Perdagangan": ["Bank", "Bursa / Kantor Keuangan", "Pasar", "Mall / Pusat Perbelanjaan", "Sentra Logistik"],
+          "Industri & Telekomunikasi": ["Pabrik", "Kawasan Industri", "Menara Telekomunikasi", "Data Center", "Kantor Pos / Hub Kurir"],
+          "Infrastruktur Strategis": ["Fasilitas Vital Lainnya"]
+        }
       },
       wisata: {
         label: "Data Tempat Wisata",
@@ -29,16 +27,15 @@
         icon: "fa-umbrella-beach",
         color: "#0284c7",
         badgeClass: "bg-sky-100 text-sky-800",
-        placeholderNama: "Contoh: Situ Pengasinan / Taman Wisata Alam",
-        facilities: [
-          "Wisata Alam / Pantai / Pegunungan",
-          "Wisata Budaya / Sejarah / Museum",
-          "Wisata Religi",
-          "Taman Hiburan / Rekreasi Keluarga",
-          "Wisata Belanja / Pusat Kuliner",
-          "Desa Wisata",
-          "Lainnya"
-        ]
+        placeholderNama: "Contoh: Situ Pengasinan / Pantai Pangandaran / Museum",
+        subCategories: {
+          "Wisata Alam & Bahari": ["Pantai", "Danau / Situ", "Taman Wisata Alam", "Gunung / Kawah", "Air Terjun", "Pulau Wisata", "Goa / Geopark"],
+          "Wisata Budaya & Sejarah": ["Museum", "Monumen", "Cagar Budaya", "Benteng / Keraton", "Candi / Situs Purba", "Taman Budaya"],
+          "Wisata Religi": ["Situs Wisata Religi", "Makam Wali / Ziarah", "Kawasan Ziarah"],
+          "Rekreasi & Hiburan": ["Taman Hiburan", "Kebun Binatang", "Waterpark", "Taman Kota / Alun-Alun", "Stadion / Arena Olahraga"],
+          "Kuliner & Belanja": ["Pusat Kuliner", "Pasar Seni / Oleh-Oleh", "Kawasan Wisata Kota"],
+          "Desa & Agrowisata": ["Desa Wisata", "Agrowisata", "Bumi Perkemahan", "Destinasi Wisata Lainnya"]
+        }
       },
       ibadah: {
         label: "Data Tempat Ibadah",
@@ -48,18 +45,115 @@
         icon: "fa-mosque",
         color: "#059669",
         badgeClass: "bg-emerald-100 text-emerald-800",
-        placeholderNama: "Contoh: Masjid Agung / Gereja Paroki / Pura / Vihara",
-        facilities: [
-          "Masjid / Musholla",
-          "Gereja Kristen",
-          "Gereja Katolik",
-          "Pura",
-          "Vihara",
-          "Klenteng",
-          "Lainnya"
-        ]
+        placeholderNama: "Contoh: Masjid Agung / Gereja Katedral / Pura / Vihara",
+        subCategories: {
+          "Rumah Ibadah Islam": ["Masjid", "Mushola", "Islamic Center"],
+          "Rumah Ibadah Kristen": ["Gereja", "Kapel"],
+          "Rumah Ibadah Katolik": ["Gereja Katolik", "Gereja Katedral"],
+          "Rumah Ibadah Hindu": ["Pura"],
+          "Rumah Ibadah Buddha": ["Vihara", "Pagoda"],
+          "Rumah Ibadah Konghucu": ["Klenteng", "Litang"]
+        }
       }
     };
+
+    const STRATEGIC_FACILITY_RULES = [
+      { test: /bandara/i, key: "bandara", icon: "fa-plane", placeholder: "Contoh: Bandara Internasional Soekarno-Hatta" },
+      { test: /pelabuhan|dermaga/i, key: "pelabuhan", icon: "fa-ship", placeholder: "Contoh: Pelabuhan Tanjung Priok" },
+      { test: /stasiun/i, key: "stasiun", icon: "fa-train", placeholder: "Contoh: Stasiun Gambir / Stasiun Depok Baru" },
+      { test: /terminal|halte|shelter/i, key: "terminal", icon: "fa-bus", placeholder: "Contoh: Terminal Terpadu Depok" },
+      { test: /gerbang tol/i, key: "tol", icon: "fa-road", placeholder: "Contoh: Gerbang Tol Margonda" },
+      { test: /spbu|spklu|migas|kilang/i, key: "spbu", icon: "fa-gas-pump", placeholder: "Contoh: SPBU Pertamina Jalan Margonda" },
+      { test: /listrik|gardu|pembangkit|pltu|plta/i, key: "listrik", icon: "fa-bolt", placeholder: "Contoh: Gardu Induk PLN Depok Baru" },
+      { test: /pemerintah|negara|istana|dprd|imigrasi/i, key: "pemerintahan", icon: "fa-landmark", placeholder: "Contoh: Gedung Sate / Kantor Wali Kota" },
+      { test: /tni|polri|markas|lapas/i, key: "markas", icon: "fa-shield-halved", placeholder: "Contoh: Mako Polres Metro Depok" },
+      { test: /rumah sakit|puskesmas|klinik|pmi|sar|damkar/i, key: "rs", icon: "fa-hospital", placeholder: "Contoh: RSUD Depok / RS Pusat Pertamina" },
+      { test: /kampus|universitas|sekolah|pesantren|riset/i, key: "kampus", icon: "fa-graduation-cap", placeholder: "Contoh: Kampus Universitas Indonesia" },
+      { test: /bank|bursa|keuangan/i, key: "bank", icon: "fa-building-columns", placeholder: "Contoh: Bank Indonesia / Kantor Cabang Utama" },
+      { test: /pasar|mall|perbelanjaan|logistik/i, key: "pasar", icon: "fa-store", placeholder: "Contoh: Pasar Kemiri Muka / Pusat Grosir" },
+      { test: /pabrik|industri|telekomunikasi|data center|pos/i, key: "industri", icon: "fa-industry", placeholder: "Contoh: Kawasan Industri Cikarang" },
+      { test: /masjid|mushol|islamic center/i, key: "masjid", icon: "fa-mosque", placeholder: "Contoh: Masjid Agung / Masjid Raya" },
+      { test: /gereja|katedral|kapel/i, key: "gereja", icon: "fa-church", placeholder: "Contoh: Gereja Katedral / Gereja Paroki" },
+      { test: /pura/i, key: "pura", icon: "fa-gopuram", placeholder: "Contoh: Pura Agung Jagatnatha" },
+      { test: /vihara|pagoda/i, key: "vihara", icon: "fa-vihara", placeholder: "Contoh: Vihara Dharma Bhakti" },
+      { test: /klenteng|litang/i, key: "klenteng", icon: "fa-torii-gate", placeholder: "Contoh: Klenteng Sam Poo Kong" },
+      { test: /pantai|pulau/i, key: "pantai", icon: "fa-umbrella-beach", placeholder: "Contoh: Pantai Pandawa / Pantai Ancol" },
+      { test: /danau|situ|waduk|air terjun/i, key: "danau", icon: "fa-water", placeholder: "Contoh: Situ Pengasinan Sawangan" },
+      { test: /gunung|kawah|taman wisata|goa|geopark/i, key: "alam", icon: "fa-mountain", placeholder: "Contoh: Taman Wisata Alam Puncak" },
+      { test: /museum|monumen|cagar|benteng|keraton|candi|budaya/i, key: "budaya", icon: "fa-monument", placeholder: "Contoh: Museum Nasional / Monas" },
+      { test: /religi|ziarah|wali/i, key: "religi", icon: "fa-place-of-worship", placeholder: "Contoh: Kawasan Wisata Religi Banten Lama" },
+      { test: /hiburan|kebun binatang|waterpark|alun|stadion/i, key: "hiburan", icon: "fa-ticket", placeholder: "Contoh: Taman Mini Indonesia Indah" },
+      { test: /kuliner|seni|wisata kota/i, key: "kuliner", icon: "fa-utensils", placeholder: "Contoh: Pusat Kuliner Malioboro" },
+      { test: /desa|agro|perkemahan/i, key: "desa", icon: "fa-tree", placeholder: "Contoh: Desa Wisata Penglipuran" }
+    ];
+
+    function strategicFacilityMeta(jenisFasilitas, kategori) {
+      const text = String(jenisFasilitas || "").trim();
+      for (let i = 0; i < STRATEGIC_FACILITY_RULES.length; i += 1) {
+        if (STRATEGIC_FACILITY_RULES[i].test.test(text)) return STRATEGIC_FACILITY_RULES[i];
+      }
+      const meta = STRATEGIC_META[kategori] || STRATEGIC_META.obvit;
+      return { key: meta.gisKind, icon: meta.icon, placeholder: meta.placeholderNama };
+    }
+
+    function strategicInferSubKategori(kategori, subKategori, jenisFasilitas) {
+      const direct = String(subKategori || "").trim();
+      const meta = STRATEGIC_META[kategori] || STRATEGIC_META.obvit;
+      if (direct) return direct;
+      const jf = String(jenisFasilitas || "").trim();
+      if (meta && meta.subCategories) {
+        const matchSub = Object.keys(meta.subCategories).find((sub) => meta.subCategories[sub].includes(jf));
+        if (matchSub) return matchSub;
+      }
+      const low = jf.toLowerCase();
+      if (kategori === "wisata") {
+        if (/religi|ziarah/.test(low)) return "Wisata Religi";
+        if (/hiburan|taman kota|waterpark|kebun binatang|stadion/.test(low)) return "Rekreasi & Hiburan";
+        if (/kuliner|belanja|seni/.test(low)) return "Kuliner & Belanja";
+        if (/desa|agro|kemah/.test(low)) return "Desa & Agrowisata";
+        if (/museum|monumen|cagar|benteng|keraton|candi|budaya/.test(low)) return "Wisata Budaya & Sejarah";
+        return "Wisata Alam & Bahari";
+      }
+      if (kategori === "ibadah") {
+        if (/katedral|katolik/.test(low)) return "Rumah Ibadah Katolik";
+        if (/gereja|kapel|kristen/.test(low)) return "Rumah Ibadah Kristen";
+        if (/pura/.test(low)) return "Rumah Ibadah Hindu";
+        if (/vihara|pagoda/.test(low)) return "Rumah Ibadah Buddha";
+        if (/klenteng|litang/.test(low)) return "Rumah Ibadah Konghucu";
+        return "Rumah Ibadah Islam";
+      }
+      if (/bandara|pelabuhan|stasiun|terminal|dermaga|tol|halte/.test(low)) return "Simpul Transportasi";
+      if (/listrik|gardu|spbu|spklu|pembangkit|migas|kilang|pdam/.test(low)) return "Energi & Utilitas";
+      if (/pemerintah|negara|istana|dprd|tni|polri|lapas|imigrasi/.test(low)) return "Pemerintahan & Pertahanan";
+      if (/rumah sakit|puskesmas|klinik|pmi|sar|damkar/.test(low)) return "Kesehatan & Darurat";
+      if (/kampus|universitas|sekolah|pesantren|riset/.test(low)) return "Pendidikan & Riset";
+      if (/bank|bursa|pasar|mall|logistik/.test(low)) return "Ekonomi & Perdagangan";
+      if (/pabrik|industri|telekomunikasi|data center|pos/.test(low)) return "Industri & Telekomunikasi";
+      return "Infrastruktur Strategis";
+    }
+
+    function strategicAllSubCategories(kategori) {
+      if (kategori && STRATEGIC_META[kategori]) return Object.keys(STRATEGIC_META[kategori].subCategories || {});
+      return Object.values(STRATEGIC_META).reduce((acc, m) => acc.concat(Object.keys(m.subCategories || {})), []);
+    }
+
+    function strategicAllFacilities(kategori, subKategori) {
+      const list = [];
+      const cats = kategori && STRATEGIC_META[kategori] ? [STRATEGIC_META[kategori]] : Object.values(STRATEGIC_META);
+      cats.forEach((meta) => {
+        const subs = meta.subCategories || {};
+        if (subKategori && subKategori !== "all" && subs[subKategori]) {
+          list.push(...subs[subKategori]);
+        } else if (!subKategori || subKategori === "all") {
+          Object.values(subs).forEach((arr) => list.push(...arr));
+        }
+      });
+      return [...new Set(list)];
+    }
+
+    window.STRATEGIC_META = STRATEGIC_META;
+    window.strategicFacilityMeta = strategicFacilityMeta;
+    window.strategicInferSubKategori = strategicInferSubKategori;
 
     const STRATEGIC_STATUS_STYLE = {
       "Aktif Normal": "bg-emerald-100 text-emerald-800",
@@ -77,11 +171,25 @@
 
     const strategicFilterState = {
       kategori: "all",
+      subKategori: "all",
+      jenis: "all",
       search: "",
       polda: "all",
       polres: "all",
-      status: "all"
+      status: "all",
+      date: ""
     };
+
+    function strategicRowYmd(row) {
+      if (row && row.tanggalData) return String(row.tanggalData).slice(0, 10);
+      if (row && row.at) {
+        const dt = new Date(row.at);
+        if (!Number.isNaN(dt.getTime())) {
+          return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+        }
+      }
+      return "";
+    }
 
     function strategicVisible(row) {
       return typeof surveyVisible === "function" ? surveyVisible(row) : false;
@@ -108,23 +216,51 @@
       if (officerEl) officerEl.value = session.name + " · " + session.id;
     }
 
+    function syncStrategicSubKategoriOptions(selectedSub, selectedJenis) {
+      const katEl = document.getElementById("strategicKategori");
+      const subEl = document.getElementById("strategicSubKategori");
+      if (!katEl || !subEl) return;
+      const kat = katEl.value || "obvit";
+      const subs = strategicAllSubCategories(kat);
+      const inferred = selectedSub || (selectedJenis ? strategicInferSubKategori(kat, "", selectedJenis) : "");
+      subEl.innerHTML = `<option value="" disabled>Pilih detail kategori</option>`
+        + subs.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      if (inferred && subs.includes(inferred)) {
+        subEl.value = inferred;
+      } else if (inferred) {
+        subEl.insertAdjacentHTML("beforeend", `<option value="${esc(inferred)}">${esc(inferred)}</option>`);
+        subEl.value = inferred;
+      } else if (subs.length) {
+        subEl.value = subs[0];
+      }
+      syncStrategicJenisOptions(selectedJenis || "");
+    }
+
     function syncStrategicJenisOptions(selectedJenis) {
       const katEl = document.getElementById("strategicKategori");
+      const subEl = document.getElementById("strategicSubKategori");
       const jenisEl = document.getElementById("strategicJenis");
       const namaEl = document.getElementById("strategicNama");
       if (!katEl || !jenisEl) return;
-      const meta = STRATEGIC_META[katEl.value] || STRATEGIC_META.obvit;
-      if (namaEl && meta.placeholderNama) namaEl.placeholder = meta.placeholderNama;
-      const opts = meta.facilities || [];
-      jenisEl.innerHTML = `<option value="" disabled>Pilih jenis fasilitas</option>`
+      const kat = katEl.value || "obvit";
+      const sub = subEl ? subEl.value : "";
+      const meta = STRATEGIC_META[kat] || STRATEGIC_META.obvit;
+      const opts = strategicAllFacilities(kat, sub);
+      jenisEl.innerHTML = `<option value="" disabled>Pilih jenis fasilitas (satuan)</option>`
         + opts.map((opt) => `<option value="${esc(opt)}">${esc(opt)}</option>`).join("");
       if (selectedJenis && opts.includes(selectedJenis)) {
         jenisEl.value = selectedJenis;
       } else if (selectedJenis) {
         jenisEl.insertAdjacentHTML("beforeend", `<option value="${esc(selectedJenis)}">${esc(selectedJenis)}</option>`);
         jenisEl.value = selectedJenis;
+      } else if (opts.length) {
+        jenisEl.value = opts[0];
       } else {
         jenisEl.selectedIndex = 0;
+      }
+      if (namaEl) {
+        const fMeta = strategicFacilityMeta(jenisEl.value, kat);
+        namaEl.placeholder = fMeta.placeholder || meta.placeholderNama || "";
       }
     }
 
@@ -153,7 +289,7 @@
       const fresh = [...(files || [])].slice(0, Math.max(0, 3 - kept.length));
       if (!kept.length && !fresh.length) return;
       wrap.classList.remove("hidden");
-      const html = kept.map((p) => `<div class="relative overflow-hidden rounded-lg ring-1 ring-slate-200"><img src="${esc(p.url)}" alt="" class="h-20 w-full object-cover"><span class="absolute bottom-1 left-1 rounded bg-slate-900/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">Tersimpan</span></div>`)
+      const html = kept.map((p) => `<div class="relative overflow-hidden rounded-lg ring-1 ring-slate-200"><img src="${esc(p.url)}" alt="" class="h-20 w-full object-cover"><span class="absolute bottom-1 left-1 rounded bg-slate-900/75 px-1.5 py-0.5 text-[10px] font-semibold text-white">Tersimpan</span><button type="button" data-st-remove-keep="${esc(p.url)}" class="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-slate-900/75 text-[10px] text-white hover:bg-red-600" title="Hapus foto tersimpan"><i class="fa-solid fa-xmark"></i></button></div>`)
         .concat(fresh.map((file) => `<img src="${URL.createObjectURL(file)}" alt="" class="h-20 w-full rounded-lg object-cover ring-1 ring-slate-200">`));
       wrap.innerHTML = html.join("");
     }
@@ -166,12 +302,14 @@
       strategicKeepUrls = [];
       const heading = document.getElementById("strategicFormHeading");
       if (heading) heading.textContent = "Tambah Objek Strategis";
+      const subEl = document.getElementById("strategicFormSub");
+      if (subEl) subEl.textContent = "Data wilayah dan petugas otomatis terisi dari akun sesi yang aktif.";
       const submitBtn = document.getElementById("strategicSubmitBtn");
       if (submitBtn) submitBtn.textContent = "Simpan Objek";
       const katEl = document.getElementById("strategicKategori");
       const defaultKat = STRATEGIC_META[presetKategori] ? presetKategori : (STRATEGIC_META[strategicFilterState.kategori] ? strategicFilterState.kategori : "obvit");
       if (katEl) katEl.value = defaultKat;
-      syncStrategicJenisOptions("");
+      syncStrategicSubKategoriOptions("", "");
       const dateEl = document.getElementById("strategicDate");
       if (dateEl && typeof surveyTodayYmd === "function") {
         dateEl.max = surveyTodayYmd();
@@ -191,17 +329,24 @@
     }
 
     function openStrategicForm(row) {
-      if (!session || session.role !== "Operator") return;
+      if (!session || !isOperatorRole(session)) return;
+      if (row && row.id && typeof canEditSurveyRow === "function" && !canEditSurveyRow(row)) return;
       const done = document.getElementById("strategicDone");
       if (done) done.classList.add("hidden");
       if (row && row.id) {
         resetStrategicForm(row.kategori);
         document.getElementById("strategicEditId").value = String(row.id);
         document.getElementById("strategicFormHeading").textContent = "Ubah Objek Strategis";
+        const subEl = document.getElementById("strategicFormSub");
+        if (subEl) subEl.textContent = "Mengedit objek ID #" + row.id + " · Inputer awal: " + (row.officer || "—");
         document.getElementById("strategicSubmitBtn").textContent = "Simpan Perubahan";
         document.getElementById("strategicKategori").value = row.kategori || "obvit";
-        syncStrategicJenisOptions(row.jenisFasilitas || "");
-        document.getElementById("strategicDate").value = row.tanggalData || (typeof surveyTodayYmd === "function" ? surveyTodayYmd() : "");
+        syncStrategicSubKategoriOptions(row.subKategori || "", row.jenisFasilitas || "");
+        const stDateEl = document.getElementById("strategicDate");
+        if (stDateEl) {
+          if (row.tanggalData && stDateEl.min && row.tanggalData < stDateEl.min) stDateEl.min = row.tanggalData;
+          stDateEl.value = row.tanggalData || (typeof surveyTodayYmd === "function" ? surveyTodayYmd() : "");
+        }
         document.getElementById("strategicNama").value = row.namaObjek || "";
         document.getElementById("strategicStatusPantau").value = row.statusPantau || "Aktif Normal";
         document.getElementById("strategicJam").value = row.jamOperasional || "";
@@ -231,14 +376,19 @@
 
     function strategicMatchesFilter(row) {
       if (strategicFilterState.kategori !== "all" && row.kategori !== strategicFilterState.kategori) return false;
+      const rowSub = strategicInferSubKategori(row.kategori, row.subKategori, row.jenisFasilitas);
+      if (strategicFilterState.subKategori !== "all" && rowSub !== strategicFilterState.subKategori) return false;
+      if (strategicFilterState.jenis !== "all" && String(row.jenisFasilitas || "").trim() !== strategicFilterState.jenis) return false;
       if (strategicFilterState.polda !== "all" && surveyRowPoldaName(row) !== strategicFilterState.polda) return false;
       if (strategicFilterState.polres !== "all" && surveyRowPolresName(row) !== strategicFilterState.polres) return false;
       if (strategicFilterState.status !== "all" && (row.statusPantau || "") !== strategicFilterState.status) return false;
+      if (strategicFilterState.date && strategicRowYmd(row) !== strategicFilterState.date) return false;
       const q = (strategicFilterState.search || "").trim().toLowerCase();
       if (q) {
         const meta = STRATEGIC_META[row.kategori] || STRATEGIC_META.obvit;
         const hay = [
           meta.label,
+          rowSub,
           row.namaObjek,
           row.jenisFasilitas,
           row.road,
@@ -257,28 +407,40 @@
     function strategicHasActiveFilter() {
       return Boolean(
         strategicFilterState.kategori !== "all"
+        || strategicFilterState.subKategori !== "all"
+        || strategicFilterState.jenis !== "all"
         || (strategicFilterState.search || "").trim()
         || strategicFilterState.polda !== "all"
         || strategicFilterState.polres !== "all"
         || strategicFilterState.status !== "all"
+        || strategicFilterState.date
       );
     }
 
     function resetStrategicFilters() {
       strategicFilterState.kategori = "all";
+      strategicFilterState.subKategori = "all";
+      strategicFilterState.jenis = "all";
       strategicFilterState.search = "";
       strategicFilterState.polda = "all";
       strategicFilterState.polres = "all";
       strategicFilterState.status = "all";
+      strategicFilterState.date = "";
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       setVal("strategicFilterSearch", "");
+      setVal("strategicFilterKategori", "all");
+      setVal("strategicFilterSubKat", "all");
+      setVal("strategicFilterJenis", "all");
       setVal("strategicFilterPolda", "all");
       setVal("strategicFilterPolres", "all");
       setVal("strategicFilterStatus", "all");
+      setVal("strategicFilterDate", "");
       syncStrategicTabStyles();
     }
 
     function syncStrategicTabStyles() {
+      const katEl = document.getElementById("strategicFilterKategori");
+      if (katEl) katEl.value = strategicFilterState.kategori || "all";
       document.querySelectorAll("#strategicCatTabs [data-st-tab]").forEach((btn) => {
         const active = btn.getAttribute("data-st-tab") === strategicFilterState.kategori;
         btn.classList.toggle("ring-2", active);
@@ -293,6 +455,8 @@
       const polresWrap = document.getElementById("strategicFilterPolresWrap");
       const poldaSel = document.getElementById("strategicFilterPolda");
       const polresSel = document.getElementById("strategicFilterPolres");
+      const subSel = document.getElementById("strategicFilterSubKat");
+      const jenisSel = document.getElementById("strategicFilterJenis");
       const showPolda = mode === "exec1";
       const showPolres = mode === "exec1" || mode === "exec2";
       if (poldaWrap) poldaWrap.classList.toggle("hidden", !showPolda);
@@ -315,6 +479,35 @@
       } else {
         strategicFilterState.polres = "all";
       }
+      const katFilter = strategicFilterState.kategori !== "all" ? strategicFilterState.kategori : "";
+      if (subSel) {
+        const subSet = new Set(strategicAllSubCategories(katFilter));
+        (scopedRows || []).forEach((r) => {
+          if (katFilter && r.kategori !== katFilter) return;
+          const s = strategicInferSubKategori(r.kategori, r.subKategori, r.jenisFasilitas);
+          if (s) subSet.add(s);
+        });
+        const subOpts = [...subSet];
+        const curSub = strategicFilterState.subKategori;
+        subSel.innerHTML = `<option value="all">Semua Detail Kategori</option>` + subOpts.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+        subSel.value = subOpts.includes(curSub) ? curSub : "all";
+        strategicFilterState.subKategori = subSel.value;
+      }
+      if (jenisSel) {
+        const jfSet = new Set(strategicAllFacilities(katFilter, strategicFilterState.subKategori));
+        (scopedRows || []).forEach((r) => {
+          if (katFilter && r.kategori !== katFilter) return;
+          const rSub = strategicInferSubKategori(r.kategori, r.subKategori, r.jenisFasilitas);
+          if (strategicFilterState.subKategori !== "all" && rSub !== strategicFilterState.subKategori) return;
+          const jf = String(r.jenisFasilitas || "").trim();
+          if (jf) jfSet.add(jf);
+        });
+        const jfOpts = [...jfSet];
+        const curJf = strategicFilterState.jenis;
+        jenisSel.innerHTML = `<option value="all">Semua Jenis Fasilitas</option>` + jfOpts.map((j) => `<option value="${esc(j)}">${esc(j)}</option>`).join("");
+        jenisSel.value = jfOpts.includes(curJf) ? curJf : "all";
+        strategicFilterState.jenis = jenisSel.value;
+      }
     }
 
     function bindStrategicFilters() {
@@ -323,9 +516,18 @@
       document.querySelectorAll("#strategicCatTabs [data-st-tab]").forEach((btn) => {
         btn.addEventListener("click", () => {
           strategicFilterState.kategori = btn.getAttribute("data-st-tab") || "all";
+          strategicFilterState.subKategori = "all";
+          strategicFilterState.jenis = "all";
           syncStrategicTabStyles();
           renderStrategicTable();
         });
+      });
+      document.getElementById("strategicFacilityStrip")?.addEventListener("click", (event) => {
+        const pill = event.target.closest("[data-st-fac]");
+        if (!pill) return;
+        const fac = pill.getAttribute("data-st-fac") || "all";
+        strategicFilterState.jenis = (fac === "all" || strategicFilterState.jenis === fac) ? "all" : fac;
+        renderStrategicTable();
       });
       const onChange = (id, key, after) => {
         const el = document.getElementById(id);
@@ -338,6 +540,22 @@
         });
       };
       onChange("strategicFilterSearch", "search");
+      onChange("strategicFilterDate", "date");
+      onChange("strategicFilterKategori", "kategori", () => {
+        strategicFilterState.subKategori = "all";
+        strategicFilterState.jenis = "all";
+        const sSel = document.getElementById("strategicFilterSubKat");
+        const jSel = document.getElementById("strategicFilterJenis");
+        if (sSel) sSel.value = "all";
+        if (jSel) jSel.value = "all";
+        syncStrategicTabStyles();
+      });
+      onChange("strategicFilterSubKat", "subKategori", () => {
+        strategicFilterState.jenis = "all";
+        const jSel = document.getElementById("strategicFilterJenis");
+        if (jSel) jSel.value = "all";
+      });
+      onChange("strategicFilterJenis", "jenis");
       onChange("strategicFilterPolda", "polda", () => {
         strategicFilterState.polres = "all";
         const polresSel = document.getElementById("strategicFilterPolres");
@@ -369,12 +587,46 @@
       setCount("stTabCountWisata", countByCat.wisata);
       setCount("stTabCountIbadah", countByCat.ibadah);
 
+      const stripEl = document.getElementById("strategicFacilityStrip");
+      const baseForStrip = scopedRows.filter((r) => {
+        if (strategicFilterState.kategori !== "all" && r.kategori !== strategicFilterState.kategori) return false;
+        const rowSub = strategicInferSubKategori(r.kategori, r.subKategori, r.jenisFasilitas);
+        if (strategicFilterState.subKategori !== "all" && rowSub !== strategicFilterState.subKategori) return false;
+        if (strategicFilterState.polda !== "all" && surveyRowPoldaName(r) !== strategicFilterState.polda) return false;
+        if (strategicFilterState.polres !== "all" && surveyRowPolresName(r) !== strategicFilterState.polres) return false;
+        return true;
+      });
+      if (stripEl) {
+        const facCounts = new Map();
+        baseForStrip.forEach((r) => {
+          const jf = String(r.jenisFasilitas || "").trim();
+          if (!jf) return;
+          if (!facCounts.has(jf)) facCounts.set(jf, { count: 0, kategori: r.kategori || "obvit" });
+          facCounts.get(jf).count += 1;
+        });
+        const sortedFac = [...facCounts.entries()].sort((a, b) => b[1].count - a[1].count);
+        if (sortedFac.length) {
+          stripEl.classList.remove("hidden");
+          const allAct = strategicFilterState.jenis === "all";
+          stripEl.innerHTML = `<span class="mr-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Satuan Fasilitas:</span>`
+            + `<button type="button" data-st-fac="all" class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${allAct ? "border-brand-blue bg-brand-blue text-white" : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"}">Semua (${baseForStrip.length})</button>`
+            + sortedFac.map(([jf, info]) => {
+              const fm = strategicFacilityMeta(jf, info.kategori);
+              const on = strategicFilterState.jenis === jf;
+              return `<button type="button" data-st-fac="${esc(jf)}" class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${on ? "border-brand-blue bg-[#eef4ff] text-brand-blue ring-1 ring-brand-blue/30" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"}"><i class="fa-solid ${fm.icon} text-[10px]" style="color:${(STRATEGIC_META[info.kategori] || STRATEGIC_META.obvit).color}"></i>${esc(jf)} <span class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-slate-600">${info.count}</span></button>`;
+            }).join("");
+        } else {
+          stripEl.classList.add("hidden");
+          stripEl.innerHTML = "";
+        }
+      }
+
       const rows = scopedRows.filter(strategicMatchesFilter);
       const mode = surveyRoleMode();
       const cols = mode === "exec1"
-        ? ["polda", "polres", "kategori", "nama", "lokasi", "kapasitas", "status", "action"]
+        ? ["polda", "polres", "kategori", "nama", "lokasi", "kapasitas", "status", "petugas", "action"]
         : mode === "exec2"
-          ? ["polres", "kategori", "nama", "lokasi", "kapasitas", "status", "action"]
+          ? ["polres", "kategori", "nama", "lokasi", "kapasitas", "status", "petugas", "action"]
           : ["kategori", "nama", "lokasi", "kapasitas", "status", "petugas", "action"];
       const colLabels = {
         polda: "Polda",
@@ -384,12 +636,12 @@
         lokasi: "Lokasi / Jalan",
         kapasitas: "Kapasitas & Jam",
         status: "Status Pantau",
-        petugas: "Petugas",
+        petugas: "Petugas / Log",
         action: "Action"
       };
 
-      const isOperator = !!(session && session.role === "Operator");
-      const canDelete = !!(session && (session.role === "Operator" || session.role === "Admin"));
+      const isOperator = isOperatorRole(session);
+      const canEdit = isOperator;
       const head = document.getElementById("strategicTableHead");
       const empty = document.getElementById("strategicEmpty");
       const emptyTitle = document.getElementById("strategicEmptyTitle");
@@ -415,10 +667,10 @@
       count.textContent = total
         ? (filtered
           ? total + " dari " + scopedRows.length + " objek sesuai filter"
-          : total + " objek strategis" + (isOperator ? " Anda" : scoped ? " pada cakupan akun ini" : ""))
+          : total + " objek strategis" + (scoped ? " pada cakupan akun ini" : ""))
         : (filtered
           ? "Tidak ada objek yang cocok dengan filter."
-          : (isOperator ? "Belum ada objek strategis yang Anda input." : "Belum ada objek strategis pada cakupan wilayah ini."));
+          : "Belum ada objek strategis pada cakupan wilayah ini.");
       tally.innerHTML = total
         ? [
             `<span class="rounded-full bg-amber-100 px-2.5 py-1 text-amber-800">Obvit ${rows.filter((r) => r.kategori === "obvit").length}</span>`,
@@ -439,6 +691,8 @@
 
       body.innerHTML = rows.map((row) => {
         const meta = STRATEGIC_META[row.kategori] || STRATEGIC_META.obvit;
+        const subKat = strategicInferSubKategori(row.kategori, row.subKategori, row.jenisFasilitas);
+        const fMeta = strategicFacilityMeta(row.jenisFasilitas, row.kategori);
         const stStyle = STRATEGIC_STATUS_STYLE[row.statusPantau] || "bg-slate-100 text-slate-700";
         const capParts = [];
         if (row.kapasitasOrang != null) capParts.push(Number(row.kapasitasOrang).toLocaleString("id-ID") + " org");
@@ -446,10 +700,13 @@
         const cellHtml = {
           polda: `<td class="whitespace-nowrap px-4 py-3 font-medium text-[#0b1f4a]">${esc(surveyRowPoldaName(row))}</td>`,
           polres: `<td class="whitespace-nowrap px-4 py-3 font-medium text-[#0b1f4a]">${esc(surveyRowPolresName(row))}</td>`,
-          kategori: `<td class="whitespace-nowrap px-4 py-3"><span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${meta.badgeClass}"><i class="fa-solid ${meta.icon} text-[10px]"></i> ${esc(meta.short)}</span></td>`,
+          kategori: `<td class="whitespace-nowrap px-4 py-3">
+            <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${meta.badgeClass}"><i class="fa-solid ${meta.icon} text-[10px]"></i> ${esc(meta.short)}</span>
+            <p class="mt-1 text-[11px] font-medium text-slate-500">${esc(subKat)}</p>
+          </td>`,
           nama: `<td class="px-4 py-3">
             <p class="font-semibold text-[#0b1f4a]">${esc(row.namaObjek || "—")}</p>
-            <p class="text-xs text-slate-500">${esc(row.jenisFasilitas || "—")}</p>
+            <span class="mt-1 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700"><i class="fa-solid ${fMeta.icon} text-[10px]" style="color:${meta.color}"></i> ${esc(row.jenisFasilitas || "—")}</span>
           </td>`,
           lokasi: `<td class="px-4 py-3">
             <p class="max-w-[14rem] font-medium text-[#0b1f4a]">${esc(row.road || "—")}</p>
@@ -465,12 +722,17 @@
           petugas: `<td class="px-4 py-3">
             <p class="font-medium text-[#0b1f4a]">${esc(row.officer || "—")}</p>
             <p class="text-xs text-slate-500">${esc(surveyKegiatanShort(row.tanggalData) || surveyWhen(row.at).day)}</p>
+            ${row.updatedByName ? `<p class="mt-0.5 text-[11px] font-medium text-amber-700"><i class="fa-solid fa-pen-nib mr-1 text-[9px]"></i>Update: ${esc(row.updatedByName)}</p>` : ""}
           </td>`,
-          action: `<td class="whitespace-nowrap px-4 py-3 text-right">
+          action: (() => {
+            const canEditRow = typeof canEditSurveyRow === "function" ? canEditSurveyRow(row) : canEdit;
+            const canDeleteRow = Boolean(session && (session.role === "Admin" || (isOperator && (!row.userId || row.userId === session.id))));
+            return `<td class="whitespace-nowrap px-4 py-3 text-right">
             <button type="button" data-st-open="${row.id}" class="inline-flex items-center gap-1 rounded-lg bg-[#eef4ff] px-2.5 py-1 text-xs font-semibold text-brand-blue transition hover:bg-[#dce8ff]"><i class="fa-regular fa-file-lines text-[11px]"></i> Detail</button>
-            ${isOperator ? `<button type="button" data-st-edit="${row.id}" class="ml-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-100">Ubah</button>` : ""}
-            ${canDelete ? `<button type="button" data-st-del="${row.id}" class="ml-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 transition hover:bg-red-50 hover:text-red-600">Hapus</button>` : ""}
-          </td>`
+            ${canEditRow ? `<button type="button" data-st-edit="${row.id}" class="ml-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">Ubah</button>` : ""}
+            ${canDeleteRow ? `<button type="button" data-st-del="${row.id}" class="ml-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 transition hover:bg-red-50 hover:text-red-600">Hapus</button>` : ""}
+          </td>`;
+          })()
         };
         return `<tr class="border-b border-[#eef3f8] align-top hover:bg-slate-50/80">${cols.map((c) => cellHtml[c]).join("")}</tr>`;
       }).join("");
@@ -498,16 +760,18 @@
       const when = surveyWhen(row.at);
       const set = (elId, val) => { const el = document.getElementById(elId); if (el) el.textContent = val || "—"; };
 
+      const subKat = strategicInferSubKategori(row.kategori, row.subKategori, row.jenisFasilitas);
       set("stdKicker", meta.label);
       set("stdHeaderTitle", row.namaObjek || meta.label);
-      set("stdHeaderMeta", "ID #" + row.id + " · Diinput " + when.day + " · " + when.time);
+      set("stdHeaderMeta", "ID #" + row.id + " · " + (row.jenisFasilitas || subKat) + " · Diinput " + when.day + " · " + when.time);
       const badge = document.getElementById("stdHeaderBadge");
       if (badge) {
         badge.className = "rounded-full px-2.5 py-1 text-[11px] font-extrabold " + meta.badgeClass;
-        badge.textContent = meta.short;
+        badge.textContent = row.jenisFasilitas || meta.short;
       }
 
       set("stdKategori", meta.label);
+      set("stdSubKategori", subKat || "—");
       set("stdJenis", row.jenisFasilitas || "—");
       const stEl = document.getElementById("stdStatusPantau");
       if (stEl) {
@@ -516,7 +780,8 @@
       }
       set("stdPolda", surveyRowPoldaName(row));
       set("stdPolres", surveyRowPolresName(row));
-      set("stdPetugas", row.officer || "—");
+      set("stdPetugas", (row.officer || "—") + " · " + when.day + " " + when.time);
+      set("stdUpdater", row.updatedByName ? (row.updatedByName + (row.updatedAt && typeof formatAuditStamp === "function" ? " · " + formatAuditStamp(row.updatedAt) : "")) : "Belum pernah diubah");
       set("stdTanggal", surveyKegiatanLabel(row.tanggalData) || (when.day + " · " + when.time));
       set("stdJam", row.jamOperasional || "—");
       set("stdKapasitasOrang", row.kapasitasOrang != null ? Number(row.kapasitasOrang).toLocaleString("id-ID") + " orang" : "—");
@@ -536,6 +801,10 @@
 
       const mapBtn = document.getElementById("stdShowOnMapBtn");
       if (mapBtn) mapBtn.classList.toggle("hidden", !parseSurveyCoord(row.coord));
+      const auditBox = document.getElementById("stdAuditLogs");
+      if (auditBox && typeof renderAuditLogList === "function") auditBox.innerHTML = renderAuditLogList(row);
+      const editBtn = document.getElementById("stdEditBtn");
+      if (editBtn) editBtn.classList.toggle("hidden", !(typeof canEditSurveyRow === "function" ? canEditSurveyRow(row) : isOperatorRole(session)));
 
       modal.classList.remove("hidden-section");
     }
@@ -565,6 +834,8 @@
           map.flyTo({ center: [parsed.lng, parsed.lat], zoom: 14, offset: [0, 145], duration: 900, essential: true });
           if (typeof openPoint === "function") {
             setTimeout(() => {
+              const subKat = strategicInferSubKategori(row.kategori, row.subKategori, row.jenisFasilitas);
+              const fMeta = strategicFacilityMeta(row.jenisFasilitas, row.kategori);
               openPoint({
                 id: "ST-" + row.id,
                 gisKind: meta.gisKind,
@@ -574,7 +845,14 @@
                 lat: parsed.lat,
                 lng: parsed.lng,
                 title: row.namaObjek || meta.label,
-                desc: [row.jenisFasilitas, row.road, row.detail].filter(Boolean).join(" — "),
+                subKategori: subKat,
+                jenisFasilitas: row.jenisFasilitas || "",
+                facilityKind: fMeta.key,
+                facilityIcon: fMeta.icon,
+                desc: [subKat, row.jenisFasilitas, row.road, row.detail].filter(Boolean).join(" — "),
+                tanggal: row.tanggalData || "",
+                nama_jalan: row.road || "",
+                status: row.statusPantau || "Aktif Normal",
                 jam: row.jamOperasional || row.statusPantau || "Data Operator",
                 photo: (row.photos && row.photos[0] && row.photos[0].url) || undefined
               }, null);
@@ -588,8 +866,25 @@
     window.closeStrategicDetail = closeStrategicDetail;
     window.focusStrategicObjectOnMap = focusStrategicObjectOnMap;
     window.openStrategicForm = openStrategicForm;
+    window.openStrategicCategory = (kat, subKat, jenis) => {
+      if (typeof switchOperatorView === "function") switchOperatorView("viewStrategic");
+      strategicFilterState.kategori = (kat && STRATEGIC_META[kat]) ? kat : "all";
+      strategicFilterState.subKategori = subKat || "all";
+      strategicFilterState.jenis = jenis || "all";
+      syncStrategicTabStyles();
+      renderStrategicTable();
+    };
 
-    document.getElementById("strategicKategori")?.addEventListener("change", () => syncStrategicJenisOptions(""));
+    document.getElementById("strategicKategori")?.addEventListener("change", () => syncStrategicSubKategoriOptions("", ""));
+    document.getElementById("strategicSubKategori")?.addEventListener("change", () => syncStrategicJenisOptions(""));
+    document.getElementById("strategicJenis")?.addEventListener("change", () => {
+      const katEl = document.getElementById("strategicKategori");
+      const jenisEl = document.getElementById("strategicJenis");
+      const namaEl = document.getElementById("strategicNama");
+      if (namaEl && jenisEl) {
+        namaEl.placeholder = strategicFacilityMeta(jenisEl.value, katEl ? katEl.value : "obvit").placeholder || "";
+      }
+    });
     document.getElementById("strategicAddBtn")?.addEventListener("click", () => openStrategicForm());
     document.getElementById("strategicAddEmpty")?.addEventListener("click", () => openStrategicForm());
     document.querySelectorAll("[data-close-strategic-form]").forEach((el) => el.addEventListener("click", () => closeStrategicForm()));
@@ -677,6 +972,7 @@
       }
       const payload = {
         kategori: document.getElementById("strategicKategori").value,
+        subKategori: (document.getElementById("strategicSubKategori") || {}).value || "",
         tanggalData: document.getElementById("strategicDate").value,
         jenisFasilitas: document.getElementById("strategicJenis").value,
         namaObjek: document.getElementById("strategicNama").value.trim(),
@@ -747,7 +1043,7 @@
       if (delBtn) {
         const id = Number(delBtn.dataset.stDel);
         const row = strategicObjects.find((item) => Number(item.id) === id);
-        if (session && session.role === "Operator" && row && row.userId && row.userId !== session.id) return;
+        if (session && isOperatorRole(session) && row && row.userId && row.userId !== session.id) return;
         fetch("/api/strategic-objects/" + id, { method: "DELETE" }).then((response) => {
           if (!response.ok) return;
           strategicObjects = strategicObjects.filter((item) => Number(item.id) !== id);
@@ -757,12 +1053,28 @@
       }
     });
 
+    document.getElementById("strategicPhotoPreview")?.addEventListener("click", (event) => {
+      const rmBtn = event.target.closest("[data-st-remove-keep]");
+      if (!rmBtn) return;
+      const url = rmBtn.getAttribute("data-st-remove-keep");
+      strategicKeepUrls = strategicKeepUrls.filter((u) => u !== url);
+      const photoInput = document.getElementById("strategicPhoto");
+      paintStrategicPhotoPreview(photoInput ? photoInput.files : null, strategicKeepUrls.map((u) => ({ url })));
+    });
+
     document.getElementById("strategicDetailModal")?.addEventListener("click", (event) => {
       const photo = event.target.closest("[data-survey-photo]");
       if (photo) openSurveyPhoto(photo.dataset.surveyPhoto, photo.dataset.surveyPhotoName || "");
     });
     document.getElementById("stdShowOnMapBtn")?.addEventListener("click", () => {
       if (strategicDetailActiveId != null) focusStrategicObjectOnMap(strategicDetailActiveId);
+    });
+    document.getElementById("stdEditBtn")?.addEventListener("click", () => {
+      if (strategicDetailActiveId == null) return;
+      const row = strategicObjects.find((item) => Number(item.id) === Number(strategicDetailActiveId));
+      if (!row) return;
+      closeStrategicDetail();
+      openStrategicForm(row);
     });
     document.getElementById("stdPrintBtn")?.addEventListener("click", () => {
       const body = document.getElementById("stdPortraitBody");

@@ -853,6 +853,11 @@
         });
         return names;
       }
+      if (typeof realPoldaAreaMap === "function") {
+        const real = realPoldaAreaMap();
+        const pk = typeof realPoldaKeyShared === "function" ? realPoldaKeyShared(polda) : polda;
+        if (real && Array.isArray(real[pk]) && real[pk].length) return real[pk].slice();
+      }
       if (polda === "Jakarta Raya") return METRO_KOTA.slice();
       const fromMaster = (masterCatalog.kota || [])
         .filter((row) => row.status !== "Nonaktif" && poldaKey(row.provinsi) === polda)
@@ -867,6 +872,8 @@
       const live = livePoldaList();
       if (!force && select.dataset.ready === "1" && !live.length) return;
       const current = select.value || "all";
+      const realMap = typeof realPoldaAreaMap === "function" ? realPoldaAreaMap() : {};
+      const realKeys = Object.keys(realMap);
       const names = live.length
         ? live.map((row) => ({ value: row.key, label: row.name }))
         : (safeGeo
@@ -874,10 +881,12 @@
             value: name,
             label: name === "Jakarta Raya" ? "Polda Metro Jaya" : "Polda " + name
           }))
-          : SAFE_POLDA.map((row) => ({
-            value: row.provinces[0],
-            label: row.name
-          })));
+          : (realKeys.length
+            ? realKeys.map((key) => ({ value: key, label: displayPoldaName(key) }))
+            : SAFE_POLDA.map((row) => ({
+              value: row.provinces[0],
+              label: row.name
+            }))));
       if (!names.length) return;
       [...select.options].forEach((option) => {
         if (option.value !== "all") option.remove();
@@ -1617,18 +1626,19 @@
     document.getElementById("surveyPhoto").addEventListener("change", () => {
       const input = document.getElementById("surveyPhoto");
       const note = document.getElementById("surveyFiles");
+      const keptCount = Array.isArray(typeof surveyKeepUrls !== "undefined" ? surveyKeepUrls : null) ? surveyKeepUrls.length : 0;
       note.classList.remove("hidden");
-      if (input.files.length > 3) {
+      if (keptCount + input.files.length > 3) {
         note.className = "mt-3 text-sm text-red-600";
-        note.textContent = "Paling banyak 3 foto. Pilihan tadi dibatalkan.";
+        note.textContent = "Maksimal 3 foto dokumentasi. Pilihan baru dibatalkan.";
         input.value = "";
-        clearSurveyPhotoPreview();
+        paintSurveyPhotoPreview(null, keptCount ? surveyKeepUrls.map((u) => ({ url: u })) : null);
         refreshSurveyFormPaint();
         return;
       }
-      paintSurveyPhotoPreview(input.files);
+      paintSurveyPhotoPreview(input.files, keptCount ? surveyKeepUrls.map((u) => ({ url: u })) : null);
       note.className = "mt-3 text-sm text-emerald-700";
-      note.textContent = input.files.length ? input.files.length + " foto dipilih." : "";
+      note.textContent = input.files.length ? input.files.length + " foto baru dipilih." : "";
       if (!input.files.length) note.classList.add("hidden");
       refreshSurveyFormPaint();
     });
@@ -1647,9 +1657,13 @@
     });
     document.getElementById("surveyForm").addEventListener("submit", async (event) => {
       event.preventDefault();
+      const editId = (document.getElementById("surveyEditId")?.value || "").trim();
       const photos = document.getElementById("surveyPhoto");
       const note = document.getElementById("surveyFiles");
-      if (!photos.files.length || photos.files.length > 3) {
+      const kept = Array.isArray(typeof surveyKeepUrls !== "undefined" ? surveyKeepUrls : null) ? surveyKeepUrls : [];
+      const newCount = photos && photos.files ? photos.files.length : 0;
+      const totalSelected = (editId ? kept.length : 0) + newCount;
+      if (totalSelected < 1 || totalSelected > 3) {
         note.className = "mt-3 text-sm text-red-600";
         note.classList.remove("hidden");
         note.textContent = "Lampirkan 1 sampai 3 foto.";
@@ -1664,45 +1678,53 @@
       const cause = document.getElementById("surveyCause").value;
       const other = document.getElementById("surveyOther").value.trim();
       let saved;
-      setSurveyFormBusy(true, "Menyiapkan foto...");
+      setSurveyFormBusy(true, newCount ? "Menyiapkan foto..." : "Menyimpan perubahan...");
       try {
-        const encoded = await Promise.all([...photos.files].map(readPhoto));
-        setSurveyFormBusy(true, "Menyimpan laporan...");
-        const response = await fetch("/api/reports", {
-          method: "POST",
+        const encoded = newCount ? await Promise.all([...photos.files].map(readPhoto)) : [];
+        setSurveyFormBusy(true, editId ? "Menyimpan perubahan laporan..." : "Menyimpan laporan...");
+        const bodyObj = {
+          officer: session ? session.name : "",
+          userId: session ? session.id : "",
+          polda: document.getElementById("surveyPolda").value,
+          polres: document.getElementById("surveyPolres").value,
+          poldaKey: session ? (session.polda || poldaKey(session.provinsi) || "") : "",
+          kota: session && session.kota ? session.kota : "",
+          giat: document.getElementById("surveyGiat").value,
+          kegiatanDate: document.getElementById("surveyGiatDate").value,
+          tingkat: document.getElementById("surveyTingkat").value,
+          rawan: document.getElementById("surveyRawan").value,
+          faktor: document.getElementById("surveyFaktor").value,
+          penyebab: cause === "Lainnya" ? other : cause,
+          road: document.getElementById("surveyRoad").value.trim(),
+          coord: document.getElementById("surveyCoord").value.trim(),
+          detail: document.getElementById("surveyDetail").value.trim(),
+          photos: encoded
+        };
+        if (editId) bodyObj.keepUrls = kept;
+        const response = await fetch(editId ? ("/api/reports/" + encodeURIComponent(editId)) : "/api/reports", {
+          method: editId ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            officer: session ? session.name : "",
-            userId: session ? session.id : "",
-            polda: document.getElementById("surveyPolda").value,
-            polres: document.getElementById("surveyPolres").value,
-            poldaKey: session ? (session.polda || poldaKey(session.provinsi) || "") : "",
-            kota: session && session.kota ? session.kota : "",
-            giat: document.getElementById("surveyGiat").value,
-            kegiatanDate: document.getElementById("surveyGiatDate").value,
-            tingkat: document.getElementById("surveyTingkat").value,
-            rawan: document.getElementById("surveyRawan").value,
-            faktor: document.getElementById("surveyFaktor").value,
-            penyebab: cause === "Lainnya" ? other : cause,
-            road: document.getElementById("surveyRoad").value.trim(),
-            coord: document.getElementById("surveyCoord").value.trim(),
-            detail: document.getElementById("surveyDetail").value.trim(),
-            photos: encoded
-          })
+          body: JSON.stringify(bodyObj)
         });
-        if (!response.ok) throw new Error("save");
-        saved = await response.json();
+        const respJson = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(respJson.error || "save");
+        saved = respJson;
       } catch (error) {
         setSurveyFormBusy(false);
         note.className = "mt-3 text-sm text-red-600";
         note.classList.remove("hidden");
-        note.textContent = "Laporan belum tersimpan. Coba lagi.";
+        note.textContent = (error && error.message && error.message !== "save") ? error.message : "Laporan belum tersimpan. Coba lagi.";
         return;
       }
-      surveyReports.unshift(saved);
+      if (editId) {
+        surveyReports = surveyReports.map((item) => Number(item.id) === Number(saved.id) ? saved : item);
+      } else {
+        surveyReports.unshift(saved);
+      }
       closeSurveyForm(true);
       resetSurveyForm();
       const done = document.getElementById("surveyDone");
+      done.textContent = editId ? "Perubahan data gangguan tersimpan." : "Laporan masuk ke tabel.";
       done.classList.remove("hidden");
       note.classList.add("hidden");
       paintSurvey();
@@ -1716,15 +1738,21 @@
         return;
       }
       const open = event.target.closest("[data-survey-open]");
+      const edit = event.target.closest("[data-survey-edit]");
       const del = event.target.closest("[data-survey-del]");
       if (open) {
         const id = Number(open.dataset.surveyOpen);
         if (typeof openSurveyDetail === "function") openSurveyDetail(id);
       }
+      if (edit) {
+        const id = Number(edit.dataset.surveyEdit);
+        const row = surveyReports.find((item) => Number(item.id) === id);
+        if (row && typeof openSurveyForm === "function") openSurveyForm(row);
+      }
       if (del) {
         const id = Number(del.dataset.surveyDel);
         const row = surveyReports.find((item) => item.id === id);
-        if (session && session.role === "Operator" && row && row.userId && row.userId !== session.id) return;
+        if (session && isOperatorRole(session) && row && row.userId && row.userId !== session.id) return;
         fetch("/api/reports/" + id, { method: "DELETE" }).then((response) => {
           if (!response.ok) return;
           surveyReports = surveyReports.filter((item) => item.id !== id);

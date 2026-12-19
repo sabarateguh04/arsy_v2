@@ -78,6 +78,7 @@
 
     let surveyPhotoBusy = false;
     let surveyPhotoBusyTimer = 0;
+    let surveyKeepUrls = [];
 
     function markSurveyPhotoBusy() {
       surveyPhotoBusy = true;
@@ -108,17 +109,17 @@
       wrap.classList.add("hidden");
     }
 
-    function paintSurveyPhotoPreview(files) {
+    function paintSurveyPhotoPreview(files, existingPhotos) {
       clearSurveyPhotoPreview();
       const wrap = document.getElementById("surveyPhotoPreview");
       if (!wrap) return;
-      const list = [...(files || [])].slice(0, 3);
-      if (!list.length) return;
+      const kept = Array.isArray(existingPhotos) ? existingPhotos : [];
+      const fresh = [...(files || [])].slice(0, Math.max(0, 3 - kept.length));
+      if (!kept.length && !fresh.length) return;
       wrap.classList.remove("hidden");
-      wrap.innerHTML = list.map((file) => {
-        const url = URL.createObjectURL(file);
-        return `<img src="${url}" alt="" class="h-20 w-full rounded-lg object-cover">`;
-      }).join("");
+      const keptHtml = kept.map((p) => `<div class="relative overflow-hidden rounded-lg ring-1 ring-slate-200"><img src="${esc(p.url)}" alt="" class="h-20 w-full object-cover"><span class="absolute bottom-1 left-1 rounded bg-slate-900/75 px-1.5 py-0.5 text-[10px] font-semibold text-white">Tersimpan</span><button type="button" data-survey-remove-keep="${esc(p.url)}" class="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-slate-900/75 text-[10px] text-white hover:bg-red-600" title="Hapus foto tersimpan"><i class="fa-solid fa-xmark"></i></button></div>`);
+      const freshHtml = fresh.map((file) => `<img src="${URL.createObjectURL(file)}" alt="" class="h-20 w-full rounded-lg object-cover ring-1 ring-slate-200">`);
+      wrap.innerHTML = keptHtml.concat(freshHtml).join("");
     }
 
     function refreshSurveyFormPaint() {
@@ -134,6 +135,15 @@
     function resetSurveyForm() {
       const form = document.getElementById("surveyForm");
       if (form) form.reset();
+      const editEl = document.getElementById("surveyEditId");
+      if (editEl) editEl.value = "";
+      surveyKeepUrls = [];
+      const heading = document.getElementById("surveyFormHeading");
+      if (heading) heading.textContent = "Tambah laporan";
+      const subEl = document.getElementById("surveyFormSub");
+      if (subEl) subEl.textContent = "Data sesi terisi dari akun yang sedang masuk.";
+      const submitBtn = document.getElementById("surveySubmitBtn");
+      if (submitBtn) submitBtn.textContent = "Simpan laporan";
       fillSurveyCause();
       syncSurveyGiatDate();
       clearSurveyPhotoPreview();
@@ -148,13 +158,69 @@
       fillSurveySession();
     }
 
-    function openSurveyForm() {
-      if (!session) return;
+    function openSurveyForm(row) {
+      if (!session || !isOperatorRole(session)) return;
+      if (row && row.id && !canEditSurveyRow(row)) return;
       const done = document.getElementById("surveyDone");
       if (done) done.classList.add("hidden");
       resetSurveyForm();
+      if (row && row.id) {
+        const editEl = document.getElementById("surveyEditId");
+        if (editEl) editEl.value = String(row.id);
+        const heading = document.getElementById("surveyFormHeading");
+        if (heading) heading.textContent = "Ubah Data Gangguan";
+        const subEl = document.getElementById("surveyFormSub");
+        if (subEl) subEl.textContent = "Mengedit laporan ID #" + row.id + " · Inputer awal: " + (row.officer || "—");
+        const submitBtn = document.getElementById("surveySubmitBtn");
+        if (submitBtn) submitBtn.textContent = "Simpan Perubahan";
+
+        const giatDateEl = document.getElementById("surveyGiatDate");
+        if (giatDateEl && row.kegiatanDate) {
+          if (!giatDateEl.min || row.kegiatanDate < giatDateEl.min) giatDateEl.min = row.kegiatanDate;
+          giatDateEl.value = row.kegiatanDate;
+        }
+        const setSelectVal = (id, val) => {
+          const el = document.getElementById(id);
+          if (!el || !val) return;
+          if (![...el.options].some((o) => o.value === val || o.text === val)) {
+            el.insertAdjacentHTML("beforeend", `<option value="${esc(val)}">${esc(val)}</option>`);
+          }
+          el.value = val;
+        };
+        setSelectVal("surveyGiat", row.giat || "");
+        const roadEl = document.getElementById("surveyRoad");
+        if (roadEl) roadEl.value = row.road || "";
+        setSelectVal("surveyRawan", row.rawan || "");
+        setSelectVal("surveyFaktor", row.faktor || "");
+        fillSurveyCause();
+        const causeEl = document.getElementById("surveyCause");
+        const otherWrap = document.getElementById("surveyOtherWrap");
+        const otherEl = document.getElementById("surveyOther");
+        if (causeEl && row.penyebab) {
+          if ([...causeEl.options].some((o) => o.value === row.penyebab || o.text === row.penyebab)) {
+            causeEl.value = row.penyebab;
+          } else if ([...causeEl.options].some((o) => o.value === "Lainnya" || o.text === "Lainnya")) {
+            causeEl.value = "Lainnya";
+            if (otherWrap) otherWrap.classList.remove("hidden");
+            if (otherEl) { otherEl.required = true; otherEl.value = row.penyebab; }
+          } else {
+            causeEl.disabled = false;
+            causeEl.insertAdjacentHTML("beforeend", `<option value="${esc(row.penyebab)}">${esc(row.penyebab)}</option>`);
+            causeEl.value = row.penyebab;
+          }
+        }
+        setSelectVal("surveyTingkat", row.tingkat || "");
+        const detailEl = document.getElementById("surveyDetail");
+        if (detailEl) detailEl.value = row.detail || "";
+        const coordEl = document.getElementById("surveyCoord");
+        if (coordEl) coordEl.value = row.coord || "";
+        const existing = Array.isArray(row.photos) ? row.photos : [];
+        surveyKeepUrls = existing.map((p) => p.url);
+        paintSurveyPhotoPreview(null, existing);
+      }
       document.getElementById("surveyFormModal").classList.remove("hidden-section");
     }
+    window.openSurveyForm = openSurveyForm;
 
     function closeSurveyForm(force) {
       if (surveyPhotoBusy && !force) return;
@@ -170,14 +236,16 @@
       search: "",
       polda: "all",
       polres: "all",
+      giat: "all",
       status: "all",
+      faktor: "all",
+      penyebab: "all",
       tingkat: "all",
       date: ""
     };
 
     function surveyRoleMode() {
       if (!session) return "operator";
-      if (session.role === "Operator") return "operator";
       if (session.role === "Admin" || roleLevel(session) === "nasional") return "exec1";
       if (roleLevel(session) === "provinsi") return "exec2";
       return "exec3";
@@ -275,14 +343,20 @@
       surveyFilterState.search = "";
       surveyFilterState.polda = "all";
       surveyFilterState.polres = "all";
+      surveyFilterState.giat = "all";
       surveyFilterState.status = "all";
+      surveyFilterState.faktor = "all";
+      surveyFilterState.penyebab = "all";
       surveyFilterState.tingkat = "all";
       surveyFilterState.date = "";
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       setVal("surveyFilterSearch", "");
       setVal("surveyFilterPolda", "all");
       setVal("surveyFilterPolres", "all");
+      setVal("surveyFilterGiat", "all");
       setVal("surveyFilterStatus", "all");
+      setVal("surveyFilterFaktor", "all");
+      setVal("surveyFilterPenyebab", "all");
       setVal("surveyFilterTingkat", "all");
       setVal("surveyFilterDate", "");
     }
@@ -318,6 +392,60 @@
       } else {
         surveyFilterState.polres = "all";
       }
+
+      const giatSel = document.getElementById("surveyFilterGiat");
+      if (giatSel) {
+        const giatSet = new Set(["Survei", "Inspeksi", "Supervisi"]);
+        (scopedRows || []).forEach((r) => { const g = String(r && r.giat || "").trim(); if (g) giatSet.add(g); });
+        const opts = Array.from(giatSet);
+        const cur = surveyFilterState.giat;
+        giatSel.innerHTML = `<option value="all">Semua Jenis Giat</option>` + opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+        giatSel.value = opts.includes(cur) ? cur : "all";
+        surveyFilterState.giat = giatSel.value;
+      }
+
+      const statusSel = document.getElementById("surveyFilterStatus");
+      if (statusSel) {
+        const statusSet = new Set(["Rawan Laka", "Rawan Perlambatan", "Rawan Langgar", "Rawan Tindak Pidana", "Rawan Bencana", "Black Spot", "Trouble Spot"]);
+        (scopedRows || []).forEach((r) => { const st = String(r && r.rawan || "").trim(); if (st) statusSet.add(st); });
+        const opts = Array.from(statusSet);
+        const cur = surveyFilterState.status;
+        statusSel.innerHTML = `<option value="all">Semua Status</option>` + opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+        statusSel.value = opts.includes(cur) ? cur : "all";
+        surveyFilterState.status = statusSel.value;
+      }
+
+      const faktorSel = document.getElementById("surveyFilterFaktor");
+      if (faktorSel) {
+        const faktorSet = new Set(Object.keys(SURVEY_CAUSES));
+        (scopedRows || []).forEach((r) => { const f = String(r && r.faktor || "").trim(); if (f) faktorSet.add(f); });
+        const opts = Array.from(faktorSet);
+        const cur = surveyFilterState.faktor;
+        faktorSel.innerHTML = `<option value="all">Semua Faktor</option>` + opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+        faktorSel.value = opts.includes(cur) ? cur : "all";
+        surveyFilterState.faktor = faktorSel.value;
+      }
+
+      const penyebabSel = document.getElementById("surveyFilterPenyebab");
+      if (penyebabSel) {
+        const activeFaktor = surveyFilterState.faktor;
+        const penyebabSet = new Set();
+        if (activeFaktor !== "all" && Array.isArray(SURVEY_CAUSES[activeFaktor])) {
+          SURVEY_CAUSES[activeFaktor].forEach((c) => { if (c && c !== "Lainnya") penyebabSet.add(c); });
+        } else if (activeFaktor === "all") {
+          Object.values(SURVEY_CAUSES).forEach((arr) => arr.forEach((c) => { if (c && c !== "Lainnya") penyebabSet.add(c); }));
+        }
+        (scopedRows || []).forEach((r) => {
+          if (activeFaktor !== "all" && String(r && r.faktor || "").trim() !== activeFaktor) return;
+          const p = String(r && r.penyebab || "").trim();
+          if (p) penyebabSet.add(p);
+        });
+        const opts = Array.from(penyebabSet).sort((a, b) => a.localeCompare(b, "id"));
+        const cur = surveyFilterState.penyebab;
+        penyebabSel.innerHTML = `<option value="all">Semua Penyebab</option>` + opts.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+        penyebabSel.value = opts.includes(cur) ? cur : "all";
+        surveyFilterState.penyebab = penyebabSel.value;
+      }
     }
 
     function bindSurveyFilters() {
@@ -340,7 +468,14 @@
         if (polresSel) polresSel.value = "all";
       });
       onChange("surveyFilterPolres", "polres");
+      onChange("surveyFilterGiat", "giat");
       onChange("surveyFilterStatus", "status");
+      onChange("surveyFilterFaktor", "faktor", () => {
+        surveyFilterState.penyebab = "all";
+        const penyebabSel = document.getElementById("surveyFilterPenyebab");
+        if (penyebabSel) penyebabSel.value = "all";
+      });
+      onChange("surveyFilterPenyebab", "penyebab");
       onChange("surveyFilterTingkat", "tingkat");
       onChange("surveyFilterDate", "date");
       const resetBtn = document.getElementById("surveyFilterReset");
@@ -359,7 +494,7 @@
         surveyLastUserId = session.id;
         resetSurveyFilters();
       }
-      const isOperator = session.role === "Operator";
+      const isOperator = isOperatorRole(session);
       const addBtn = document.getElementById("surveyAddBtn");
       const addEmpty = document.getElementById("surveyAddEmpty");
       if (addBtn) addBtn.classList.toggle("hidden", !isOperator);
@@ -372,6 +507,74 @@
     const surveyOpen = new Set();
     const SURVEY_BADGE = { PG: "survey-pg", AG: "survey-ag", GN: "survey-gn" };
     const SURVEY_LEVEL = { PG: "Potensi Gangguan", AG: "Ambang Gangguan", GN: "Gangguan Nyata" };
+
+    function formatAuditStamp(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) + " · "
+        + d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderAuditLogList(row) {
+      const logs = Array.isArray(row && row.auditLogs) && row.auditLogs.length
+        ? row.auditLogs
+        : [
+            ...(row && row.updatedByName ? [{
+              action: "update",
+              actorName: row.updatedByName,
+              actorRole: "",
+              summary: "Pembaruan data terakhir",
+              at: row.updatedAt || row.at
+            }] : []),
+            {
+              action: "create",
+              actorName: (row && row.officer) || "Inputer Awal",
+              actorRole: "",
+              summary: "Input data awal",
+              at: row && row.at
+            }
+          ];
+      const createLog = logs.find((l) => l.action === "create");
+      const updateLogs = logs.filter((l) => l.action === "update");
+      const latestUpdater = updateLogs[0] || (row && row.updatedByName ? { actorName: row.updatedByName, at: row.updatedAt } : null);
+      const inputerName = (createLog && createLog.actorName) || (row && row.officer) || "—";
+      const inputerTime = formatAuditStamp((createLog && createLog.at) || (row && row.at));
+      const updaterTime = latestUpdater ? formatAuditStamp(latestUpdater.at) : "";
+      const summaryCards = `<div class="mb-2 grid gap-2 sm:grid-cols-2">
+        <div class="sd-audit-summary-card rounded-lg border border-sky-200/80 bg-sky-50/75 px-2.5 py-2">
+          <p class="text-[10px] font-bold uppercase tracking-wide text-sky-700">Inputer Awal</p>
+          <p class="sd-audit-actor mt-0.5 truncate text-xs font-bold text-[#0b1f4a]">${esc(inputerName)}</p>
+          <p class="sd-audit-time text-[10px] tabular-nums text-slate-500">${esc(inputerTime || "—")}</p>
+        </div>
+        <div class="sd-audit-summary-card rounded-lg border border-amber-200/80 bg-amber-50/75 px-2.5 py-2">
+          <p class="text-[10px] font-bold uppercase tracking-wide text-amber-700">Updater Berikutnya</p>
+          <p class="sd-audit-actor mt-0.5 truncate text-xs font-bold text-[#0b1f4a]">${esc(latestUpdater && latestUpdater.actorName ? latestUpdater.actorName : "Belum pernah diubah")}</p>
+          <p class="sd-audit-time text-[10px] tabular-nums text-slate-500">${esc(latestUpdater ? ((updaterTime || "—") + (updateLogs.length > 1 ? " · " + updateLogs.length + "x update" : "")) : "Data masih orisinal")}</p>
+        </div>
+      </div>`;
+      const listHtml = logs.map((log, idx) => {
+        const isCreate = log.action === "create";
+        const badgeCls = isCreate ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800";
+        const updNum = updateLogs.length - idx;
+        const badgeTxt = isCreate ? "Inputer Awal" : ("Updater" + (updateLogs.length > 1 ? " #" + updNum : ""));
+        const stamp = formatAuditStamp(log.at);
+        const detailLine = log.summary || (isCreate ? "Input data awal" : ("Diperbarui atas input dari " + inputerName));
+        return `<div class="sd-audit-item flex items-start justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-2 text-xs">
+          <div class="min-w-0">
+            <p class="sd-audit-actor font-semibold text-[#0b1f4a]">
+              <span class="mr-1.5 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${badgeCls}">${badgeTxt}</span>
+              ${esc(log.actorName || "—")}${log.actorRole ? ` <span class="sd-audit-role font-normal text-slate-500">(${esc(log.actorRole)})</span>` : ""}
+            </p>
+            <p class="sd-audit-summary mt-0.5 text-[11px] text-slate-600">${esc(detailLine)}</p>
+          </div>
+          <span class="sd-audit-time shrink-0 text-[10px] tabular-nums text-slate-400">${esc(stamp)}</span>
+        </div>`;
+      }).join("");
+      return summaryCards + `<div class="space-y-1.5">${listHtml}</div>`;
+    }
+    window.renderAuditLogList = renderAuditLogList;
+    window.formatAuditStamp = formatAuditStamp;
 
     function surveyField(label, value) {
       return `<div class="border-b border-[#eef3f8] px-4 py-3 sm:border-r"><p class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">${label}</p><p class="mt-1 text-sm font-medium text-[#0b1f4a]">${esc(value || "—")}</p></div>`;
@@ -387,21 +590,40 @@
       </button>`;
     }
 
-    function surveyVisible(row) {
-      if (!session) return false;
-      if (session.role === "Admin" || roleLevel(session) === "nasional") return true;
-      if (session.role === "Operator") {
-        if (row.userId) return row.userId === session.id;
-        return row.officer === session.name && (!row.kota || row.kota === session.kota);
-      }
-      const key = sessionPoldaKey();
-      if (roleLevel(session) === "provinsi") {
-        if (key === "Jakarta Raya") return row.poldaKey === "Jakarta Raya" || METRO_KOTA.includes(row.kota);
-        return row.poldaKey === key;
-      }
-      if (row.kota === session.kota) return true;
-      return typeof normalizePolresKey === "function" && normalizePolresKey(row.kota) === normalizePolresKey(session.kota);
+    function surveyIsMetroCity(name) {
+      const n = typeof normPolresShared === "function" ? normPolresShared(name) : String(name || "").toUpperCase();
+      if (!n) return false;
+      return METRO_KOTA.some((c) => (typeof normPolresShared === "function" ? normPolresShared(c) : c.toUpperCase()) === n)
+        || n === "KAB. TANGERANG" || n === "TANGERANG" || n === "BEKASI" || n === "KAB. BEKASI";
     }
+
+    function surveyVisible(row) {
+      if (!session || !row) return false;
+      if (session.role === "Admin" || roleLevel(session) === "nasional") return true;
+      const key = poldaKey(sessionPoldaKey());
+      const rPolda = poldaKey(row.poldaKey || row.polda);
+      if (roleLevel(session) === "provinsi") {
+        if (!key) return false;
+        if (key === "Jakarta Raya") return rPolda === "Jakarta Raya" || surveyIsMetroCity(row.kota || row.polres);
+        return rPolda === key;
+      }
+      if (!session.kota) return false;
+      const normFn = typeof normPolresShared === "function" ? normPolresShared : normalizePolresKey;
+      const want = normFn(session.kota);
+      const cityMatch = (row.kota && (row.kota === session.kota || normFn(row.kota) === want))
+        || (row.polres && normFn(row.polres) === want);
+      if (!cityMatch) return false;
+      if (key && rPolda && key !== rPolda) {
+        if ((key === "Jakarta Raya" || rPolda === "Jakarta Raya") && surveyIsMetroCity(session.kota)) return true;
+        return false;
+      }
+      return true;
+    }
+
+    function canEditSurveyRow(row) {
+      return Boolean(session && isOperatorRole(session) && row && surveyVisible(row));
+    }
+    window.canEditSurveyRow = canEditSurveyRow;
 
     function surveyWhen(date) {
       const value = date instanceof Date ? date : new Date(date);
@@ -494,7 +716,10 @@
     function surveyMatchesFilter(row) {
       if (surveyFilterState.polda !== "all" && surveyRowPoldaName(row) !== surveyFilterState.polda) return false;
       if (surveyFilterState.polres !== "all" && surveyRowPolresName(row) !== surveyFilterState.polres) return false;
+      if (surveyFilterState.giat !== "all" && String(row.giat || "").trim() !== surveyFilterState.giat) return false;
       if (surveyFilterState.status !== "all" && (row.rawan || "") !== surveyFilterState.status) return false;
+      if (surveyFilterState.faktor !== "all" && String(row.faktor || "").trim() !== surveyFilterState.faktor) return false;
+      if (surveyFilterState.penyebab !== "all" && String(row.penyebab || "").trim() !== surveyFilterState.penyebab) return false;
       if (surveyFilterState.tingkat !== "all" && (row.tingkat || "") !== surveyFilterState.tingkat) return false;
       if (surveyFilterState.date && surveyRowYmd(row) !== surveyFilterState.date) return false;
       const q = (surveyFilterState.search || "").trim().toLowerCase();
@@ -503,6 +728,7 @@
           surveyRowPoldaName(row),
           surveyRowPolresName(row),
           row.officer,
+          row.updatedByName,
           row.road,
           row.penyebab,
           row.faktor,
@@ -521,7 +747,10 @@
         (surveyFilterState.search || "").trim()
         || surveyFilterState.polda !== "all"
         || surveyFilterState.polres !== "all"
+        || surveyFilterState.giat !== "all"
         || surveyFilterState.status !== "all"
+        || surveyFilterState.faktor !== "all"
+        || surveyFilterState.penyebab !== "all"
         || surveyFilterState.tingkat !== "all"
         || surveyFilterState.date
       );
@@ -533,8 +762,7 @@
       const rows = scopedRows.filter(surveyMatchesFilter);
       const mode = surveyRoleMode();
       const cols = surveyColumnsForMode(mode);
-      const isOperator = !!(session && session.role === "Operator");
-      const canDelete = !!(session && (session.role === "Operator" || session.role === "Admin"));
+      const isOperator = isOperatorRole(session);
 
       const head = document.getElementById("surveyTableHead");
       const empty = document.getElementById("surveyEmpty");
@@ -561,10 +789,10 @@
       count.textContent = total
         ? (filtered
           ? total + " dari " + scopedRows.length + " laporan sesuai filter"
-          : total + " laporan" + (isOperator ? " Anda" : scoped ? " pada cakupan akun ini" : ""))
+          : total + " laporan" + (scoped ? " pada cakupan akun ini" : ""))
         : (filtered
           ? "Tidak ada laporan yang cocok dengan filter."
-          : (isOperator ? "Belum ada laporan yang Anda kirim." : "Belum ada laporan pada cakupan wilayah ini."));
+          : "Belum ada laporan pada cakupan wilayah ini.");
       tally.innerHTML = total
         ? ["PG", "AG", "GN"].map((level) => `<span class="${SURVEY_BADGE[level]} rounded-full px-2.5 py-1">${level} ${rows.filter((row) => row.tingkat === level).length}</span>`).join("")
         : "";
@@ -592,6 +820,7 @@
           </td>`,
           petugas: `<td class="px-4 py-3">
             <p class="font-medium text-[#0b1f4a]">${esc(row.officer || "—")}</p>
+            ${row.updatedByName ? `<p class="mt-0.5 text-[11px] font-medium text-amber-700"><i class="fa-solid fa-pen-nib mr-1 text-[9px]"></i>Update: ${esc(row.updatedByName)}</p>` : `<p class="mt-0.5 text-[10px] text-slate-400">Inputer awal</p>`}
           </td>`,
           lokasi: `<td class="px-4 py-3">
             <p class="max-w-[14rem] font-medium text-[#0b1f4a]">${esc(row.road || "—")}</p>
@@ -607,10 +836,15 @@
           tingkat: `<td class="whitespace-nowrap px-4 py-3">
             <span class="${SURVEY_BADGE[row.tingkat] || "survey-pg"} rounded-full px-2.5 py-1 text-xs font-semibold" title="${esc(SURVEY_LEVEL[row.tingkat] || row.tingkat)}">${esc(row.tingkat || "—")}</span>
           </td>`,
-          action: `<td class="whitespace-nowrap px-4 py-3 text-right">
+          action: (() => {
+            const canEditRow = canEditSurveyRow(row);
+            const canDeleteRow = Boolean(session && (session.role === "Admin" || (isOperator && (!row.userId || row.userId === session.id))));
+            return `<td class="whitespace-nowrap px-4 py-3 text-right">
             <button type="button" data-survey-open="${row.id}" class="inline-flex items-center gap-1 rounded-lg bg-[#eef4ff] px-2.5 py-1 text-xs font-semibold text-brand-blue transition hover:bg-[#dce8ff]"><i class="fa-regular fa-file-lines text-[11px]"></i> Detail</button>
-            ${canDelete ? `<button type="button" data-survey-del="${row.id}" class="ml-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 transition hover:bg-red-50 hover:text-red-600">Hapus</button>` : ""}
-          </td>`
+            ${canEditRow ? `<button type="button" data-survey-edit="${row.id}" class="ml-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">Ubah</button>` : ""}
+            ${canDeleteRow ? `<button type="button" data-survey-del="${row.id}" class="ml-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 transition hover:bg-red-50 hover:text-red-600">Hapus</button>` : ""}
+          </td>`;
+          })()
         };
 
         return `<tr class="border-b border-[#eef3f8] align-top hover:bg-slate-50/80">${cols.map((c) => cellHtml[c]).join("")}</tr>`;
@@ -642,7 +876,8 @@
 
       set("sdPolda", poldaLabel);
       set("sdPolres", polresLabel);
-      set("sdPetugas", row.officer || "—");
+      set("sdPetugas", (row.officer || "—") + " · " + when.day + " " + when.time);
+      set("sdUpdater", row.updatedByName ? (row.updatedByName + (row.updatedAt ? " · " + formatAuditStamp(row.updatedAt) : "")) : "Belum pernah diubah");
       set("sdTanggal", surveyKegiatanLabel(row.kegiatanDate) || (when.day + " · " + when.time));
       set("sdJenis", row.giat || "—");
       set("sdKoordinat", row.coord || "—");
@@ -675,6 +910,10 @@
         const hasCoord = Boolean(parseSurveyCoord(row.coord));
         mapBtn.classList.toggle("hidden", !hasCoord);
       }
+      const auditBox = document.getElementById("sdAuditLogs");
+      if (auditBox) auditBox.innerHTML = renderAuditLogList(row);
+      const editBtn = document.getElementById("sdEditBtn");
+      if (editBtn) editBtn.classList.toggle("hidden", !canEditSurveyRow(row));
 
       modal.classList.remove("hidden-section");
     }
@@ -925,8 +1164,16 @@
       document.getElementById("surveyPhotoFull").src = "";
     }
 
-    document.getElementById("surveyAddBtn").addEventListener("click", openSurveyForm);
-    document.getElementById("surveyAddEmpty").addEventListener("click", openSurveyForm);
+    document.getElementById("surveyAddBtn").addEventListener("click", () => openSurveyForm());
+    document.getElementById("surveyAddEmpty").addEventListener("click", () => openSurveyForm());
+    document.getElementById("surveyPhotoPreview")?.addEventListener("click", (event) => {
+      const rmBtn = event.target.closest("[data-survey-remove-keep]");
+      if (!rmBtn) return;
+      const url = rmBtn.getAttribute("data-survey-remove-keep");
+      surveyKeepUrls = surveyKeepUrls.filter((u) => u !== url);
+      const photoInput = document.getElementById("surveyPhoto");
+      paintSurveyPhotoPreview(photoInput ? photoInput.files : null, surveyKeepUrls.map((u) => ({ url })));
+    });
     document.querySelectorAll("[data-close-survey-form]").forEach((el) => {
       el.addEventListener("click", closeSurveyForm);
     });
@@ -986,6 +1233,16 @@
     if (sdMapBtnEl) {
       sdMapBtnEl.addEventListener("click", () => {
         if (surveyDetailActiveId != null) focusSurveyReportOnMap(surveyDetailActiveId);
+      });
+    }
+    const sdEditBtnEl = document.getElementById("sdEditBtn");
+    if (sdEditBtnEl) {
+      sdEditBtnEl.addEventListener("click", () => {
+        if (surveyDetailActiveId == null) return;
+        const row = surveyReports.find((item) => Number(item.id) === Number(surveyDetailActiveId));
+        if (!row) return;
+        closeSurveyDetail();
+        openSurveyForm(row);
       });
     }
     const sdPrintBtnEl = document.getElementById("sdPrintBtn");

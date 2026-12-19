@@ -1,3 +1,7 @@
+    function isOperatorRole(user) {
+      return Boolean(user && String(user.role || "").trim().toLowerCase().includes("operator"));
+    }
+
     function roleLevel(user) {
       if (!user) return "nasional";
       if (user.cakupan) return user.cakupan;
@@ -5,9 +9,11 @@
     }
 
     function poldaKey(provinsi) {
-      if (provinsi === "DKI Jakarta") return "Jakarta Raya";
-      if (provinsi === "DI Yogyakarta") return "Yogyakarta";
-      return provinsi || "";
+      const raw = String(provinsi || "").replace(/^Polda(?:\s+Daerah)?\s+/i, "").trim();
+      if (!raw) return "";
+      if (/^(DKI Jakarta|Jakarta Raya|Metro Jaya)$/i.test(raw)) return "Jakarta Raya";
+      if (/^(DI Yogyakarta|Yogyakarta|DIY)$/i.test(raw)) return "Yogyakarta";
+      return raw;
     }
 
     function personInitials(name) {
@@ -51,7 +57,7 @@
           } else if (role === "Eksekutif 1") grants[role][item.key] = (item.group !== "Data Master" && item.key !== "aktifitas") || item.key === "dokumen";
           else if (role === "Eksekutif 2") grants[role][item.key] = ["viewMap", "viewIku", "viewKeselamatan", "viewKetertiban", "viewKelancaran", "dokumen"].includes(item.key) || item.group === "Data Sekunder";
           else if (role === "Eksekutif 3") grants[role][item.key] = ["viewMap", "viewIku", "viewKeselamatan", "viewKeamanan", "dokumen"].includes(item.key);
-          else if (role === "Operator") grants[role][item.key] = item.key === "viewMap" || item.key === "viewIku" || item.key === "viewKeselamatan" || item.key === "dokumen";
+          else if (role === "Operator" || String(role || "").toLowerCase().includes("operator")) grants[role][item.key] = item.key === "viewMap" || item.key === "viewIku" || item.key === "viewKeselamatan" || item.key === "dokumen";
           else grants[role][item.key] = false;
         });
       });
@@ -153,8 +159,11 @@
         "Eksekutif 1": "Data nasional seluruh polda. Menu yang tampil mengikuti pengaturan admin.",
         "Eksekutif 2": "Hanya data " + wilayah + ". Angka nasional dan polda lain tidak ditampilkan.",
         "Eksekutif 3": "Hanya data polres " + (session.kota || wilayah) + ". Data di luar polres ini tidak ditampilkan.",
-        Operator: "Data peta dan keselamatan setingkat polres " + (session.kota || wilayah) + ". Input gangguan hanya laporan Anda sendiri."
+        Operator: "Data wilayah " + (roleLevel(session) === "nasional" ? "Nasional" : wilayah) + ". Dapat melihat dan mengedit data gangguan & objek strategis walaupun bukan inputer awal."
       };
+      const baseNote = isOperatorRole(session)
+        ? notes.Operator
+        : (notes[session.role] || "Data yang tampil mengikuti peran dan wilayah akun ini.");
       document.getElementById("menuAccountInitial").textContent = initials;
       document.getElementById("menuAccountName").textContent = session.name;
       document.getElementById("menuAccountJabatan").textContent = session.jabatan || session.role;
@@ -174,7 +183,7 @@
       document.getElementById("profileJabatanDetail").textContent = session.jabatan || session.role;
       document.getElementById("profileLevel").textContent = levelName;
       document.getElementById("profileArea").textContent = wilayah;
-      document.getElementById("profileNote").textContent = notes[session.role] || "Data yang tampil mengikuti peran dan wilayah akun ini.";
+      document.getElementById("profileNote").textContent = baseNote;
     }
 
     function sessionPoldaKey(user) {

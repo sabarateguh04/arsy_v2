@@ -7,26 +7,63 @@ const mail = require("./mail");
 const sessions = new Map();
 
 function poldaKey(provinsi) {
-  if (provinsi === "DKI Jakarta") return "Jakarta Raya";
-  if (provinsi === "DI Yogyakarta") return "Yogyakarta";
-  return provinsi || "";
+  const raw = String(provinsi || "").replace(/^Polda(?:\s+Daerah)?\s+/i, "").trim();
+  if (!raw) return "";
+  if (/^(DKI Jakarta|Jakarta Raya|Metro Jaya)$/i.test(raw)) return "Jakarta Raya";
+  if (/^(DI Yogyakarta|Yogyakarta|DIY)$/i.test(raw)) return "Yogyakarta";
+  return raw;
 }
 
 const METRO_KOTA = ["Jakarta Pusat", "Jakarta Utara", "Jakarta Barat", "Jakarta Selatan", "Jakarta Timur", "Kepulauan Seribu", "Depok", "Tangerang", "Tangerang Selatan", "Bekasi"];
 
+function isOperator(user) {
+  return Boolean(user && String(user.role || "").trim().toLowerCase().includes("operator"));
+}
+
+function normPolres(name) {
+  return String(name || "")
+    .toUpperCase()
+    .replace(/^(.*?),\s*KAB\.?$/i, "KAB. $1")
+    .replace(/^(POLRESTABES|POLRESTA|POLRES)\s+/, "")
+    .replace(/^(METROPOLITAN|METRO)\s+/, "")
+    .replace(/^(KOTA ADM\.?|KOTA ADMINISTRASI|KOTA)\s+/, "")
+    .replace(/^KABUPATEN\s+/, "KAB. ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isMetroCity(name) {
+  const n = normPolres(name);
+  if (!n) return false;
+  return METRO_KOTA.some((c) => normPolres(c) === n) || n === "KAB. TANGERANG" || n === "TANGERANG" || n === "BEKASI" || n === "KAB. BEKASI";
+}
+
 function reportVisible(user, row) {
   if (!user || !row) return false;
   if (user.role === "Admin" || user.cakupan === "nasional") return true;
-  if (user.role === "Operator") {
-    if (row.userId) return row.userId === user.id;
-    return row.officer === user.name && (!row.kota || row.kota === user.kota);
-  }
   if (user.cakupan === "provinsi") {
-    const key = user.polda || poldaKey(user.provinsi);
-    if (key === "Jakarta Raya") return row.poldaKey === "Jakarta Raya" || METRO_KOTA.includes(row.kota);
-    return row.poldaKey === key;
+    const key = poldaKey(user.polda || user.provinsi);
+    if (!key) return false;
+    const rowPolda = poldaKey(row.poldaKey || row.polda);
+    if (key === "Jakarta Raya") return rowPolda === "Jakarta Raya" || isMetroCity(row.kota || row.polres);
+    return rowPolda === key;
   }
-  return row.kota === user.kota;
+  if (!user.kota) return false;
+  const want = normPolres(user.kota);
+  const rowCityMatch = (row.kota && (row.kota === user.kota || normPolres(row.kota) === want))
+    || (row.polres && normPolres(row.polres) === want);
+  if (!rowCityMatch) return false;
+  const uPolda = poldaKey(user.polda || user.provinsi);
+  const rPolda = poldaKey(row.poldaKey || row.polda);
+  if (uPolda && rPolda && uPolda !== rPolda) {
+    if ((uPolda === "Jakarta Raya" || rPolda === "Jakarta Raya") && isMetroCity(user.kota)) return true;
+    return false;
+  }
+  return true;
+}
+
+function canEditReport(user, row) {
+  return Boolean(isOperator(user) && row && reportVisible(user, row));
 }
 
 function publicUser(row) {
@@ -439,5 +476,7 @@ module.exports = {
   requestPasswordReset,
   changePassword,
   resetPassword,
+  isOperator,
+  canEditReport,
   reportVisible
 };

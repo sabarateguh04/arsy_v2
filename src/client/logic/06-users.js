@@ -3,7 +3,7 @@
       return users
         .map((user, index) => ({ user, index }))
         .filter(({ user }) => {
-          const blob = `${user.name} ${user.email} ${user.role} ${user.jabatan || ""} ${user.provinsi} ${user.kota}`.toLowerCase();
+          const blob = `${user.name} ${user.email} ${user.role} ${user.jabatan || ""} ${displayPoldaName(user.polda || poldaKey(user.provinsi))} ${displayPolresName(user.kota)} ${user.provinsi} ${user.kota}`.toLowerCase();
           const matchQuery = !query || blob.includes(query);
           const matchStatus = statusFilter === "Semua" || user.status === statusFilter;
           return matchQuery && matchStatus;
@@ -37,8 +37,8 @@
           </td>
           <td class="px-4 py-3 text-slate-500">${esc(user.id)}</td>
           <td class="px-4 py-3"><p>${esc(user.role)}</p><p class="text-xs text-slate-500">${esc(user.jabatan || "")}</p></td>
-          <td class="px-4 py-3">${esc(roleLevel(user) === "nasional" ? "Nasional" : user.provinsi)}</td>
-          <td class="px-4 py-3">${esc(roleLevel(user) === "kota" ? user.kota : "—")}</td>
+          <td class="px-4 py-3">${esc(roleLevel(user) === "nasional" ? "Nasional" : (displayPoldaName(user.polda || poldaKey(user.provinsi)) || "—"))}</td>
+          <td class="px-4 py-3">${esc(roleLevel(user) === "kota" ? (displayPolresName(user.kota) || "—") : "—")}</td>
           <td class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-semibold ${badge}">${esc(user.status)}</span></td>
           <td class="px-4 py-3">
             <div class="flex items-center gap-1">
@@ -106,7 +106,10 @@
     }
 
     async function openUserModal(mode, index) {
-      await loadCatalog();
+      await Promise.all([
+        loadCatalog(),
+        typeof ensureRealWilayahCatalog === "function" ? ensureRealWilayahCatalog() : Promise.resolve()
+      ]);
       userMode = mode;
       userIndex = index;
       const titles = {
@@ -120,7 +123,7 @@
       document.getElementById("userSaveBtn").classList.toggle("hidden-section", mode === "view" || mode === "delete");
       document.getElementById("userSaveBtn").textContent = mode === "create" ? "Tambah" : "Simpan";
       document.getElementById("userDeleteBtn").classList.toggle("hidden-section", mode !== "delete");
-      const blank = { name: "", email: "", password: "arsy1234", role: "Operator", jabatan: "Operator", provinsi: "DKI Jakarta", kota: "Jakarta Pusat", status: "Aktif" };
+      const blank = { name: "", email: "", password: "arsy1234", role: "Operator", jabatan: "Operator", provinsi: "Jakarta Raya", kota: "Metropolitan Depok", status: "Aktif" };
       const current = index >= 0 ? users[index] : blank;
       setUserFields(current, mode === "view" || mode === "delete");
       document.getElementById("userModal").classList.remove("hidden-section");
