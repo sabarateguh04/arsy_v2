@@ -9873,32 +9873,80 @@
       width: 6px;
       height: 6px;
     }
+    .psp-multi-subhead {
+      padding: 0.16rem 0.5rem 0.04rem 1.25rem;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    #viewMap.is-dark .psp-multi-subhead { color: #64748b; }
     .psp-bar-sub {
       display: flex;
       align-items: center;
-      gap: 0.22rem;
-      margin-top: 0.18rem;
+      flex-wrap: wrap;
+      gap: 0.24rem;
+      margin-top: 0.26rem;
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    #viewMap.is-dark .psp-bar-sub { color: #94a3b8; }
+    .psp-bar-sub.is-unified {
+      justify-content: space-between;
+      gap: 0.36rem;
+    }
+    .psp-sub-grp {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.2rem;
+    }
+    .psp-sub-grp label {
+      font-size: 0.53rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-right: 0.08rem;
+      pointer-events: none;
+    }
+    #viewMap.is-dark .psp-sub-grp label { color: #94a3b8; }
+    .psp-sub-sep {
+      width: 1px;
+      height: 14px;
+      background: rgba(148, 163, 184, 0.28);
+      flex: none;
+    }
+    .psp-bar-tag {
       font-size: 0.56rem;
       font-weight: 700;
       color: #64748b;
-      white-space: nowrap;
-      overflow: hidden;
+      margin-left: 0.22rem;
     }
-    #viewMap.is-dark .psp-bar-sub { color: #94a3b8; }
+    #viewMap.is-dark .psp-bar-tag { color: #94a3b8; }
     .psp-bar-sub em {
       font-style: normal;
-      padding: 0.04rem 0.26rem;
-      border-radius: 4px;
+      padding: 0.08rem 0.36rem;
+      border-radius: 5px;
       background: rgba(148, 163, 184, 0.14);
-      transition: background 120ms ease, color 120ms ease;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .psp-bar-sub em:hover {
+      border-color: var(--pill-c, #f97316);
+      background: rgba(249, 115, 22, 0.12);
     }
     .psp-bar-sub em.is-on {
-      background: rgba(249, 115, 22, 0.2);
-      color: #ea580c;
+      background: rgba(249, 115, 22, 0.18);
+      border-color: var(--pill-c, #f97316);
+      color: var(--pill-c, #ea580c);
     }
     #viewMap.is-dark .psp-bar-sub em.is-on {
-      background: rgba(251, 146, 60, 0.24);
-      color: #fdba74;
+      background: rgba(249, 115, 22, 0.22);
+      border-color: var(--pill-c, #fb923c);
+      color: #f8fafc;
     }
     .psp-full-btn {
       height: 1.85rem;
@@ -10041,12 +10089,31 @@
 
     .psp-bars-card {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.34rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.28rem;
       align-content: center;
+    }
+    .psp-bars-card .psp-bar-btn:not(.is-gangguan-hero) {
+      padding: 0.3rem 0.36rem;
+    }
+    .psp-bars-card .psp-bar-btn:not(.is-gangguan-hero) .psp-bar-top span {
+      font-size: 0.6rem;
+      letter-spacing: -0.01em;
+    }
+    .psp-bars-card .psp-bar-btn:not(.is-gangguan-hero) .psp-bar-top b {
+      font-size: 0.65rem;
+    }
+    .psp-bar-btn.is-gangguan-hero {
+      grid-column: 1 / -1;
+      padding: 0.42rem 0.58rem;
+      background: linear-gradient(135deg, rgba(255, 247, 237, 0.94) 0%, rgba(248, 250, 252, 0.92) 100%);
+    }
+    #viewMap.is-dark .psp-bar-btn.is-gangguan-hero {
+      background: linear-gradient(135deg, rgba(30, 41, 78, 0.9) 0%, rgba(11, 26, 56, 0.88) 100%);
     }
     @media (max-width: 1180px) {
       .psp-bars-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .psp-sub-sep { display: none; }
     }
     .psp-bar-btn {
       text-align: left;
