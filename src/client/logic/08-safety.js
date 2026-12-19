@@ -360,9 +360,12 @@
     }
 
     function polresOfficialName(kota) {
-      if (!kota) return "Polres";
-      if (METRO_KOTA.includes(kota) || sessionPoldaKey() === "Jakarta Raya") return "Polres Metro " + kota;
-      return "Polres " + kota;
+      if (!kota) return "—";
+      const clean = displayPolresName(kota);
+      if (METRO_KOTA.includes(kota) || sessionPoldaKey() === "Jakarta Raya") {
+        return /^Metro\s+/i.test(clean) ? clean : (clean === "Depok" ? "Metro Depok" : clean);
+      }
+      return clean;
     }
 
     function polresMix(kota) {
@@ -677,7 +680,7 @@
           const now = safeRates(safePoldaSlice(row, scope.year, monthNo).md, safePoldaSlice(row, scope.year, monthNo).laka, row.people);
           const before = safeRates(safePoldaSlice(row, prev.year, prev.month).md, safePoldaSlice(row, prev.year, prev.month).laka, row.people);
           return {
-            name: row.name,
+            name: displayPoldaName(row.name),
             hit: row.provinces.includes(scope.polda),
             cfr: now.cfr,
             mr: now.mr,
@@ -776,7 +779,7 @@
         if ([...select.options].some((option) => option.value === row.value)) return;
         const option = document.createElement("option");
         option.value = row.value;
-        option.textContent = row.label;
+        option.textContent = displayPoldaName(row.label);
         select.appendChild(option);
       });
       if ([...select.options].some((option) => option.value === current)) select.value = current;
@@ -813,6 +816,7 @@
             if (mapPolda && typeof paintMapFilterCombo === "function") paintMapFilterCombo(mapPolda);
             if (mapPolres && typeof paintMapFilterCombo === "function") paintMapFilterCombo(mapPolres);
             if (typeof refreshPolresPolygons === "function") refreshPolresPolygons();
+            if (typeof paintMapHud === "function") paintMapHud();
           }
           return data;
         })
@@ -871,11 +875,15 @@
         if ([...select.options].some((option) => option.value === row.value)) return;
         const option = document.createElement("option");
         option.value = row.value;
-        option.textContent = row.label;
+        option.textContent = String(row.label || "").replace(/^Polda\s+/i, "");
         select.appendChild(option);
       });
       if ([...select.options].some((option) => option.value === current)) select.value = current;
       if (names.length) select.dataset.ready = "1";
+    }
+
+    function stripPolresPrefix(name) {
+      return String(name || "").replace(/^(Polrestabes|Polresta|Polres)\s+/i, "");
     }
 
     function fillMapPolres() {
@@ -893,12 +901,17 @@
         seen.add(key);
         names.push(name);
       });
-      select.innerHTML = names.map((name) => `<option value="${name === "Semua" ? "all" : esc(name)}">${esc(name)}</option>`).join("");
+      select.innerHTML = names.map((name) => `<option value="${name === "Semua" ? "all" : esc(name)}">${esc(stripPolresPrefix(name))}</option>`).join("");
       if (level === "kota" && session && session.kota) {
-        if (![...select.options].some((option) => option.value === session.kota)) {
-          select.insertAdjacentHTML("beforeend", `<option value="${esc(session.kota)}">${esc(session.kota)}</option>`);
+        const matched = typeof pickPolresCandidate === "function"
+          ? pickPolresCandidate([...select.options].filter((o) => o.value !== "all"), (o) => o.value, session.kota)
+          : [...select.options].find((o) => o.value === session.kota);
+        if (matched) {
+          select.value = matched.value;
+        } else {
+          select.insertAdjacentHTML("beforeend", `<option value="${esc(session.kota)}">${esc(stripPolresPrefix(session.kota))}</option>`);
+          select.value = session.kota;
         }
-        select.value = session.kota;
         select.disabled = true;
         if (typeof paintMapFilterCombo === "function") paintMapFilterCombo(select);
         return;
@@ -932,7 +945,10 @@
       if (session) {
         if (allOption) allOption.remove();
         const key = session.polda || poldaKey(session.provinsi) || "Jakarta Raya";
-        if ([...select.options].some((option) => option.value === key)) select.value = key;
+        const effectiveKey = [...select.options].some((option) => option.value === key)
+          ? key
+          : (typeof geoPoldaKey === "function" ? geoPoldaKey(key) : key);
+        if ([...select.options].some((option) => option.value === effectiveKey)) select.value = effectiveKey;
         select.disabled = true;
         if (typeof paintMapFilterCombo === "function") paintMapFilterCombo(select);
         fillMapPolres();
@@ -946,12 +962,17 @@
       const polda = poldaEl.value;
       const level = roleLevel(session);
       const names = polda === "all" ? ["Semua"] : ["Semua"].concat(polresNamesFor(polda));
-      select.innerHTML = names.map((name) => `<option value="${name === "Semua" ? "all" : esc(name)}">${esc(name)}</option>`).join("");
+      select.innerHTML = names.map((name) => `<option value="${name === "Semua" ? "all" : esc(name)}">${esc(stripPolresPrefix(name))}</option>`).join("");
       if (level === "kota" && session && session.kota) {
-        if (![...select.options].some((option) => option.value === session.kota)) {
-          select.insertAdjacentHTML("beforeend", `<option value="${esc(session.kota)}">${esc(session.kota)}</option>`);
+        const matched = typeof pickPolresCandidate === "function"
+          ? pickPolresCandidate([...select.options].filter((o) => o.value !== "all"), (o) => o.value, session.kota)
+          : [...select.options].find((o) => o.value === session.kota);
+        if (matched) {
+          select.value = matched.value;
+        } else {
+          select.insertAdjacentHTML("beforeend", `<option value="${esc(session.kota)}">${esc(stripPolresPrefix(session.kota))}</option>`);
+          select.value = session.kota;
         }
-        select.value = session.kota;
         select.disabled = true;
         return;
       }
@@ -1208,7 +1229,7 @@
       const scope = safeScope();
       const md = row.md * scope.yearFactor * scope.monthFactor;
       const laka = row.laka * scope.yearFactor * scope.monthFactor;
-      return { polda: row.name, md, laka, cfr: laka ? (md / laka) * 100 : 0 };
+      return { polda: displayPoldaName(row.name), md, laka, cfr: laka ? (md / laka) * 100 : 0 };
     }
 
     function placeSafeTip(event, name) {
@@ -1675,6 +1696,7 @@
       note.classList.add("hidden");
       paintSurvey();
       if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
+      if (typeof refreshGangguanMapConsumers === "function") refreshGangguanMapConsumers();
     });
     document.getElementById("surveyRows").addEventListener("click", (event) => {
       const photo = event.target.closest("[data-survey-photo]");
@@ -1698,6 +1720,7 @@
           surveyOpen.delete(id);
           renderSurveyTable();
           if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
+          if (typeof refreshGangguanMapConsumers === "function") refreshGangguanMapConsumers();
         });
       }
     });

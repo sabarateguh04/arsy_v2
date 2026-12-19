@@ -784,13 +784,26 @@ function hudScopeSql(poldaNames, polres, startIndex) {
     parts.push(`(${POLDA_SCOPE_SQL})`);
   }
   if (polres) {
-    params.push(normalizePolresName(polres));
-    parts.push(`(
+    const normPolres = normalizePolresName(polres);
+    const noKota = /\s+KOTA$/.test(normPolres) ? normPolres.replace(/\s+KOTA$/, "").trim() : "";
+    params.push(normPolres);
+    if (noKota) {
+      params.push(noKota);
+      parts.push(`(
+      upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA|POLRES)\\s+(METROPOLITAN\\s+|METRO\\s+)?', '', 'i')) = $${i}
+      OR upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA|POLRES)\\s+', '', 'i')) = $${i}
+      OR upper(btrim(polres::text)) = $${i}
+      OR upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA)\\s+(METROPOLITAN\\s+|METRO\\s+)?', '', 'i')) = $${i + 1}
+    )`);
+      i += 2;
+    } else {
+      parts.push(`(
       upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA|POLRES)\\s+(METROPOLITAN\\s+|METRO\\s+)?', '', 'i')) = $${i}
       OR upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA|POLRES)\\s+', '', 'i')) = $${i}
       OR upper(btrim(polres::text)) = $${i}
     )`);
-    i += 1;
+      i += 1;
+    }
   }
   return { sql: parts.join(" AND "), params };
 }
@@ -834,6 +847,8 @@ function mapCoordPin(row) {
     value: Number.isFinite(value) && value > 0 ? value : 1,
     polda: String(row.polda || "").trim(),
     polres: String(row.polres || "").trim(),
+    tanggal: String(row.tanggal || "").trim(),
+    nama_jalan: cleanRoadText(row.nama_jalan),
     title: String(row.title || "").trim(),
     desc: String(row.desc || "").trim(),
     status: String(row.status || "").trim(),
@@ -877,14 +892,25 @@ function lineMatchesScope(line, poldaNames, polres) {
   }
   if (polres) {
     const want = normalizePolresName(polres);
+    const noKota = /\s+KOTA$/.test(want) ? want.replace(/\s+KOTA$/, "").trim() : "";
     const got = normalizePolresName(line.polres);
     const raw = String(line.polres || "").trim().toUpperCase();
-    if (got !== want && raw !== want) return false;
+    const isPolresta = /^POLRESTA(BES)?\s+/i.test(raw);
+    if (got !== want && raw !== want && !(noKota && isPolresta && got === noKota)) return false;
   }
   return true;
 }
 
+function obvitCategoryPredicates(alias = "") {
+  const jf = alias ? `${alias}.jenis_fasilitas` : "jenis_fasilitas";
+  const wisata = `coalesce(${jf}, '') ~* '(WISATA|PARIWISATA|PARIWISTA)'`;
+  const ibadah = `NOT (${wisata}) AND coalesce(${jf}, '') ~* '(IBADAH|MASJID|MESJID|GEREJA|PURA|VIHARA|KLENTENG|KELENTENG|MUSHOLA|MUSHOLLA|SURAU|KAPEL)'`;
+  const obv = `NOT (${wisata}) AND NOT (coalesce(${jf}, '') ~* '(IBADAH|MASJID|MESJID|GEREJA|PURA|VIHARA|KLENTENG|KELENTENG|MUSHOLA|MUSHOLLA|SURAU|KAPEL)')`;
+  return { obv, wisata, ibadah };
+}
+
 async function loadMapHudSummary({ start, end, polda, polres }) {
+  const obvit = obvitCategoryPredicates();
   const poldaNames = officialPoldaNames(polda);
   const polresName = !polres || polres === "all" ? "" : String(polres).trim();
   const snapshotParams = [yearStart(end), end];
@@ -979,7 +1005,10 @@ async function loadMapHudSummary({ start, end, polda, polres }) {
       safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_rawan_macet WHERE ${importWhere} AND ${RAWN_JALAN_SQL} AND tanggal <= CURRENT_DATE`, scoped),
       safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_rawan_tindak_pidana WHERE ${importWhere} AND ${RAWN_JALAN_SQL}`, scoped),
       safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_rawan_bencana WHERE ${importWhere} AND ${RAWN_JALAN_SQL}`, scoped),
-      safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_object_vital WHERE ${importWhere}`, scoped),
+      safeQuery(`SELECT count(*) FILTER (WHERE ${obvit.obv})::int AS obv,
+              count(*) FILTER (WHERE ${obvit.wisata})::int AS wisata,
+              count(*) FILTER (WHERE ${obvit.ibadah})::int AS ibadah
+         FROM tbl_import_object_vital WHERE ${importWhere}`, scoped),
       safeQuery(`SELECT count(*)::int AS jumlah FROM tbl_import_media_activity WHERE ${importWhere}`, scoped),
     ]),
   ]);
@@ -1058,7 +1087,9 @@ async function loadMapHudSummary({ start, end, polda, polres }) {
       rawanlambat: numRow(rawanMacetResult.rows[0], "jumlah"),
       rawanpidana: numRow(rawanPidanaResult.rows[0], "jumlah"),
       rawanbencana: numRow(rawanBencanaResult.rows[0], "jumlah"),
-      obv: numRow(obvResult.rows[0], "jumlah"),
+      obv: numRow(obvResult.rows[0], "obv"),
+      wisata: numRow(obvResult.rows[0], "wisata"),
+      ibadah: numRow(obvResult.rows[0], "ibadah"),
       aktifitas: numRow(mediaResult.rows[0], "jumlah"),
     },
   };
@@ -1077,7 +1108,9 @@ async function loadMapHudPins({ start, end, polda, polres }) {
             ${latSql} AS lat,
             ${lngSql} AS lng,
             coalesce(nullif(btrim(x.polda::text), ''), '') AS polda,
-            coalesce(nullif(btrim(x.polres::text), ''), '') AS polres`;
+            coalesce(nullif(btrim(x.polres::text), ''), '') AS polres,
+            to_char(x.tanggal, 'YYYY-MM-DD') AS tanggal,
+            coalesce(nullif(btrim(x.nama_jalan), ''), '') AS nama_jalan`;
 
   const rawCoordOk = rawCoordOkSql("x");
   const pinQuery = (fromWhere, titleExpr, descExpr, statusExpr, fallbackTitle) => {
@@ -1092,6 +1125,8 @@ async function loadMapHudPins({ start, end, polda, polres }) {
               NULL::float8 AS lng,
               coalesce(nullif(btrim(x.polda::text), ''), '') AS polda,
               coalesce(nullif(btrim(x.polres::text), ''), '') AS polres,
+              ''::text AS tanggal,
+              ''::text AS nama_jalan,
               '${fallbackTitle}' AS title,
               ''::text AS desc,
               ''::text AS status,
@@ -1102,6 +1137,18 @@ async function loadMapHudPins({ start, end, polda, polres }) {
     return `SELECT * FROM (${located}) pin WHERE ${COORD_OK_SQL} UNION ALL ${missing}`;
   };
 
+  const xObvit = obvitCategoryPredicates("x");
+  const vitalPinQuery = (filterSql, fallbackTitle) => safeQuery(pinQuery(
+    `FROM tbl_import_object_vital x
+       LEFT JOIN mstr_fasilitas y
+         ON upper(btrim(y.fasilitas)) = upper(btrim(x.jenis_fasilitas))
+      WHERE ${baseWhere} AND (${filterSql})`,
+    `coalesce(nullif(btrim(x.nama_fasilitas), ''), nullif(btrim(y.fasilitas), ''), nullif(btrim(x.jenis_fasilitas), ''), '${fallbackTitle}')`,
+    "coalesce(nullif(btrim(x.keterangan_fasilitas), ''), nullif(btrim(x.jenis_fasilitas), ''), '')",
+    "coalesce(nullif(btrim(x.kategori_fasilitas), ''), '')",
+    fallbackTitle
+  ), scoped);
+
   const [
     blackspot,
     troublespot,
@@ -1111,6 +1158,8 @@ async function loadMapHudPins({ start, end, polda, polres }) {
     rawanpidana,
     rawanbencana,
     obv,
+    wisata,
+    ibadah,
   ] = await Promise.all([
     safeQuery(pinQuery(
       `FROM tbl_import_blackspot x WHERE ${baseWhere}`,
@@ -1161,16 +1210,9 @@ async function loadMapHudPins({ start, end, polda, polres }) {
       "''",
       "Rawan Bencana"
     ), scoped),
-    safeQuery(pinQuery(
-      `FROM tbl_import_object_vital x
-         LEFT JOIN mstr_fasilitas y
-           ON upper(btrim(y.fasilitas)) = upper(btrim(x.jenis_fasilitas))
-        WHERE ${baseWhere}`,
-      "coalesce(nullif(btrim(x.nama_fasilitas), ''), nullif(btrim(y.fasilitas), ''), nullif(btrim(x.jenis_fasilitas), ''), 'Objek Vital')",
-      "coalesce(nullif(btrim(x.keterangan_fasilitas), ''), nullif(btrim(x.jenis_fasilitas), ''), '')",
-      "coalesce(nullif(btrim(x.kategori_fasilitas), ''), '')",
-      "Objek Vital"
-    ), scoped),
+    vitalPinQuery(xObvit.obv, "Objek Vital"),
+    vitalPinQuery(xObvit.wisata, "Tempat Wisata"),
+    vitalPinQuery(xObvit.ibadah, "Tempat Ibadah"),
   ]);
 
   return {
@@ -1185,6 +1227,8 @@ async function loadMapHudPins({ start, end, polda, polres }) {
     rawanpidana: rawanpidana.rows.map(mapCoordPin),
     rawanbencana: rawanbencana.rows.map(mapCoordPin),
     obv: obv.rows.map(mapCoordPin),
+    wisata: wisata.rows.map(mapCoordPin),
+    ibadah: ibadah.rows.map(mapCoordPin),
   };
 }
 
@@ -1279,12 +1323,222 @@ async function loadWilayahCatalog() {
   return { ok: true, polda };
 }
 
+async function loadMapLakaPins({ start, end, polda, polres }) {
+  const poldaNames = officialPoldaNames(polda);
+  const polresName = !polres || polres === "all" ? "" : String(polres).trim();
+  const rangeParams = [start, end];
+  const rangeScope = hudScopeSql(poldaNames, polresName, rangeParams.length + 1);
+  const scoped = rangeParams.concat(rangeScope.params);
+  const baseWhere = `x.is_delete::text = '0' AND x.is_valid = 1 AND x.tanggal_kejadian BETWEEN $1::date AND $2::date AND ${rangeScope.sql}`;
+  const latSql = coordExpr("x", "koordinat_gps_lintang");
+  const lngSql = coordExpr("x", "koordinat_gps_bujur");
+  const validCoordWhere = `${latSql} IS NOT NULL AND ${lngSql} IS NOT NULL
+    AND abs(${latSql}) > 0.000001 AND abs(${lngSql}) > 0.000001
+    AND ${latSql} BETWEEN -11.5 AND 6.5
+    AND ${lngSql} BETWEEN 94.5 AND 141.5`;
+
+  const extraCols = polresName
+    ? `,
+            to_char(x.tanggal_kejadian, 'YYYY-MM-DD') AS tgl,
+            coalesce(nullif(btrim(x.nama_jalan), ''), '') AS nama_jalan,
+            coalesce(nullif(btrim(x.tingkat_kecelakaan), ''), '') AS tingkat,
+            coalesce(x.jumlah_lb, 0)::int AS lb,
+            coalesce(x.jumlah_lr, 0)::int AS lr`
+    : '';
+  const res = await safeQuery(
+    `SELECT x.rowid::bigint AS id,
+            round(${lngSql}::numeric, 6)::float8 AS lng,
+            round(${latSql}::numeric, 6)::float8 AS lat,
+            coalesce(x.jumlah_md, 0)::int AS md${extraCols}
+       FROM tbl_import_data_kecelakaan_irsms x
+      WHERE ${baseWhere}
+        AND ${validCoordWhere}
+      ORDER BY x.tanggal_kejadian DESC, x.rowid DESC`,
+    scoped
+  );
+
+  return {
+    ok: true,
+    start,
+    end,
+    points: res.rows.map((r) => (polresName
+      ? [
+          Number(r.id),
+          Number(r.lng),
+          Number(r.lat),
+          Number(r.md) || 0,
+          r.tgl || '',
+          cleanRoadText(r.nama_jalan) || '',
+          r.tingkat || '',
+          Number(r.lb) || 0,
+          Number(r.lr) || 0,
+        ]
+      : [Number(r.id), Number(r.lng), Number(r.lat), Number(r.md) || 0])),
+  };
+}
+
+const roadGeoCache = new Map();
+const roadGeoInflight = new Map();
+const ROAD_PLACEHOLDER_RE = /^(?:-|–|—|null|undefined|n\/?a|none|tidak diketahui|unknown|unnamed road|jalan tidak bernama)$/i;
+const ROAD_STREET_KEYWORD_RE = /\b(jalan|jl\.?|gang|gg\.?|tol|bypass|by\s*pass|boulevard|bulevar|simpang|lintas|arteri|jembatan|flyover|underpass|street|st\.?|road|rd\.?|avenue|ave\.?|raya)\b/i;
+
+function cleanRoadText(value) {
+  const s = String(value || '').replace(/\s+/g, ' ').trim();
+  if (!s || s.length < 3 || ROAD_PLACEHOLDER_RE.test(s)) return '';
+  if (!/[a-zA-Z]{2,}/.test(s)) return '';
+  return s;
+}
+
+async function resolveRoadNameFromCoords(lat, lng) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) < 0.000001 || Math.abs(lng) < 0.000001) {
+    return { road: '', source: '' };
+  }
+  if (lat < -12 || lat > 7 || lng < 94 || lng > 142) {
+    return { road: '', source: '' };
+  }
+  const cacheKey = `${lat.toFixed(5)},${lng.toFixed(5)}`;
+  if (roadGeoCache.has(cacheKey)) return roadGeoCache.get(cacheKey);
+  if (roadGeoInflight.has(cacheKey)) return roadGeoInflight.get(cacheKey);
+
+  const task = (async () => {
+    const [arcRes, nomRes] = await Promise.all([
+      fetch(
+        `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&location=${encodeURIComponent(lng)},${encodeURIComponent(lat)}&langCode=ID`,
+        { signal: AbortSignal.timeout(2200) }
+      ).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&zoom=17&accept-language=id`,
+        { headers: { 'User-Agent': 'ARSY/1.0 (halo@arsy.id)', Accept: 'application/json' }, signal: AbortSignal.timeout(2200) }
+      ).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+
+    const aAddr = (arcRes && arcRes.address) || {};
+    const nAddr = (nomRes && nomRes.address) || {};
+
+    let arcRoad = aAddr.Addr_type === 'Locality' ? '' : cleanRoadText(aAddr.Address);
+    const arcAdminNames = new Set(
+      [aAddr.City, aAddr.Subregion, aAddr.Region, aAddr.Neighborhood]
+        .map((v) => String(v || '').trim().toLowerCase())
+        .filter(Boolean)
+    );
+    if (arcRoad && arcAdminNames.has(arcRoad.toLowerCase())) arcRoad = '';
+
+    const nomRoad = cleanRoadText(
+      nAddr.road || nAddr.pedestrian || nAddr.highway || nAddr.residential || nAddr.footway || nAddr.path
+    );
+
+    const arcStreet = Boolean(arcRoad && ROAD_STREET_KEYWORD_RE.test(arcRoad));
+    const nomStreet = Boolean(nomRoad && ROAD_STREET_KEYWORD_RE.test(nomRoad));
+
+    let chosen = '';
+    let source = '';
+    if (arcStreet && nomStreet) {
+      chosen = arcRoad.toLowerCase().includes(nomRoad.toLowerCase()) ? arcRoad : nomRoad;
+      source = 'koordinat';
+    } else if (arcStreet) {
+      chosen = arcRoad;
+      source = 'koordinat';
+    } else if (nomStreet) {
+      chosen = nomRoad;
+      source = 'koordinat';
+    } else if (arcRoad) {
+      chosen = arcRoad;
+      source = 'koordinat';
+    } else if (nomRoad) {
+      chosen = nomRoad;
+      source = 'koordinat';
+    } else {
+      const areaParts = [];
+      const localName = cleanRoadText(aAddr.Neighborhood || nAddr.village || nAddr.suburb || nAddr.hamlet);
+      const cityName = cleanRoadText(aAddr.City || nAddr.town || nAddr.county || aAddr.Subregion);
+      if (localName) areaParts.push(localName);
+      if (cityName && cityName.toLowerCase() !== localName.toLowerCase()) areaParts.push(cityName);
+      if (areaParts.length) {
+        chosen = areaParts.join(', ');
+        source = 'koordinat_area';
+      }
+    }
+
+    const result = { road: chosen, source };
+    if (chosen) {
+      if (roadGeoCache.size >= 5000) {
+        const oldestKey = roadGeoCache.keys().next().value;
+        if (oldestKey) roadGeoCache.delete(oldestKey);
+      }
+      roadGeoCache.set(cacheKey, result);
+    }
+    return result;
+  })().finally(() => {
+    roadGeoInflight.delete(cacheKey);
+  });
+
+  roadGeoInflight.set(cacheKey, task);
+  return task;
+}
+
+async function loadMapLakaPinDetail(rowid) {
+  const id = Number(rowid);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  const latSql = coordExpr("x", "koordinat_gps_lintang");
+  const lngSql = coordExpr("x", "koordinat_gps_bujur");
+  const res = await safeQuery(
+    `SELECT x.rowid::bigint AS id,
+            coalesce(nullif(btrim(x.no_laka), ''), '') AS no_laka,
+            coalesce(nullif(btrim(x.nama_jalan), ''), '') AS nama_jalan,
+            coalesce(nullif(btrim(x.polda::text), ''), '') AS polda,
+            coalesce(nullif(btrim(x.polres::text), ''), '') AS polres,
+            to_char(x.tanggal_kejadian, 'YYYY-MM-DD') AS tanggal,
+            coalesce(to_char(x.waktu_kejadian, 'HH24:MI'), '') AS waktu,
+            coalesce(nullif(btrim(x.tingkat_kecelakaan), ''), '') AS tingkat,
+            coalesce(nullif(btrim(x.kecelakaan_menonjol), ''), '') AS menonjol,
+            coalesce(nullif(btrim(x.informasi_khusus), ''), '') AS info_khusus,
+            coalesce(x.jumlah_md, 0)::int AS md,
+            coalesce(x.jumlah_lb, 0)::int AS lb,
+            coalesce(x.jumlah_lr, 0)::int AS lr,
+            coalesce(nullif(btrim(x.titik_acuan), ''), '') AS titik_acuan,
+            coalesce(nullif(btrim(x.arah_lokasi_kecelakaan), ''), '') AS arah,
+            coalesce(nullif(btrim(x.tipe_kecelakaan), ''), '') AS tipe,
+            coalesce(nullif(btrim(x.cuaca), ''), '') AS cuaca,
+            coalesce(nullif(btrim(x.status_jalan), ''), '') AS status_jalan,
+            coalesce(nullif(btrim(x.fungsi_jalan), ''), '') AS fungsi_jalan,
+            coalesce(nullif(btrim(x.tipe_jalan), ''), '') AS tipe_jalan,
+            coalesce(nullif(btrim(x.bentuk_geometri), ''), '') AS geometri,
+            coalesce(nullif(btrim(x.kemiringan_jalan), ''), '') AS kemiringan,
+            coalesce(nullif(btrim(x.kondisi_permukaan_jalan), ''), '') AS permukaan,
+            coalesce(x.batas_kecepatan_lokasi, 0)::int AS batas_kecepatan,
+            (coalesce(x.kerugian_material_kendaraan, 0) + coalesce(x.kerugian_material_non_kendaraan, 0))::bigint AS kerugian_rp,
+            coalesce(nullif(btrim(x.keterangan_kerugian), ''), '') AS keterangan,
+            ${latSql} AS lat,
+            ${lngSql} AS lng
+       FROM tbl_import_data_kecelakaan_irsms x
+      WHERE x.rowid = $1::bigint
+      LIMIT 1`,
+    [id]
+  );
+  const row = res.rows[0];
+  if (!row) return null;
+  const dbRoad = cleanRoadText(row.nama_jalan);
+  if (dbRoad) {
+    return { ...row, nama_jalan: dbRoad, nama_jalan_sumber: 'irsms' };
+  }
+  const geo = await resolveRoadNameFromCoords(Number(row.lat), Number(row.lng));
+  return {
+    ...row,
+    nama_jalan: geo.road || '',
+    nama_jalan_sumber: geo.source || '',
+  };
+}
+
 module.exports = {
   loadSourceSummary,
   loadSourceDetail,
   loadPeriodRows,
   loadMapHudSummary,
   loadMapHudPins,
+  loadMapLakaPins,
+  loadMapLakaPinDetail,
   loadWilayahCatalog,
+  resolveRoadNameFromCoords,
+  cleanRoadText,
   SOURCES
 };

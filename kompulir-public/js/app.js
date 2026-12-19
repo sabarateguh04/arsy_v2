@@ -700,8 +700,18 @@ function sourceColumnTotals(columns, rows) {
   return totals;
 }
 
+function displayPolda(value) {
+  return String(value ?? '').trim().replace(/^Polda(?:\s+Daerah)?\s+/i, '');
+}
+
+function displayPolres(value) {
+  return String(value ?? '').trim().replace(/^(Polrestabes|Polresta|Polres)\s+/i, '');
+}
+
 function sourceCellText(column, raw) {
   if (raw == null || raw === '') return '—';
+  if (column.key === 'polda') return displayPolda(raw) || '—';
+  if (column.key === 'polres') return displayPolres(raw) || '—';
   return column.numeric ? fmt(raw) : String(raw);
 }
 
@@ -1474,10 +1484,12 @@ function renderTable() {
     ? slice.map((row) => {
       const status = String(row.status_kompulir || '').toLowerCase();
       const badgeClass = status === 'sudah' || status === 'belum' ? `badge badge-${status}` : 'badge';
+      const poldaText = displayPolda(row.polda) || '—';
+      const polresText = displayPolres(row.polres) || '—';
       return `<tr>
         <td>${esc(formatDate(row.tanggal))}</td>
-        <td class="clip" title="${esc(row.polda)}">${esc(row.polda || '—')}</td>
-        <td class="clip" title="${esc(row.polres)}">${esc(row.polres || '—')}</td>
+        <td class="clip" title="${esc(poldaText)}">${esc(poldaText)}</td>
+        <td class="clip" title="${esc(polresText)}">${esc(polresText)}</td>
         <td class="clip" title="${esc(displayCategory(row.kategori))}">${esc(displayCategory(row.kategori))}</td>
         <td class="num">${fmt(row.total_rows)}</td>
         <td><span class="${badgeClass}">${esc(status || '—')}</span></td>

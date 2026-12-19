@@ -254,7 +254,7 @@
       {
         label: 'INPUT TERTINGGI',
         text: top && top.input
-          ? `POLDA ${top.label.toUpperCase()} — ${fmt(top.input)} input (${fmt(top.filled.size)}/${fmt(kategoriCount)} kategori).`
+          ? `${top.label.toUpperCase()} — ${fmt(top.input)} input (${fmt(top.filled.size)}/${fmt(kategoriCount)} kategori).`
           : `belum ada input pada ${saat}.`,
       },
       {
@@ -272,7 +272,7 @@
       {
         label: 'INPUT TERENDAH',
         text: low
-          ? `Polda ${low.label} — ${fmt(low.input)} input nasional.`
+          ? `${low.label} — ${fmt(low.input)} input nasional.`
           : `belum ada input pada ${saat}.`,
       },
       { label: '', text: categoryLine },

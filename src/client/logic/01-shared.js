@@ -169,3 +169,75 @@
     };
     const POLRES_BY_POLDA = { "Jakarta Raya": METRO_KOTA.slice() };
 
+    function displayPoldaName(name) {
+      const raw = String(name || "").trim();
+      if (!raw) return "";
+      if (/^jakarta\s*raya$/i.test(raw)) return "Metro Jaya";
+      return raw.replace(/^Polda(?:\s+Daerah)?\s+/i, "");
+    }
+
+    function displayPolresName(name) {
+      const raw = String(name || "").trim();
+      if (!raw) return "";
+      return raw.replace(/^(Polrestabes|Polresta|Polres)\s+/i, "");
+    }
+
+    const POLRES_NAME_ALIASES = {
+      BATAM: "BARELANG",
+      AMBON: "P.AMBON DAN P.P. LEASE",
+      "TIDORE KEPULAUAN": "TIDORE",
+      "TANJUNG SELOR": "BULUNGAN",
+      "SUNGAI PENUH": "KERINCI",
+      WAMENA: "JAYAWIJAYA"
+    };
+
+    const POLDA_GEO_ALIAS = {
+      "Papua Barat Daya": "Papua Barat",
+      "Papua Selatan": "Papua",
+      "Papua Tengah": "Papua",
+      "Papua Pegunungan": "Papua"
+    };
+
+    function geoPoldaKey(polda) {
+      return POLDA_GEO_ALIAS[polda] || polda;
+    }
+
+    function polresMatchNorm(name) {
+      return String(name || "")
+        .toUpperCase()
+        .replace(/^(POLRESTABES|POLRESTA|POLRES)\s+/, "")
+        .replace(/^(METROPOLITAN|METRO)\s+/, "")
+        .replace(/^(KOTA ADM\.?|KOTA ADMINISTRASI|KOTA)\s+/, "")
+        .replace(/^KABUPATEN\s+/, "KAB. ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function polresMatchBare(name) {
+      return polresMatchNorm(name)
+        .replace(/^(KAB\.|KOTA)\s+/, "")
+        .replace(/\s+KOTA$/, "")
+        .replace(/,\s*KAB\.?$/, "")
+        .trim();
+    }
+
+    function pickPolresCandidate(items, getName, target) {
+      if (!target || target === "all" || !Array.isArray(items) || !items.length) return null;
+      const exact = items.find((item) => getName(item) === target);
+      if (exact) return exact;
+      const normT = polresMatchNorm(target);
+      const normHit = items.find((item) => polresMatchNorm(getName(item)) === normT);
+      if (normHit) return normHit;
+      const compactT = normT.replace(/\s+/g, "");
+      const bareT = polresMatchBare(target);
+      const aliasT = POLRES_NAME_ALIASES[bareT] || bareT;
+      const compactBareT = aliasT.replace(/\s+/g, "");
+      const isKotaCandidate = (n) => /\bKOTA\b/i.test(n) || /^METRO(?:POLITAN)?\s+/i.test(n);
+      const hits = items.filter((item) => {
+        const b = polresMatchBare(getName(item));
+        return b === bareT || b === aliasT || b.replace(/\s+/g, "") === compactT || b.replace(/\s+/g, "") === compactBareT;
+      });
+      if (!hits.length) return null;
+      return hits.find((item) => isKotaCandidate(getName(item))) || hits[0];
+    }
+

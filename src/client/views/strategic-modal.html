@@ -1,0 +1,152 @@
+  <div id="strategicFormModal" class="hidden-section fixed inset-0 z-[85] flex items-end justify-center p-4 sm:items-center">
+    <div class="absolute inset-0 bg-slate-900/50" data-close-strategic-form></div>
+    <form id="strategicForm" class="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div id="strategicFormBusy" class="hidden-section absolute inset-0 z-30 grid place-items-center bg-white/90">
+        <p id="strategicFormBusyText" class="px-6 text-center text-sm font-semibold text-slate-700">Menyimpan objek strategis...</p>
+      </div>
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-brand-orange">Objek Strategis</p>
+          <h3 id="strategicFormHeading" class="mt-1 text-lg font-semibold text-slate-900">Tambah Objek Strategis</h3>
+          <p class="mt-0.5 text-xs text-slate-500">Data wilayah dan petugas otomatis terisi dari akun sesi yang aktif.</p>
+        </div>
+        <button type="button" data-close-strategic-form class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-slate-400 hover:bg-slate-100" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <input id="strategicEditId" type="hidden">
+        <input id="strategicPolda" type="hidden">
+        <input id="strategicPolres" type="hidden">
+        <input id="strategicOfficer" type="hidden">
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <span class="block text-sm font-medium text-slate-600">Kategori Objek <span class="text-red-500">*</span></span>
+            <select id="strategicKategori" required class="survey-input mt-1.5">
+              <option value="obvit">Data Object Vital</option>
+              <option value="wisata">Data Tempat Wisata</option>
+              <option value="ibadah">Data Tempat Ibadah</option>
+            </select>
+          </div>
+          <label class="block text-sm font-medium text-slate-600">Tanggal Pendataan <span class="text-red-500">*</span>
+            <input id="strategicDate" type="date" required class="survey-input mt-1.5">
+          </label>
+          <label class="block text-sm font-medium text-slate-600">Jenis Fasilitas <span class="text-red-500">*</span>
+            <select id="strategicJenis" required class="survey-input mt-1.5"></select>
+          </label>
+          <label class="block text-sm font-medium text-slate-600 sm:col-span-2">Nama Objek / Tempat <span class="text-red-500">*</span>
+            <input id="strategicNama" type="text" required class="survey-input mt-1.5" placeholder="Contoh: Gardu Induk PLN / Taman Wisata / Masjid Agung">
+          </label>
+          <label class="block text-sm font-medium text-slate-600">Status Pemantauan <span class="text-red-500">*</span>
+            <select id="strategicStatusPantau" required class="survey-input mt-1.5">
+              <option value="Aktif Normal">Aktif Normal</option>
+              <option value="Siaga Pengamanan">Siaga Pengamanan</option>
+              <option value="Prioritas Pengaturan">Prioritas Pengaturan</option>
+            </select>
+          </label>
+          <label class="block text-sm font-medium text-slate-600">Jam Operasional / Waktu Ramai
+            <input id="strategicJam" type="text" class="survey-input mt-1.5" placeholder="Contoh: 24 Jam / Akhir pekan 08.00–17.00 WIB">
+          </label>
+          <label class="block text-sm font-medium text-slate-600">Estimasi Kapasitas Orang
+            <input id="strategicKapasitasOrang" type="number" min="0" step="1" class="survey-input mt-1.5" placeholder="Contoh: 500">
+          </label>
+          <label class="block text-sm font-medium text-slate-600">Kapasitas Parkir (Kendaraan)
+            <input id="strategicKapasitasParkir" type="number" min="0" step="1" class="survey-input mt-1.5" placeholder="Contoh: 120">
+          </label>
+          <label class="block text-sm font-medium text-slate-600">Pengelola / Penanggung Jawab
+            <input id="strategicPengelola" type="text" class="survey-input mt-1.5" placeholder="Nama pengelola atau instansi">
+          </label>
+          <label class="block text-sm font-medium text-slate-600">Kontak Pengelola / Telepon
+            <input id="strategicKontak" type="text" class="survey-input mt-1.5" placeholder="Contoh: 0812-xxxx-xxxx">
+          </label>
+          <label class="block text-sm font-medium text-slate-600 sm:col-span-2">Alamat / Ruas Jalan <span class="text-red-500">*</span>
+            <input id="strategicRoad" type="text" required class="survey-input mt-1.5" placeholder="Contoh: Jl. Margonda Raya No. 12">
+          </label>
+          <div class="sm:col-span-2">
+            <label class="block text-sm font-medium text-slate-600" for="strategicCoord">Koordinat Lokasi <span class="text-red-500">*</span></label>
+            <div class="mt-1.5 flex gap-2">
+              <input id="strategicCoord" type="text" required class="survey-input" placeholder="-6.391500, 106.822600">
+              <button type="button" id="strategicGps" class="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-slate-200 bg-slate-50 text-brand-blue hover:bg-brand-blue hover:text-white" title="Ambil lokasi saat ini" aria-label="Ambil lokasi saat ini"><i class="fa-solid fa-crosshairs"></i></button>
+            </div>
+            <button type="button" id="strategicMapBtn" class="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-brand-blue hover:bg-slate-50">
+              <i class="fa-solid fa-map-location-dot"></i> Pilih lokasi di peta
+            </button>
+            <p id="strategicGpsMsg" class="mt-1 text-xs text-slate-500">GPS mengisi koordinat perangkat. Pilih di peta untuk menandai titik dan nama jalan.</p>
+          </div>
+          <label class="block text-sm font-medium text-slate-600 sm:col-span-2">Keterangan &amp; Potensi Dampak Lalu Lintas
+            <textarea id="strategicDetail" rows="3" class="survey-input mt-1.5 resize-none" placeholder="Akses keluar-masuk kendaraan, titik kemacetan sekitar objek, atau catatan pengamanan"></textarea>
+          </label>
+          <div class="sm:col-span-2">
+            <span class="block text-sm font-medium text-slate-600">Foto/Doc (Opsional)</span>
+            <label id="strategicPhotoDrop" for="strategicPhoto" class="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center hover:border-brand-blue">
+              <i class="fa-solid fa-image text-lg text-slate-400"></i>
+              <span class="mt-2 text-sm font-medium text-slate-700">Pilih foto dokumentasi objek</span>
+              <span class="mt-1 text-xs text-slate-500">PNG atau JPG, maksimal 3 foto</span>
+            </label>
+            <div id="strategicPhotoPreview" class="mt-3 hidden grid grid-cols-3 gap-2"></div>
+            <p id="strategicFiles" class="mt-3 hidden text-sm"></p>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-col-reverse gap-2 border-t border-slate-100 px-5 py-4 sm:flex-row sm:justify-end">
+        <button type="button" data-close-strategic-form class="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button type="submit" id="strategicSubmitBtn" class="rounded-xl bg-brand-blue px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900">Simpan Objek</button>
+      </div>
+    </form>
+  </div>
+  <input id="strategicPhoto" type="file" form="strategicForm" accept="image/*" multiple class="pointer-events-none fixed left-0 top-0 h-px w-px opacity-0" tabindex="-1">
+
+  <div id="strategicDetailModal" class="hidden-section fixed inset-0 z-[88] flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-label="Detail Objek Strategis">
+    <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs" data-close-strategic-detail></div>
+    <article class="survey-portrait-sheet relative flex max-h-[92vh] w-full max-w-[35rem] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div class="relative shrink-0 overflow-hidden bg-gradient-to-r from-[#071433] via-[#0e2a63] to-[#143980] px-5 py-4 text-white">
+        <div class="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-[#f97316]/25 blur-2xl"></div>
+        <div class="relative flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p id="stdKicker" class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-orange-300">Objek Strategis</p>
+            <h3 id="stdHeaderTitle" class="mt-0.5 truncate text-base font-bold leading-snug text-white">Detail Objek Strategis</h3>
+            <p id="stdHeaderMeta" class="mt-0.5 text-[11px] text-sky-200/80">—</p>
+          </div>
+          <div class="flex shrink-0 items-center gap-1.5">
+            <span id="stdHeaderBadge" class="rounded-full px-2.5 py-1 text-[11px] font-extrabold">—</span>
+            <button type="button" data-close-strategic-detail class="grid h-8 w-8 place-items-center rounded-xl bg-white/10 text-white/85 transition hover:bg-white/20" aria-label="Tutup detail">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="stdPortraitBody" class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+        <div class="sd-doc-list">
+          <div class="sd-row"><span class="sd-lbl">Kategori</span><span class="sd-colon">:</span><span id="stdKategori" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Jenis Fasilitas</span><span class="sd-colon">:</span><span id="stdJenis" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Status Pantau</span><span class="sd-colon">:</span><span id="stdStatusPantau" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Polda</span><span class="sd-colon">:</span><span id="stdPolda" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Polres</span><span class="sd-colon">:</span><span id="stdPolres" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Petugas Input</span><span class="sd-colon">:</span><span id="stdPetugas" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Tanggal Data</span><span class="sd-colon">:</span><span id="stdTanggal" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Jam Operasional</span><span class="sd-colon">:</span><span id="stdJam" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Kapasitas Orang</span><span class="sd-colon">:</span><span id="stdKapasitasOrang" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Kapasitas Parkir</span><span class="sd-colon">:</span><span id="stdKapasitasParkir" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Pengelola / PIC</span><span class="sd-colon">:</span><span id="stdPengelola" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Koordinat</span><span class="sd-colon">:</span><span id="stdKoordinat" class="sd-val tabular-nums">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Alamat / Jalan</span><span class="sd-colon">:</span><span id="stdLokasi" class="sd-val">—</span></div>
+          <div class="sd-row sd-row-block"><span class="sd-lbl">Keterangan</span><span class="sd-colon">:</span><span id="stdKeterangan" class="sd-val leading-relaxed">—</span></div>
+          <div class="sd-row sd-row-block"><span class="sd-lbl">Foto Doc</span><span class="sd-colon">:</span><div id="stdPhotos" class="sd-val">—</div></div>
+        </div>
+      </div>
+
+      <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
+        <button type="button" id="stdShowOnMapBtn" class="inline-flex items-center gap-2 rounded-xl bg-[#0c2348] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#163a86]">
+          <i class="fa-solid fa-location-dot text-orange-400"></i> Lihat di Peta
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="stdPrintBtn" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100">
+            <i class="fa-solid fa-print text-slate-500"></i> Cetak
+          </button>
+          <button type="button" data-close-strategic-detail class="rounded-xl bg-slate-200/80 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-300">Tutup</button>
+        </div>
+      </div>
+    </article>
+  </div>

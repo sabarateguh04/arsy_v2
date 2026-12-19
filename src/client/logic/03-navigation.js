@@ -71,7 +71,9 @@
       rawanpidana: sheet("Safety & Security Center", "Rawan Tindak Pidana", "Lokasi dengan laporan tindak pidana jalan yang perlu penjagaan tambahan.", [["Lokasi", "9", "Dalam pantauan"], ["Laporan bulan ini", "14", "Belum semua naik berkas"], ["Patroli tambahan", "4", "Malam hari"]], ["Kode", "Lokasi", "Jenis", "Shift"], [["RPID-06", "Tanah Abang", "Pencurian kendaraan", "Malam"], ["RPID-04", "Blok M", "Curanmor", "Sore"], ["RPID-02", "Akses Priok", "Begal", "Malam"], ["RPID-01", "Gambir", "Copet di halte", "Pagi"]]),
       rawanbencana: sheet("Safety & Security Center", "Rawan Bencana", "Titik yang cepat terganggu hujan, genangan, atau longsor ringan.", [["Titik", "11", "Musim hujan"], ["Siaga hari ini", "2", "Cawang dan Tebet"], ["Genangan aktif", "1", "Kolong Cawang"]], ["Kode", "Lokasi", "Ancaman", "Status"], [["RB-08", "Cawang", "Genangan", "Siaga"], ["RB-05", "Tebet", "Drainase lambat", "Pantau"], ["RB-03", "Kelapa Gading", "Genangan", "Aman"], ["RB-01", "Akses bandara", "Angin kencang", "Aman"]]),
       aktifitas: sheet("Manajemen Media", "Aktifitas", "Kabar dan unggahan operasional yang boleh tampil ke publik.", [["Terbit", "3", "November 2026"], ["Draf", "1", "Menunggu persetujuan"], ["Jangkauan", "18 rb", "Tujuh hari"]], ["Tanggal", "Kanal", "Judul", "Status"], [["12 Nov", "Berita", "Kecelakaan turun 18% di koridor dalam kota", "Terbit"], ["8 Nov", "Berita", "40 kamera baru di simpang rawan", "Terbit"], ["2 Nov", "Berita", "Respons lapangan menyentuh 4 menit", "Terbit"], ["16 Nov", "Internal", "Catatan shift sore", "Draf"]]),
-      obv: sheet("Data Primer", "Objek Vital", "Kantor dan objek vital yang dijaga dalam radius pantauan komando.", [["Objek", "28", "Jabodetabek"], ["Siaga", "28", "Tidak ada yang kosong"], ["Insiden dekat", "2", "Dalam radius 1 km"]], ["Kode", "Objek", "Wilayah", "Kondisi"], [["OBV-01", "Kantor pusat komando", "Jakarta Selatan", "Aman"], ["OBV-04", "Bandara", "Jakarta Barat", "Dipantau"], ["OBV-07", "Pelabuhan Tanjung Priok", "Jakarta Utara", "Dipantau"], ["OBV-11", "Kompleks pemerintahan", "Jakarta Pusat", "Aman"]]),
+      obv: sheet("Data Gangguan", "Data Obvit", "Objek vital nasional dan fasilitas strategis dalam radius pantauan lalu lintas.", [["Objek", "28", "Wilayah terpantau"], ["Siaga", "28", "Pantauan penuh"], ["Radius aman", "1 km", "Zona penyangga"]], ["Kode", "Objek", "Wilayah", "Kondisi"], [["OBV-01", "Kantor pusat pemerintahan", "Jakarta Pusat", "Aman"], ["OBV-04", "Bandara Internasional", "Tangerang", "Dipantau"], ["OBV-07", "Pelabuhan Tanjung Priok", "Jakarta Utara", "Dipantau"], ["OBV-11", "Terminal & Simpul Utama", "Depok", "Aman"]]),
+      wisata: sheet("Data Gangguan", "Data Tempat Wisata", "Destinasi wisata alam, religi, belanja, dan hiburan yang berpotensi menimbulkan bangkitan lalu lintas.", [["Kategori", "Wisata", "Alam, religi, belanja"], ["Status", "Terpantau", "Akhir pekan & libur"], ["Prioritas", "Tinggi", "Pengaturan parkir & akses"]], ["Kode", "Tempat Wisata", "Wilayah", "Fokus"], [["WST-01", "Kawasan Wisata Alam", "Bogor / Puncak", "Rekayasa buka-tutup"], ["WST-02", "Pusat Belanja & Kuliner", "Depok", "Antrean parkir tepi jalan"], ["WST-03", "Taman Hiburan & Rekreasi", "Jakarta Utara", "Kanalisasi bus wisata"], ["WST-04", "Destinasi Wisata Religi", "Bekasi", "Pengamanan jalur pejalan"]]),
+      ibadah: sheet("Data Gangguan", "Data Tempat Ibadah", "Masjid, gereja, pura, vihara, dan rumah ibadah yang membutuhkan pengaturan arus pada jam ibadah & hari besar.", [["Kategori", "Ibadah", "Masjid, gereja, pura, vihara"], ["Puncak", "Harian & Jumat", "Serta perayaan keagamaan"], ["Pengamanan", "Terpadu", "Lalu lintas & penyeberangan"]], ["Kode", "Tempat Ibadah", "Wilayah", "Fokus"], [["IBD-01", "Masjid Agung Wilayah", "Jakarta Pusat", "Pengaturan keluar-masuk jemaah"], ["IBD-02", "Gereja Utama Kota", "Depok", "Slot drop-off & parkir"], ["IBD-03", "Pura & Vihara Bersejarah", "Jakarta Barat", "Jalur penyeberangan aman"], ["IBD-04", "Kompleks Rumah Ibadah", "Tangerang", "Kanalisasi kendaraan"]]),
       monitor: sheet("Data Primer", "Monitoring Data", "Kompilasi sumber data yang masuk ke ARSY hari ini.", [["Sumber hidup", "8", "Semua terhubung"], ["Kelengkapan", "99,2%", "Sampai 16.20"], ["Tertunda", "1", "Antrian kamera timur"]], ["Sumber", "Jenis", "Terakhir", "Kondisi"], [["SDC", "Pengemudi", "16.18", "Sinkron"], ["ERI", "Registrasi", "16.19", "Sinkron"], ["TMC", "Lalu lintas", "16.20", "Sinkron"], ["SSC", "Kejadian", "16.14", "Tertunda"]]),
       anatomi: sheet("Info Visual", "Anatomi Kecelakaan", "Rekaman dan sketsa kejadian yang dipakai membaca pola tabrakan.", [["Berkas", "4", "Terbuka"], ["Ada sketsa", "3", "Termasuk Tebet"], ["Menunggu video", "1", "Akses bandara"]], ["Kode", "Lokasi", "Pola", "Lampiran"], [["ACC-088", "Tebet", "Beruntun 3 kendaraan", "Video + sketsa"], ["ACC-086", "Gambir", "Tunggal motor", "Sketsa"], ["ACC-081", "Kelapa Gading", "Tabrak samping", "Foto"], ["ACC-079", "Akses bandara", "Tunggal mobil", "Video"]]),
       populasi: sheet("Data Sekunder", "Data Populasi", "Jumlah penduduk, kendaraan, dan pengguna jalan yang menjadi pembanding indikator.", [["Penduduk", "31 jt", "Jabodetabek"], ["Kendaraan", "21 jt", "Termasuk motor"], ["Rasio motor", "76%", "Dari kendaraan terdaftar"]], ["Wilayah", "Penduduk", "Kendaraan", "SIM aktif"], [["Jakarta Pusat", "1,1 jt", "0,9 jt", "0,7 jt"], ["Jakarta Selatan", "2,3 jt", "1,8 jt", "1,4 jt"], ["Tangerang", "3,9 jt", "2,4 jt", "1,6 jt"], ["Bekasi", "3,1 jt", "2,1 jt", "1,5 jt"]]),
@@ -172,6 +174,12 @@
         paintMenu(id, "crud");
         return;
       }
+      if (id === "strategis") {
+        switchOperatorView("viewStrategic");
+        paintStrategic();
+        paintMenu(id, "crud");
+        return;
+      }
       const liveLeaves = { kompulir: "viewKompulir", dokumen: "viewDokumen" };
       if (liveLeaves[id]) {
         switchOperatorView(liveLeaves[id]);
@@ -219,7 +227,7 @@
 
     function switchOperatorView(viewId) {
       if (session && viewId !== "viewProfile" && viewId !== "viewConstruction" && viewId !== "viewMaster" && viewId !== "viewKompulir" && viewId !== "viewDokumen" && viewId !== "viewPrimer" && !canOpen(viewId)) return;
-      const live = viewId === "viewMap" || viewId === "viewIku" || viewId === "viewKeselamatan" || viewId === "viewKeamanan" || viewId === "viewKetertiban" || viewId === "viewKelancaran" || viewId === "viewProfile" || viewId === "viewUsers" || viewId === "viewMenuAdmin" || viewId === "viewPublicAdmin" || viewId === "viewSurvey" || viewId === "viewMaster" || viewId === "viewKompulir" || viewId === "viewDokumen" || viewId === "viewPrimer";
+      const live = viewId === "viewMap" || viewId === "viewIku" || viewId === "viewKeselamatan" || viewId === "viewKeamanan" || viewId === "viewKetertiban" || viewId === "viewKelancaran" || viewId === "viewProfile" || viewId === "viewUsers" || viewId === "viewMenuAdmin" || viewId === "viewPublicAdmin" || viewId === "viewSurvey" || viewId === "viewStrategic" || viewId === "viewMaster" || viewId === "viewKompulir" || viewId === "viewDokumen" || viewId === "viewPrimer";
       const shown = live ? viewId : "viewConstruction";
       activeView = viewId;
       document.querySelectorAll("[data-view]").forEach((section) => {
@@ -232,6 +240,7 @@
       if (shown === "viewMenuAdmin") renderMenuAdmin();
       if (shown === "viewPublicAdmin") openPublicAdmin();
       if (shown === "viewSurvey") paintSurvey();
+      if (shown === "viewStrategic" && typeof paintStrategic === "function") paintStrategic();
       if (shown === "viewDokumen") paintDokumen();
       if (shown === "viewKompulir") paintKompulir();
 
@@ -262,6 +271,9 @@
       if (viewId === "viewMap") {
         setTimeout(() => {
           initMap();
+          if (typeof mapTheme !== "undefined" && mapTheme === "tactical" && typeof startTacticalFlowLoop === "function") {
+            startTacticalFlowLoop();
+          }
           if (map) {
             if (typeof map.resize === "function") map.resize();
             else if (window.google && google.maps) google.maps.event.trigger(map, "resize");

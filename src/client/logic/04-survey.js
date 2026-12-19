@@ -18,19 +18,23 @@
       if (!session) return;
       const level = roleLevel(session);
       const poldaName = (session.polda || poldaKey(session.provinsi)) === "Jakarta Raya"
-        ? "Polda Metro Jaya"
+        ? "Metro Jaya"
         : session.polda
-          ? "Polda " + session.polda
+          ? displayPoldaName(session.polda)
           : "Nasional";
       const polresName = level === "kota" && session.kota
-        ? (session.polda === "Jakarta Raya" && session.kota === "Depok" ? "Polres Metro Depok" : "Polres " + session.kota)
+        ? (session.polda === "Jakarta Raya" && session.kota === "Depok" ? "Metro Depok" : displayPolresName(session.kota))
         : level === "provinsi"
           ? "Seluruh polres di wilayah ini"
           : "Nasional";
-      document.getElementById("surveyDate").value = surveyStamp();
-      document.getElementById("surveyOfficer").value = session.name + " · " + session.id;
-      document.getElementById("surveyPolda").value = poldaName;
-      document.getElementById("surveyPolres").value = polresName;
+      const dateEl = document.getElementById("surveyDate");
+      const officerEl = document.getElementById("surveyOfficer");
+      const poldaEl = document.getElementById("surveyPolda");
+      const polresEl = document.getElementById("surveyPolres");
+      if (dateEl) dateEl.value = surveyStamp();
+      if (officerEl) officerEl.value = session.name + " · " + session.id;
+      if (poldaEl) poldaEl.value = poldaName;
+      if (polresEl) polresEl.value = polresName;
     }
 
     function surveyTodayYmd() {
@@ -47,28 +51,13 @@
     }
 
     function syncSurveyGiatDate() {
-      const giat = document.getElementById("surveyGiat").value;
       const input = document.getElementById("surveyGiatDate");
-      const hint = document.getElementById("surveyGiatDateHint");
       if (!input) return;
-      const hints = {
-        "Update Data": "Pilih tanggal data yang diperbarui.",
-        "Survei": "Pilih tanggal pelaksanaan survei.",
-        "Inspeksi": "Pilih tanggal pelaksanaan inspeksi."
-      };
       input.min = surveyPastYmd(2);
       input.max = surveyTodayYmd();
-      if (!giat) {
-        input.value = "";
-        input.disabled = true;
-        input.required = false;
-        if (hint) hint.textContent = "Pilih jenis giat dulu, lalu pilih tanggal kegiatannya.";
-        return;
-      }
       input.disabled = false;
       input.required = true;
       if (!input.value) input.value = surveyTodayYmd();
-      if (hint) hint.textContent = hints[giat] || "Pilih tanggal pelaksanaan giat.";
     }
 
     function surveyKegiatanLabel(ymd) {
@@ -217,14 +206,14 @@
     };
 
     function surveyRowPoldaName(row) {
-      if (row.polda) return row.polda;
-      if (row.poldaKey) return row.poldaKey === "Jakarta Raya" ? "Polda Metro Jaya" : "Polda " + row.poldaKey;
+      if (row.polda) return displayPoldaName(row.polda);
+      if (row.poldaKey) return row.poldaKey === "Jakarta Raya" ? "Metro Jaya" : displayPoldaName(row.poldaKey);
       return "—";
     }
 
     function surveyRowPolresName(row) {
-      if (row.polres) return row.polres;
-      if (row.kota) return (row.poldaKey === "Jakarta Raya" && row.kota === "Depok") ? "Polres Metro Depok" : "Polres " + row.kota;
+      if (row.polres) return displayPolresName(row.polres);
+      if (row.kota) return (row.poldaKey === "Jakarta Raya" && row.kota === "Depok") ? "Metro Depok" : displayPolresName(row.kota);
       return "—";
     }
 
@@ -246,7 +235,7 @@
       if (typeof masterCatalog !== "undefined" && Array.isArray(masterCatalog.provinsi)) {
         masterCatalog.provinsi.forEach((p) => {
           const k = poldaKey(p.name);
-          if (k) set.add(k === "Jakarta Raya" ? "Polda Metro Jaya" : "Polda " + k);
+          if (k) set.add(k === "Jakarta Raya" ? "Metro Jaya" : displayPoldaName(k));
         });
       }
       return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
@@ -262,7 +251,7 @@
       const targetPoldaKey = mode === "exec2"
         ? sessionPoldaKey()
         : (selectedPolda && selectedPolda !== "all"
-          ? (selectedPolda === "Polda Metro Jaya" ? "Jakarta Raya" : selectedPolda.replace(/^Polda\s+/i, ""))
+          ? (selectedPolda === "Metro Jaya" || selectedPolda === "Polda Metro Jaya" ? "Jakarta Raya" : displayPoldaName(selectedPolda))
           : "");
       if (typeof masterCatalog !== "undefined" && Array.isArray(masterCatalog.kota)) {
         masterCatalog.kota.forEach((k) => {
@@ -275,7 +264,7 @@
               return;
             }
           }
-          const label = (targetPoldaKey === "Jakarta Raya" && k.name === "Depok") ? "Polres Metro Depok" : "Polres " + k.name;
+          const label = (targetPoldaKey === "Jakarta Raya" && k.name === "Depok") ? "Metro Depok" : displayPolresName(k.name);
           set.add(label);
         });
       }
@@ -410,7 +399,8 @@
         if (key === "Jakarta Raya") return row.poldaKey === "Jakarta Raya" || METRO_KOTA.includes(row.kota);
         return row.poldaKey === key;
       }
-      return row.kota === session.kota;
+      if (row.kota === session.kota) return true;
+      return typeof normalizePolresKey === "function" && normalizePolresKey(row.kota) === normalizePolresKey(session.kota);
     }
 
     function surveyWhen(date) {
@@ -703,6 +693,8 @@
       const delay = switching ? 380 : 60;
       setTimeout(() => {
         const gBox = document.getElementById("gisGangguan");
+        const lOp = document.getElementById("legendLayerOperator");
+        if (lOp) lOp.checked = true;
         if (gBox && !gBox.checked) {
           gBox.checked = true;
           gBox.dispatchEvent(new Event("change", { bubbles: true }));
@@ -733,15 +725,16 @@
       otherWrap.classList.add("hidden");
       other.required = false;
       other.value = "";
+      if (wrap) wrap.classList.remove("hidden");
       const list = SURVEY_CAUSES[factor];
       if (!list) {
-        wrap.classList.add("hidden");
+        select.disabled = true;
         select.required = false;
-        select.innerHTML = "";
+        select.innerHTML = `<option value="" disabled selected>Pilih faktor terlebih dahulu</option>`;
         return;
       }
+      select.disabled = false;
       select.innerHTML = `<option value="" disabled selected>Pilih penyebab</option>` + list.map((item) => `<option>${esc(item)}</option>`).join("");
-      wrap.classList.remove("hidden");
       select.required = true;
     }
 
@@ -749,6 +742,11 @@
     let surveyPickMarker = null;
     let surveyPickDraft = { lat: null, lng: null, road: "" };
     let surveyGeoSeq = 0;
+    let surveyMapTarget = null;
+
+    function activeSurveyMapTarget() {
+      return surveyMapTarget || { coordId: "surveyCoord", roadId: "surveyRoad", msgId: "surveyGpsMsg" };
+    }
 
     function parseSurveyCoord(value) {
       const match = String(value || "").match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
@@ -778,7 +776,9 @@
     }
 
     function surveyPickCenter() {
-      const parsed = parseSurveyCoord(document.getElementById("surveyCoord").value);
+      const target = activeSurveyMapTarget();
+      const coordEl = document.getElementById(target.coordId);
+      const parsed = parseSurveyCoord(coordEl ? coordEl.value : "");
       if (parsed) return parsed;
       return { lat: MAP_HOME.lat, lng: MAP_HOME.lng };
     }
@@ -849,7 +849,9 @@
       return true;
     }
 
-    function openSurveyMap() {
+    function openSurveyMap(target) {
+      surveyMapTarget = (target && target.coordId) ? target : null;
+      const resolved = activeSurveyMapTarget();
       const modal = document.getElementById("surveyMapModal");
       const hint = document.getElementById("surveyMapHint");
       modal.classList.remove("hidden-section");
@@ -857,9 +859,10 @@
         hint.textContent = "Peta belum siap. Tunggu sebentar, lalu buka lagi.";
         return;
       }
-      hint.textContent = "Klik peta untuk menandai titik gangguan.";
+      hint.textContent = resolved.hint || "Klik peta untuk menandai titik lokasi.";
       const center = surveyPickCenter();
-      const existingRoad = document.getElementById("surveyRoad").value.trim();
+      const roadEl = document.getElementById(resolved.roadId);
+      const existingRoad = roadEl ? roadEl.value.trim() : "";
       setTimeout(() => {
         google.maps.event.trigger(surveyPickMap, "resize");
         surveyPickMap.setCenter(center);
@@ -869,6 +872,7 @@
     }
 
     function closeSurveyMap() {
+      surveyMapTarget = null;
       document.getElementById("surveyMapModal").classList.add("hidden-section");
     }
 
@@ -877,11 +881,17 @@
         document.getElementById("surveyMapHint").textContent = "Pilih titik di peta dulu.";
         return;
       }
-      document.getElementById("surveyCoord").value = formatSurveyCoord(surveyPickDraft.lat, surveyPickDraft.lng);
-      if (surveyPickDraft.road) document.getElementById("surveyRoad").value = surveyPickDraft.road;
-      document.getElementById("surveyGpsMsg").textContent = surveyPickDraft.road
-        ? "Koordinat dan nama jalan terisi dari peta."
-        : "Koordinat terisi dari peta. Lengkapi nama jalan jika perlu.";
+      const target = activeSurveyMapTarget();
+      const coordEl = document.getElementById(target.coordId);
+      const roadEl = document.getElementById(target.roadId);
+      const msgEl = document.getElementById(target.msgId);
+      if (coordEl) coordEl.value = formatSurveyCoord(surveyPickDraft.lat, surveyPickDraft.lng);
+      if (surveyPickDraft.road && roadEl) roadEl.value = surveyPickDraft.road;
+      if (msgEl) {
+        msgEl.textContent = surveyPickDraft.road
+          ? "Koordinat dan nama jalan terisi dari peta."
+          : "Koordinat terisi dari peta. Lengkapi nama jalan jika perlu.";
+      }
       closeSurveyMap();
     }
 
