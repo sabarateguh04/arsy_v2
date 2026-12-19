@@ -9411,6 +9411,33 @@
     html[data-map-mode="argos-atlas"] .survey-portrait-sheet .sd-val,
     html[data-map-mode="gelap"] .survey-portrait-sheet .sd-val,
     html[data-map-mode="satelit"] .survey-portrait-sheet .sd-val { color: #f8fafc; }
+    html[data-map-mode="live-tactical"] .survey-portrait-sheet .sd-audit-item,
+    html[data-map-mode="argos-atlas"] .survey-portrait-sheet .sd-audit-item,
+    html[data-map-mode="gelap"] .survey-portrait-sheet .sd-audit-item,
+    html[data-map-mode="satelit"] .survey-portrait-sheet .sd-audit-item,
+    html[data-map-mode="live-tactical"] .survey-portrait-sheet .sd-audit-summary-card,
+    html[data-map-mode="argos-atlas"] .survey-portrait-sheet .sd-audit-summary-card,
+    html[data-map-mode="gelap"] .survey-portrait-sheet .sd-audit-summary-card,
+    html[data-map-mode="satelit"] .survey-portrait-sheet .sd-audit-summary-card {
+      background: rgba(15, 23, 42, 0.72);
+      border-color: rgba(56, 189, 248, 0.24);
+    }
+    html[data-map-mode="live-tactical"] .survey-portrait-sheet .sd-audit-actor,
+    html[data-map-mode="argos-atlas"] .survey-portrait-sheet .sd-audit-actor,
+    html[data-map-mode="gelap"] .survey-portrait-sheet .sd-audit-actor,
+    html[data-map-mode="satelit"] .survey-portrait-sheet .sd-audit-actor { color: #f8fafc; }
+    html[data-map-mode="live-tactical"] .survey-portrait-sheet .sd-audit-summary,
+    html[data-map-mode="argos-atlas"] .survey-portrait-sheet .sd-audit-summary,
+    html[data-map-mode="gelap"] .survey-portrait-sheet .sd-audit-summary,
+    html[data-map-mode="satelit"] .survey-portrait-sheet .sd-audit-summary { color: #cbd5e1; }
+    html[data-map-mode="live-tactical"] .survey-portrait-sheet .sd-audit-role,
+    html[data-map-mode="argos-atlas"] .survey-portrait-sheet .sd-audit-role,
+    html[data-map-mode="gelap"] .survey-portrait-sheet .sd-audit-role,
+    html[data-map-mode="satelit"] .survey-portrait-sheet .sd-audit-role,
+    html[data-map-mode="live-tactical"] .survey-portrait-sheet .sd-audit-time,
+    html[data-map-mode="argos-atlas"] .survey-portrait-sheet .sd-audit-time,
+    html[data-map-mode="gelap"] .survey-portrait-sheet .sd-audit-time,
+    html[data-map-mode="satelit"] .survey-portrait-sheet .sd-audit-time { color: #94a3b8; }
     html[data-map-mode="live-tactical"] #sdShowOnMapBtn,
     html[data-map-mode="argos-atlas"] #sdShowOnMapBtn,
     html[data-map-mode="gelap"] #sdShowOnMapBtn,
@@ -10921,6 +10948,117 @@
     #viewMap.is-dark .psp-empty {
       color: #94a3b8;
     }
+
+    /* ============================================================
+       OBJEK STRATEGIS: DETAIL KATEGORI & FASILITAS SATUAN
+       ============================================================ */
+    .hud-strat-card {
+      margin: 0.45rem 0 0.55rem;
+      padding: 0.62rem 0.7rem;
+      border-radius: 0.85rem;
+      border: 1px solid #e2e8f0;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+    .hud-strat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+    .hud-strat-head > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0b1f4a;
+    }
+    .hud-strat-head > span i { color: #ea580c; font-size: 11px; }
+    .hud-strat-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid #dbeafe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hud-strat-link:hover { background: #dbeafe; }
+    .hud-strat-chips,
+    .nf-w-strat-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+    .nf-w-strat-strip {
+      margin-top: 0.48rem;
+      padding-top: 0.45rem;
+      border-top: 1px dashed rgba(148, 163, 184, 0.35);
+    }
+    .hud-strat-chip,
+    .nf-w-strat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.22rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #334155;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease, transform 120ms ease;
+    }
+    .hud-strat-chip:hover,
+    .nf-w-strat-chip:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+      color: #0b1f4a;
+    }
+    .hud-strat-chip b,
+    .nf-w-strat-chip b {
+      font-weight: 800;
+      color: #0b1f4a;
+      font-variant-numeric: tabular-nums;
+    }
+    .psp-bar-sub.is-strat-fac {
+      margin-top: 0.28rem;
+      gap: 0.25rem;
+    }
+    .psp-pill.is-fac {
+      font-size: 9.5px;
+      padding: 0.12rem 0.38rem;
+    }
+    #viewMap.is-dark .hud-strat-card {
+      border-color: rgba(56, 189, 248, 0.24);
+      background: rgba(15, 23, 42, 0.62);
+    }
+    #viewMap.is-dark .hud-strat-head > span { color: var(--hud-text); }
+    #viewMap.is-dark .hud-strat-link {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(14, 165, 233, 0.18);
+      color: #7dd3fc;
+    }
+    #viewMap.is-dark .hud-strat-chip,
+    #viewMap.is-dark .nf-w-strat-chip {
+      border-color: rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+    }
+    #viewMap.is-dark .hud-strat-chip:hover,
+    #viewMap.is-dark .nf-w-strat-chip:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+    }
+    #viewMap.is-dark .hud-strat-chip b,
+    #viewMap.is-dark .nf-w-strat-chip b { color: #f8fafc; }
 
     /* ============================================================
        COMMAND CENTER WALL DISPLAY & ULTRA-WIDE RESPONSIVE SCALING

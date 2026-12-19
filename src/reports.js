@@ -1,10 +1,11 @@
 const { query } = require("./db");
 const store = require("./store");
+const auditLogs = require("./auditLogs");
 
 const REPORT_COLS =
-  "id, user_id, officer, polda, polres, polda_key, kota, giat, " +
+  "id, user_id, officer, updated_by_id, updated_by_name, polda, polres, polda_key, kota, giat, " +
   "DATE_FORMAT(kegiatan_date, '%Y-%m-%d') AS kegiatan_date, tingkat, rawan, faktor, penyebab, " +
-  "road, coord, detail, created_at, legacy_id";
+  "road, coord, detail, created_at, updated_at, legacy_id";
 
 function asIso(value) {
   if (!value) return new Date().toISOString();
@@ -13,13 +14,16 @@ function asIso(value) {
   return Number.isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
 }
 
-function publicRow(row, photos) {
+function publicRow(row, photos, logs) {
   const kegiatan = row.kegiatan_date ? String(row.kegiatan_date).slice(0, 10) : "";
   return {
     id: Number(row.id),
     at: asIso(row.created_at),
+    updatedAt: row.updated_at ? asIso(row.updated_at) : "",
     userId: row.user_id || "",
     officer: row.officer || "",
+    updatedById: row.updated_by_id || "",
+    updatedByName: row.updated_by_name || "",
     polda: row.polda || "",
     polres: row.polres || "",
     poldaKey: row.polda_key || "",
@@ -33,7 +37,8 @@ function publicRow(row, photos) {
     road: row.road || "",
     coord: row.coord || "",
     detail: row.detail || "",
-    photos: Array.isArray(photos) ? photos : []
+    photos: Array.isArray(photos) ? photos : [],
+    auditLogs: Array.isArray(logs) ? logs : []
   };
 }
 
@@ -58,18 +63,32 @@ async function photosFor(ids) {
 
 async function list() {
   const rows = await query("SELECT " + REPORT_COLS + " FROM reports ORDER BY created_at DESC, id DESC");
-  const photos = await photosFor(rows.map((row) => row.id));
-  return rows.map((row) => publicRow(row, photos.get(Number(row.id)) || []));
+  const ids = rows.map((row) => row.id);
+  const [photos, logs] = await Promise.all([
+    photosFor(ids),
+    auditLogs.logsFor("report", ids)
+  ]);
+  return rows.map((row) => publicRow(row, photos.get(Number(row.id)) || [], logs.get(Number(row.id)) || []));
 }
 
 async function findById(id) {
   const rows = await query("SELECT " + REPORT_COLS + " FROM reports WHERE id = ? LIMIT 1", [id]);
   if (!rows[0]) return null;
-  const photos = await query(
-    "SELECT original_name, url FROM report_photos WHERE report_id = ? ORDER BY sort_order ASC, id ASC",
-    [id]
-  );
-  return publicRow(rows[0], photoRows(photos));
+  const [photos, logs] = await Promise.all([
+    query("SELECT original_name, url FROM report_photos WHERE report_id = ? ORDER BY sort_order ASC, id ASC", [id]),
+    auditLogs.logsFor("report", [id])
+  ]);
+  return publicRow(rows[0], photoRows(photos), logs.get(Number(id)) || []);
+}
+
+async function savePhotos(reportId, photos) {
+  const listPhotos = Array.isArray(photos) ? photos.slice(0, 3) : [];
+  for (let index = 0; index < listPhotos.length; index += 1) {
+    await query(
+      "INSERT INTO report_photos (report_id, original_name, url, sort_order) VALUES (?, ?, ?, ?)",
+      [reportId, String(listPhotos[index].name || "").slice(0, 180), String(listPhotos[index].url || "").slice(0, 220), index]
+    );
+  }
 }
 
 async function create(input) {
@@ -108,13 +127,63 @@ async function create(input) {
     values
   );
   const id = result.insertId;
-  const photos = Array.isArray(input.photos) ? input.photos.slice(0, 3) : [];
-  for (let index = 0; index < photos.length; index += 1) {
-    await query(
-      "INSERT INTO report_photos (report_id, original_name, url, sort_order) VALUES (?, ?, ?, ?)",
-      [id, String(photos[index].name || "").slice(0, 180), String(photos[index].url || "").slice(0, 220), index]
-    );
+  await savePhotos(id, input.photos);
+  if (!input.skipAudit) {
+    await auditLogs.record({
+      entityType: "report",
+      entityId: id,
+      action: "create",
+      actorUserId: userId || null,
+      actorName: input.officer || "",
+      actorRole: input.actorRole || "Operator",
+      inputerUserId: userId || null,
+      inputerName: input.officer || "",
+      summary: input.auditSummary || "Input data awal"
+    });
   }
+  return findById(id);
+}
+
+async function update(id, input) {
+  const existing = await findById(id);
+  if (!existing) return null;
+  const updaterId = input.updatedById ? String(input.updatedById).trim() : null;
+  const updaterName = String(input.updatedByName || "").trim();
+  await query(
+    "UPDATE reports SET " +
+      "giat = ?, kegiatan_date = ?, tingkat = ?, rawan = ?, faktor = ?, penyebab = ?, " +
+      "road = ?, coord = ?, detail = ?, updated_by_id = ?, updated_by_name = ?, updated_at = CURRENT_TIMESTAMP " +
+    "WHERE id = ?",
+    [
+      input.giat || "",
+      input.kegiatanDate || null,
+      input.tingkat || "",
+      input.rawan || "",
+      input.faktor || "",
+      input.penyebab || "",
+      input.road || "",
+      input.coord || "",
+      input.detail || "",
+      updaterId,
+      updaterName,
+      id
+    ]
+  );
+  if (Array.isArray(input.photos)) {
+    await query("DELETE FROM report_photos WHERE report_id = ?", [id]);
+    await savePhotos(id, input.photos);
+  }
+  await auditLogs.record({
+    entityType: "report",
+    entityId: id,
+    action: "update",
+    actorUserId: updaterId,
+    actorName: updaterName,
+    actorRole: input.actorRole || "Operator",
+    inputerUserId: existing.userId || null,
+    inputerName: existing.officer || "",
+    summary: input.auditSummary || "Pembaruan data gangguan"
+  });
   return findById(id);
 }
 
@@ -180,4 +249,4 @@ async function importFromStore() {
   return imported;
 }
 
-module.exports = { list, findById, create, remove, importFromStore, publicRow };
+module.exports = { list, findById, create, update, remove, importFromStore, publicRow };

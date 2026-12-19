@@ -542,6 +542,14 @@
                   </div>
                 </div>
 
+                <section id="hudStrategicCard" class="hud-strat-card hidden-section" aria-label="Sebaran Objek Strategis">
+                  <div class="hud-strat-head">
+                    <span><i class="fa-solid fa-building-shield"></i> Objek Strategis &amp; Fasilitas</span>
+                    <button type="button" id="hudStrategicOpenBtn" class="hud-strat-link" title="Buka tabel Objek Strategis">Tabel <i class="fa-solid fa-arrow-right"></i></button>
+                  </div>
+                  <div id="hudStrategicFacList" class="hud-strat-chips"></div>
+                </section>
+
                 <div class="summary-viz-card is-collapsed">
                   <button type="button" id="summaryVizToggle" class="summary-viz-head" aria-expanded="false">
                     <span class="summary-viz-title"><i class="fa-solid fa-palette"></i> Visualisasi Peta</span>
@@ -668,49 +676,58 @@
                         </div>
                       </div>
 
-                      <div class="dp-row" data-dp-leaf="obv" data-dp-has-map="1">
-                        <span class="dp-kind-icon" style="background:#fff7ed;color:#ea580c"><i class="fa-solid fa-building-shield"></i></span>
-                        <div class="dp-info">
-                          <b>Data Obvit <span id="gisCountObv" class="dp-pin-badge">0</span></b>
-                          <small id="dpSumObv">Objek vital, terminal, pelabuhan &amp; stasiun</small>
+                      <div class="supp-jpl-wrap" data-dp-leaf="obv" data-dp-has-map="1">
+                        <div class="dp-row" data-dp-leaf="obv" data-dp-has-map="1">
+                          <span class="dp-kind-icon" style="background:#fff7ed;color:#ea580c"><i class="fa-solid fa-building-shield"></i></span>
+                          <div class="dp-info">
+                            <b>Data Object Vital <span id="gisCountObv" class="dp-pin-badge">0</span></b>
+                            <small id="dpSumObv">Bandara, pelabuhan, stasiun, terminal &amp; gardu</small>
+                          </div>
+                          <div class="dp-row-actions">
+                            <button type="button" class="dp-detail-btn" data-primary-detail="obv">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                            <label class="dp-check" title="Tampilkan pin Data Object Vital di peta">
+                              <input type="checkbox" id="gisObv">
+                              <span class="dp-switch" aria-hidden="true"></span>
+                            </label>
+                          </div>
                         </div>
-                        <div class="dp-row-actions">
-                          <button type="button" class="dp-detail-btn" data-primary-detail="obv">Detail <i class="fa-solid fa-arrow-right"></i></button>
-                          <label class="dp-check" title="Tampilkan pin Data Obvit di peta">
-                            <input type="checkbox" id="gisObv">
-                            <span class="dp-switch" aria-hidden="true"></span>
-                          </label>
-                        </div>
+                        <div id="dpChipsObv" class="supp-jpl-chips hidden-section"></div>
                       </div>
 
-                      <div class="dp-row" data-dp-leaf="wisata" data-dp-has-map="1">
-                        <span class="dp-kind-icon" style="background:#f0f9ff;color:#0284c7"><i class="fa-solid fa-umbrella-beach"></i></span>
-                        <div class="dp-info">
-                          <b>Data Tempat Wisata <span id="gisCountWisata" class="dp-pin-badge">0</span></b>
-                          <small id="dpSumWisata">Wisata alam, belanja, hiburan &amp; religi</small>
+                      <div class="supp-jpl-wrap" data-dp-leaf="wisata" data-dp-has-map="1">
+                        <div class="dp-row" data-dp-leaf="wisata" data-dp-has-map="1">
+                          <span class="dp-kind-icon" style="background:#f0f9ff;color:#0284c7"><i class="fa-solid fa-umbrella-beach"></i></span>
+                          <div class="dp-info">
+                            <b>Data Tempat Wisata <span id="gisCountWisata" class="dp-pin-badge">0</span></b>
+                            <small id="dpSumWisata">Pantai, danau, museum, cagar budaya &amp; taman hiburan</small>
+                          </div>
+                          <div class="dp-row-actions">
+                            <button type="button" class="dp-detail-btn" data-primary-detail="wisata">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                            <label class="dp-check" title="Tampilkan pin Data Tempat Wisata di peta">
+                              <input type="checkbox" id="gisWisata">
+                              <span class="dp-switch" aria-hidden="true"></span>
+                            </label>
+                          </div>
                         </div>
-                        <div class="dp-row-actions">
-                          <button type="button" class="dp-detail-btn" data-primary-detail="wisata">Detail <i class="fa-solid fa-arrow-right"></i></button>
-                          <label class="dp-check" title="Tampilkan pin Data Tempat Wisata di peta">
-                            <input type="checkbox" id="gisWisata">
-                            <span class="dp-switch" aria-hidden="true"></span>
-                          </label>
-                        </div>
+                        <div id="dpChipsWisata" class="supp-jpl-chips hidden-section"></div>
                       </div>
 
-                      <div class="dp-row" data-dp-leaf="ibadah" data-dp-has-map="1">
-                        <span class="dp-kind-icon" style="background:#ecfdf5;color:#059669"><i class="fa-solid fa-mosque"></i></span>
-                        <div class="dp-info">
-                          <b>Data Tempat Ibadah <span id="gisCountIbadah" class="dp-pin-badge">0</span></b>
-                          <small id="dpSumIbadah">Masjid, gereja, pura, vihara &amp; klenteng</small>
+                      <div class="supp-jpl-wrap" data-dp-leaf="ibadah" data-dp-has-map="1">
+                        <div class="dp-row" data-dp-leaf="ibadah" data-dp-has-map="1">
+                          <span class="dp-kind-icon" style="background:#ecfdf5;color:#059669"><i class="fa-solid fa-mosque"></i></span>
+                          <div class="dp-info">
+                            <b>Data Tempat Ibadah <span id="gisCountIbadah" class="dp-pin-badge">0</span></b>
+                            <small id="dpSumIbadah">Masjid, gereja, pura, vihara &amp; klenteng</small>
+                          </div>
+                          <div class="dp-row-actions">
+                            <button type="button" class="dp-detail-btn" data-primary-detail="ibadah">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                            <label class="dp-check" title="Tampilkan pin Data Tempat Ibadah di peta">
+                              <input type="checkbox" id="gisIbadah">
+                              <span class="dp-switch" aria-hidden="true"></span>
+                            </label>
+                          </div>
                         </div>
-                        <div class="dp-row-actions">
-                          <button type="button" class="dp-detail-btn" data-primary-detail="ibadah">Detail <i class="fa-solid fa-arrow-right"></i></button>
-                          <label class="dp-check" title="Tampilkan pin Data Tempat Ibadah di peta">
-                            <input type="checkbox" id="gisIbadah">
-                            <span class="dp-switch" aria-hidden="true"></span>
-                          </label>
-                        </div>
+                        <div id="dpChipsIbadah" class="supp-jpl-chips hidden-section"></div>
                       </div>
                     </div>
                   </section>

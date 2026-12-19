@@ -8,7 +8,7 @@
         <div>
           <p class="text-xs font-semibold uppercase tracking-wide text-brand-orange">Objek Strategis</p>
           <h3 id="strategicFormHeading" class="mt-1 text-lg font-semibold text-slate-900">Tambah Objek Strategis</h3>
-          <p class="mt-0.5 text-xs text-slate-500">Data wilayah dan petugas otomatis terisi dari akun sesi yang aktif.</p>
+          <p id="strategicFormSub" class="mt-0.5 text-xs text-slate-500">Data wilayah dan petugas otomatis terisi dari akun sesi yang aktif.</p>
         </div>
         <button type="button" data-close-strategic-form class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-slate-400 hover:bg-slate-100" aria-label="Tutup">
           <i class="fa-solid fa-xmark"></i>
@@ -21,19 +21,21 @@
         <input id="strategicOfficer" type="hidden">
 
         <div class="grid gap-3 sm:grid-cols-2">
-          <div class="sm:col-span-2">
-            <span class="block text-sm font-medium text-slate-600">Kategori Objek <span class="text-red-500">*</span></span>
+          <label class="block text-sm font-medium text-slate-600">Kategori Utama <span class="text-red-500">*</span>
             <select id="strategicKategori" required class="survey-input mt-1.5">
               <option value="obvit">Data Object Vital</option>
               <option value="wisata">Data Tempat Wisata</option>
               <option value="ibadah">Data Tempat Ibadah</option>
             </select>
-          </div>
+          </label>
+          <label class="block text-sm font-medium text-slate-600">Detail Kategori Objek <span class="text-red-500">*</span>
+            <select id="strategicSubKategori" required class="survey-input mt-1.5"></select>
+          </label>
+          <label class="block text-sm font-medium text-slate-600">Jenis Fasilitas (Satuan) <span class="text-red-500">*</span>
+            <select id="strategicJenis" required class="survey-input mt-1.5"></select>
+          </label>
           <label class="block text-sm font-medium text-slate-600">Tanggal Pendataan <span class="text-red-500">*</span>
             <input id="strategicDate" type="date" required class="survey-input mt-1.5">
-          </label>
-          <label class="block text-sm font-medium text-slate-600">Jenis Fasilitas <span class="text-red-500">*</span>
-            <select id="strategicJenis" required class="survey-input mt-1.5"></select>
           </label>
           <label class="block text-sm font-medium text-slate-600 sm:col-span-2">Nama Objek / Tempat <span class="text-red-500">*</span>
             <input id="strategicNama" type="text" required class="survey-input mt-1.5" placeholder="Contoh: Gardu Induk PLN / Taman Wisata / Masjid Agung">
@@ -119,12 +121,14 @@
 
       <div id="stdPortraitBody" class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <div class="sd-doc-list">
-          <div class="sd-row"><span class="sd-lbl">Kategori</span><span class="sd-colon">:</span><span id="stdKategori" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Kategori Utama</span><span class="sd-colon">:</span><span id="stdKategori" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Detail Kategori</span><span class="sd-colon">:</span><span id="stdSubKategori" class="sd-val">—</span></div>
           <div class="sd-row"><span class="sd-lbl">Jenis Fasilitas</span><span class="sd-colon">:</span><span id="stdJenis" class="sd-val">—</span></div>
           <div class="sd-row"><span class="sd-lbl">Status Pantau</span><span class="sd-colon">:</span><span id="stdStatusPantau" class="sd-val">—</span></div>
           <div class="sd-row"><span class="sd-lbl">Polda</span><span class="sd-colon">:</span><span id="stdPolda" class="sd-val">—</span></div>
           <div class="sd-row"><span class="sd-lbl">Polres</span><span class="sd-colon">:</span><span id="stdPolres" class="sd-val">—</span></div>
           <div class="sd-row"><span class="sd-lbl">Petugas Input</span><span class="sd-colon">:</span><span id="stdPetugas" class="sd-val">—</span></div>
+          <div class="sd-row"><span class="sd-lbl">Updater Terakhir</span><span class="sd-colon">:</span><span id="stdUpdater" class="sd-val">—</span></div>
           <div class="sd-row"><span class="sd-lbl">Tanggal Data</span><span class="sd-colon">:</span><span id="stdTanggal" class="sd-val">—</span></div>
           <div class="sd-row"><span class="sd-lbl">Jam Operasional</span><span class="sd-colon">:</span><span id="stdJam" class="sd-val">—</span></div>
           <div class="sd-row"><span class="sd-lbl">Kapasitas Orang</span><span class="sd-colon">:</span><span id="stdKapasitasOrang" class="sd-val">—</span></div>
@@ -134,13 +138,19 @@
           <div class="sd-row"><span class="sd-lbl">Alamat / Jalan</span><span class="sd-colon">:</span><span id="stdLokasi" class="sd-val">—</span></div>
           <div class="sd-row sd-row-block"><span class="sd-lbl">Keterangan</span><span class="sd-colon">:</span><span id="stdKeterangan" class="sd-val leading-relaxed">—</span></div>
           <div class="sd-row sd-row-block"><span class="sd-lbl">Foto Doc</span><span class="sd-colon">:</span><div id="stdPhotos" class="sd-val">—</div></div>
+          <div class="sd-row sd-row-block"><span class="sd-lbl">Log Aktivitas</span><span class="sd-colon">:</span><div id="stdAuditLogs" class="sd-val">—</div></div>
         </div>
       </div>
 
       <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">
-        <button type="button" id="stdShowOnMapBtn" class="inline-flex items-center gap-2 rounded-xl bg-[#0c2348] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#163a86]">
-          <i class="fa-solid fa-location-dot text-orange-400"></i> Lihat di Peta
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="stdShowOnMapBtn" class="inline-flex items-center gap-2 rounded-xl bg-[#0c2348] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#163a86]">
+            <i class="fa-solid fa-location-dot text-orange-400"></i> Lihat di Peta
+          </button>
+          <button type="button" id="stdEditBtn" class="hidden inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-amber-600">
+            <i class="fa-solid fa-pen-to-square"></i> Ubah Data
+          </button>
+        </div>
         <div class="flex items-center gap-2">
           <button type="button" id="stdPrintBtn" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100">
             <i class="fa-solid fa-print text-slate-500"></i> Cetak

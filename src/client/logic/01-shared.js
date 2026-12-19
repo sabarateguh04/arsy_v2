@@ -122,21 +122,133 @@
       "Papua Pegunungan": ["Wamena"]
     };
 
+    let realGeoWilayahMap = null;
+    let realGeoWilayahPromise = null;
+
+    function normPolresShared(name) {
+      return String(name || "")
+        .toUpperCase()
+        .replace(/^(.*?),\s*KAB\.?$/i, "KAB. $1")
+        .replace(/^(POLRESTABES|POLRESTA|POLRES)\s+/, "")
+        .replace(/^(METROPOLITAN|METRO)\s+/, "")
+        .replace(/^(KOTA ADM\.?|KOTA ADMINISTRASI|KOTA)\s+/, "")
+        .replace(/^KABUPATEN\s+/, "KAB. ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function realPoldaKeyShared(name) {
+      const raw = String(name || "").replace(/^Polda(?:\s+Daerah)?\s+/i, "").trim();
+      if (!raw) return "";
+      if (/^(DKI Jakarta|Jakarta Raya|Metro Jaya)$/i.test(raw)) return "Jakarta Raya";
+      if (/^(DI Yogyakarta|Yogyakarta|DIY)$/i.test(raw)) return "Yogyakarta";
+      return raw;
+    }
+
+    function buildGeoWilayahFromFeatures(features) {
+      const byPolda = new Map();
+      (features || []).forEach((f) => {
+        const p = f && f.properties;
+        if (!p || !p.polda || !p.polres) return;
+        const pKey = realPoldaKeyShared(p.polda);
+        if (!byPolda.has(pKey)) byPolda.set(pKey, new Map());
+        const pMap = byPolda.get(pKey);
+        const rawPolres = String(p.polres).trim();
+        const k = normPolresShared(rawPolres);
+        if (k && !pMap.has(k)) pMap.set(k, rawPolres);
+      });
+      const out = {};
+      [...byPolda.keys()].sort((a, b) => displayPoldaName(a).localeCompare(displayPoldaName(b), "id")).forEach((k) => {
+        out[k] = [...byPolda.get(k).values()].sort((a, b) => displayPolresName(a).localeCompare(displayPolresName(b), "id"));
+      });
+      return out;
+    }
+
+    function ensureRealWilayahCatalog() {
+      const tasks = [];
+      if (typeof loadLiveWilayah === "function") tasks.push(Promise.resolve(loadLiveWilayah()).catch(() => null));
+      if (!realGeoWilayahMap && !realGeoWilayahPromise) {
+        realGeoWilayahPromise = fetch("img/wilayah/polres.geojson")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (data && Array.isArray(data.features)) {
+              realGeoWilayahMap = buildGeoWilayahFromFeatures(data.features);
+            }
+            return realGeoWilayahMap;
+          })
+          .catch(() => null);
+      }
+      if (realGeoWilayahPromise) tasks.push(realGeoWilayahPromise);
+      return Promise.all(tasks);
+    }
+
+    function realPoldaAreaMap() {
+      const out = {};
+      const liveList = typeof livePoldaList === "function" ? livePoldaList() : [];
+      if (liveList.length) {
+        liveList.forEach((row) => {
+          const pKey = realPoldaKeyShared(row.key || row.name);
+          if (!pKey) return;
+          const seen = new Set();
+          const list = [];
+          (row.polres || []).forEach((pr) => {
+            const name = (pr && (pr.label || pr.name)) ? String(pr.label || pr.name).trim() : "";
+            const norm = normPolresShared(name);
+            if (!name || !norm || seen.has(norm)) return;
+            seen.add(norm);
+            list.push(name);
+          });
+          out[pKey] = list.sort((a, b) => displayPolresName(a).localeCompare(displayPolresName(b), "id"));
+        });
+      }
+      if (realGeoWilayahMap) {
+        Object.keys(realGeoWilayahMap).forEach((pKey) => {
+          if (!out[pKey] || !out[pKey].length) {
+            out[pKey] = realGeoWilayahMap[pKey].slice();
+          } else {
+            const seen = new Set(out[pKey].map(normPolresShared));
+            realGeoWilayahMap[pKey].forEach((pr) => {
+              const norm = normPolresShared(pr);
+              if (norm && !seen.has(norm)) { seen.add(norm); out[pKey].push(pr); }
+            });
+            out[pKey].sort((a, b) => displayPolresName(a).localeCompare(displayPolresName(b), "id"));
+          }
+        });
+      }
+      if (Object.keys(out).length) return out;
+      const fallback = areaMap();
+      const mapped = {};
+      Object.keys(fallback).forEach((k) => {
+        const pKey = realPoldaKeyShared(k);
+        if (!mapped[pKey]) mapped[pKey] = [];
+        (fallback[k] || []).forEach((c) => {
+          if (!mapped[pKey].includes(c)) mapped[pKey].push(c);
+        });
+      });
+      return mapped;
+    }
+
     function areaMap() {
       if (masterCatalog.areas && Object.keys(masterCatalog.areas).length) return masterCatalog.areas;
       return USER_AREAS;
     }
 
     function fillUserAreas(provinsi, kota) {
+      const catalog = realPoldaAreaMap();
       const provinsiSelect = document.getElementById("userProvinsi");
-      const names = Object.keys(areaMap());
-      provinsiSelect.innerHTML = names.map((name) => `<option>${esc(name)}</option>`).join("");
-      const nextProvinsi = names.includes(provinsi) ? provinsi : names[0];
+      const names = Object.keys(catalog).sort((a, b) => displayPoldaName(a).localeCompare(displayPoldaName(b), "id"));
+      provinsiSelect.innerHTML = names.map((key) => `<option value="${esc(key)}">${esc(displayPoldaName(key))}</option>`).join("");
+      const wantedKey = realPoldaKeyShared(provinsi);
+      const nextProvinsi = names.includes(provinsi) ? provinsi : (names.includes(wantedKey) ? wantedKey : names[0]);
       provinsiSelect.value = nextProvinsi;
-      const cities = areaMap()[nextProvinsi] || [];
+      const cities = catalog[nextProvinsi] || [];
       const kotaSelect = document.getElementById("userKota");
-      kotaSelect.innerHTML = cities.map((name) => `<option>${esc(name)}</option>`).join("");
-      kotaSelect.value = cities.includes(kota) ? kota : cities[0];
+      kotaSelect.innerHTML = cities.map((name) => `<option value="${esc(name)}">${esc(displayPolresName(name))}</option>`).join("");
+      const wantNorm = normPolresShared(kota);
+      const matchedCity = cities.includes(kota)
+        ? kota
+        : (cities.find((c) => normPolresShared(c) === wantNorm) || cities[0] || "");
+      kotaSelect.value = matchedCity;
     }
 
     const ACCESS_ROLES = ["Eksekutif 1", "Eksekutif 2", "Eksekutif 3", "Operator"];

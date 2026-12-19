@@ -175,9 +175,19 @@
         return;
       }
       if (id === "strategis") {
-        switchOperatorView("viewStrategic");
-        paintStrategic();
+        if (typeof openStrategicCategory === "function") openStrategicCategory("all");
+        else {
+          switchOperatorView("viewStrategic");
+          paintStrategic();
+        }
         paintMenu(id, "crud");
+        return;
+      }
+      if (id === "obv" || id === "wisata" || id === "ibadah") {
+        const mapKat = { obv: "obvit", wisata: "wisata", ibadah: "ibadah" }[id];
+        if (typeof openStrategicCategory === "function") openStrategicCategory(mapKat);
+        else switchOperatorView("viewStrategic");
+        paintMenu(id, "show");
         return;
       }
       const liveLeaves = { kompulir: "viewKompulir", dokumen: "viewDokumen" };

@@ -498,13 +498,24 @@ router.put("/grants", async (req, res) => {
   res.json({ ok: true });
 });
 
+function changedSummary(pairs, fallback) {
+  const changed = [];
+  for (const [label, before, after] of pairs) {
+    const a = before == null ? "" : String(before).trim();
+    const b = after == null ? "" : String(after).trim();
+    if (a !== b) changed.push(label);
+  }
+  if (!changed.length) return fallback;
+  return "Ubah: " + changed.slice(0, 5).join(", ") + (changed.length > 5 ? " (+" + (changed.length - 5) + ")" : "");
+}
+
 router.post("/reports", async (req, res) => {
   const user = await users.currentPublicUser(req);
   if (!user) {
     res.status(401).json({ error: "Masuk dulu." });
     return;
   }
-  if (user.role !== "Operator") {
+  if (!users.isOperator(user)) {
     res.status(403).json({ error: "Input gangguan hanya untuk akun Operator." });
     return;
   }
@@ -529,6 +540,7 @@ router.post("/reports", async (req, res) => {
     report = await reportStore.create({
       userId: user.id,
       officer: user.name,
+      actorRole: user.role,
       polda: text(body.polda, 120),
       polres: text(body.polres, 120),
       poldaKey: user.polda || text(body.poldaKey, 80),
@@ -552,13 +564,98 @@ router.post("/reports", async (req, res) => {
   res.status(201).json(report);
 });
 
+router.put("/reports/:id", async (req, res) => {
+  const user = await users.currentPublicUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Masuk dulu." });
+    return;
+  }
+  if (!users.isOperator(user)) {
+    res.status(403).json({ error: "Edit data gangguan hanya untuk akun Operator." });
+    return;
+  }
+  const id = Number(req.params.id);
+  const found = await reportStore.findById(id);
+  if (!found) {
+    res.status(404).json({ error: "Laporan tidak ditemukan." });
+    return;
+  }
+  if (!users.canEditReport(user, found)) {
+    res.status(403).json({ error: "Data ini berada di luar wilayah penempatan Anda." });
+    return;
+  }
+  const body = req.body || {};
+  const nextPayload = {
+    giat: text(body.giat, 80),
+    kegiatanDate: dateYmd(body.kegiatanDate) || found.kegiatanDate,
+    tingkat: text(body.tingkat, 8),
+    rawan: text(body.rawan, 80),
+    faktor: text(body.faktor, 80),
+    penyebab: text(body.penyebab, 160),
+    road: text(body.road, 180),
+    coord: text(body.coord, 80),
+    detail: text(body.detail, 2000)
+  };
+  if (!nextPayload.giat || !nextPayload.kegiatanDate) {
+    res.status(400).json({ error: "Pilih jenis giat dan tanggal kegiatan." });
+    return;
+  }
+  let nextPhotos;
+  let newlySaved = [];
+  if (Array.isArray(body.photos) || Array.isArray(body.keepUrls)) {
+    const keepSet = new Set(Array.isArray(body.keepUrls) ? body.keepUrls.map((u) => String(u || "")) : []);
+    const kept = (found.photos || []).filter((p) => keepSet.has(p.url));
+    const slots = Math.max(0, 3 - kept.length);
+    const incoming = Array.isArray(body.photos) ? body.photos.slice(0, slots) : [];
+    newlySaved = incoming.map(savePhoto);
+    if (newlySaved.some((photo) => !photo)) {
+      newlySaved.forEach((photo) => photo && removePhoto(photo.url));
+      res.status(400).json({ error: "Foto tidak bisa disimpan." });
+      return;
+    }
+    nextPhotos = kept.concat(newlySaved);
+    if (!nextPhotos.length && (found.photos || []).length) {
+      newlySaved.forEach((photo) => photo && removePhoto(photo.url));
+      res.status(400).json({ error: "Minimal 1 foto dokumentasi harus tetap ada." });
+      return;
+    }
+  }
+  const summary = changedSummary([
+    ["Jenis Giat", found.giat, nextPayload.giat],
+    ["Tanggal", found.kegiatanDate, nextPayload.kegiatanDate],
+    ["Lokasi", found.road, nextPayload.road],
+    ["Status Gangguan", found.rawan, nextPayload.rawan],
+    ["Faktor", found.faktor, nextPayload.faktor],
+    ["Penyebab", found.penyebab, nextPayload.penyebab],
+    ["Tingkat", found.tingkat, nextPayload.tingkat],
+    ["Koordinat", found.coord, nextPayload.coord],
+    ["Keterangan", found.detail, nextPayload.detail]
+  ], newlySaved.length ? "Pembaruan foto dokumentasi" : "Pembaruan data gangguan");
+  try {
+    const updated = await reportStore.update(id, Object.assign({}, nextPayload, nextPhotos ? { photos: nextPhotos } : {}, {
+      updatedById: user.id,
+      updatedByName: user.name,
+      actorRole: user.role,
+      auditSummary: summary
+    }));
+    if (nextPhotos) {
+      const nextSet = new Set(nextPhotos.map((p) => p.url));
+      (found.photos || []).forEach((p) => { if (!nextSet.has(p.url)) removePhoto(p.url); });
+    }
+    res.json(updated);
+  } catch (error) {
+    newlySaved.forEach((photo) => photo && removePhoto(photo.url));
+    res.status(500).json({ error: "Perubahan laporan belum tersimpan." });
+  }
+});
+
 router.delete("/reports/:id", async (req, res) => {
   const user = await users.currentPublicUser(req);
   if (!user) {
     res.status(401).json({ error: "Masuk dulu." });
     return;
   }
-  if (user.role !== "Operator" && user.role !== "Admin") {
+  if (!users.isOperator(user) && user.role !== "Admin") {
     res.status(403).json({ error: "Hapus laporan hanya untuk Operator atau Admin." });
     return;
   }
@@ -599,11 +696,13 @@ function parseStrategicPayload(body) {
   const kategori = strategicStore.normalizeCategory(body && body.kategori);
   const namaObjek = text(body && body.namaObjek, 180);
   const jenisFasilitas = text(body && body.jenisFasilitas, 120);
+  const subKategori = strategicStore.inferSubCategory(kategori || "obvit", text(body && body.subKategori, 100), jenisFasilitas);
   const road = text(body && body.road, 220);
   const coord = text(body && body.coord, 80);
   const tanggalData = dateYmd(body && body.tanggalData) || todayYmd();
   return {
     kategori,
+    subKategori,
     namaObjek,
     jenisFasilitas,
     statusPantau: text(body && body.statusPantau, 60) || "Aktif Normal",
@@ -625,7 +724,7 @@ router.post("/strategic-objects", async (req, res) => {
     res.status(401).json({ error: "Masuk dulu." });
     return;
   }
-  if (user.role !== "Operator") {
+  if (!users.isOperator(user)) {
     res.status(403).json({ error: "Input objek strategis hanya untuk akun Operator." });
     return;
   }
@@ -646,6 +745,7 @@ router.post("/strategic-objects", async (req, res) => {
     const created = await strategicStore.create(Object.assign({}, parsed, {
       userId: user.id,
       officer: user.name,
+      actorRole: user.role,
       polda: text(body.polda, 120),
       polres: text(body.polres, 120),
       poldaKey: user.polda || text(body.poldaKey, 80),
@@ -665,14 +765,18 @@ router.put("/strategic-objects/:id", async (req, res) => {
     res.status(401).json({ error: "Masuk dulu." });
     return;
   }
-  if (user.role !== "Operator") {
+  if (!users.isOperator(user)) {
     res.status(403).json({ error: "Perubahan objek strategis hanya untuk akun Operator." });
     return;
   }
   const id = Number(req.params.id);
   const found = await strategicStore.findById(id);
-  if (!found || !users.reportVisible(user, found)) {
+  if (!found) {
     res.status(404).json({ error: "Data objek strategis tidak ditemukan." });
+    return;
+  }
+  if (!users.canEditReport(user, found)) {
+    res.status(403).json({ error: "Data ini berada di luar wilayah penempatan Anda." });
     return;
   }
   const body = req.body || {};
@@ -696,8 +800,29 @@ router.put("/strategic-objects/:id", async (req, res) => {
     }
     nextPhotos = kept.concat(newlySaved);
   }
+  const summary = changedSummary([
+    ["Kategori", found.kategori, parsed.kategori],
+    ["Detail Kategori", found.subKategori, parsed.subKategori],
+    ["Nama Objek", found.namaObjek, parsed.namaObjek],
+    ["Jenis Fasilitas", found.jenisFasilitas, parsed.jenisFasilitas],
+    ["Status Pantau", found.statusPantau, parsed.statusPantau],
+    ["Tanggal", found.tanggalData, parsed.tanggalData],
+    ["Jam Operasional", found.jamOperasional, parsed.jamOperasional],
+    ["Kapasitas Orang", found.kapasitasOrang == null ? "" : found.kapasitasOrang, parsed.kapasitasOrang == null ? "" : parsed.kapasitasOrang],
+    ["Kapasitas Parkir", found.kapasitasParkir == null ? "" : found.kapasitasParkir, parsed.kapasitasParkir == null ? "" : parsed.kapasitasParkir],
+    ["Pengelola", found.pengelola, parsed.pengelola],
+    ["Kontak", found.kontakPengelola, parsed.kontakPengelola],
+    ["Alamat", found.road, parsed.road],
+    ["Koordinat", found.coord, parsed.coord],
+    ["Keterangan", found.detail, parsed.detail]
+  ], newlySaved.length ? "Pembaruan foto dokumentasi" : "Pembaruan objek strategis");
   try {
-    const updated = await strategicStore.update(id, Object.assign({}, parsed, nextPhotos ? { photos: nextPhotos } : {}));
+    const updated = await strategicStore.update(id, Object.assign({}, parsed, nextPhotos ? { photos: nextPhotos } : {}, {
+      updatedById: user.id,
+      updatedByName: user.name,
+      actorRole: user.role,
+      auditSummary: summary
+    }));
     if (nextPhotos) {
       const nextSet = new Set(nextPhotos.map((p) => p.url));
       (found.photos || []).forEach((p) => { if (!nextSet.has(p.url)) removePhoto(p.url); });
@@ -715,7 +840,7 @@ router.delete("/strategic-objects/:id", async (req, res) => {
     res.status(401).json({ error: "Masuk dulu." });
     return;
   }
-  if (user.role !== "Operator" && user.role !== "Admin") {
+  if (!users.isOperator(user) && user.role !== "Admin") {
     res.status(403).json({ error: "Hapus objek strategis hanya untuk Operator atau Admin." });
     return;
   }
