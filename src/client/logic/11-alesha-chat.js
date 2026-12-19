@@ -139,8 +139,14 @@ function aleshaLink(label, url) {
   };
   const style = styles[kind];
   const title = label.replace(/^(?:unduh|download)\s+(?:dokumen|file|berkas)?\s*(?:word|docx?|excel|xlsx?|spreadsheet|csv|pdf|pptx?|powerpoint)?\s*[:\-–—]?\s*/i, "").trim() || label;
-  const fileAttr = `data-ai-file="${encodeURIComponent(href)}" data-ai-ext="${style[7]}" data-ai-name="${encodeURIComponent(title)}"`;
-  const picture = kind === "image" ? `<div class="group relative mt-2 overflow-hidden rounded-xl border border-purple-200 bg-slate-950"><img src="${esc(href)}" alt="" class="mx-auto max-h-[420px] w-full object-contain"><div class="absolute inset-0 flex items-center justify-center gap-2 bg-slate-950/40 opacity-0 group-hover:opacity-100"><button type="button" data-ai-image="${encodeURIComponent(href)}" data-ai-name="${encodeURIComponent(title)}" class="rounded-xl bg-purple-600 px-3.5 py-2 text-xs font-semibold text-white">Perbesar Infografis</button><button type="button" ${fileAttr} class="rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white">Unduh PNG</button></div></div>` : "";
+  const plainTitle = title
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+  const fileAttr = `data-ai-file="${encodeURIComponent(href)}" data-ai-ext="${style[7]}" data-ai-name="${encodeURIComponent(plainTitle)}"`;
+  const picture = kind === "image" ? `<div class="group relative mt-2 overflow-hidden rounded-xl border border-purple-200 bg-slate-950"><img src="${esc(href)}" alt="" class="mx-auto max-h-[420px] w-full object-contain"><div class="absolute inset-0 flex items-center justify-center gap-2 bg-slate-950/40 opacity-0 group-hover:opacity-100"><button type="button" data-ai-image="${encodeURIComponent(href)}" data-ai-name="${encodeURIComponent(plainTitle)}" class="rounded-xl bg-purple-600 px-3.5 py-2 text-xs font-semibold text-white">Perbesar Infografis</button><button type="button" ${fileAttr} class="rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white">Unduh PNG</button></div></div>` : "";
   return `<div class="my-2 space-y-1.5"><div class="my-2.5 flex flex-col items-start justify-between gap-3 rounded-2xl border ${style[3]} bg-gradient-to-r ${style[2]} p-3.5 sm:flex-row sm:items-center"><div class="flex items-center gap-3"><div class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${style[1]} text-xs font-bold tracking-wider text-white">${style[0]}</div><div><div class="text-[13px] font-bold leading-snug text-slate-900">${title}</div><div class="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>${style[6]}</div></div></div><button type="button" ${fileAttr} class="inline-flex shrink-0 items-center gap-2 rounded-xl ${style[4]} px-3.5 py-2 text-xs font-semibold text-white">${style[5]}</button></div>${picture}</div>`;
 }
 
