@@ -1696,6 +1696,7 @@
       note.classList.add("hidden");
       paintSurvey();
       if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
+      if (typeof refreshGangguanMapConsumers === "function") refreshGangguanMapConsumers();
     });
     document.getElementById("surveyRows").addEventListener("click", (event) => {
       const photo = event.target.closest("[data-survey-photo]");
@@ -1719,6 +1720,7 @@
           surveyOpen.delete(id);
           renderSurveyTable();
           if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
+          if (typeof refreshGangguanMapConsumers === "function") refreshGangguanMapConsumers();
         });
       }
     });

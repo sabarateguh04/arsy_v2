@@ -225,28 +225,6 @@
         });
       });
       [
-        ["BLK-01", "Blackspot Tol Cipularang KM 91", "Purwakarta", -6.6218, 107.4192, "Tikungan menurun panjang dengan risiko kecelakaan beruntun kendaraan berat."],
-        ["BLK-02", "Blackspot Tol Cipali KM 118", "Subang", -6.5442, 107.8825, "Ruas lurus kecepatan tinggi rawan microsleep & tabrak belakang."],
-        ["BLK-03", "Blackspot Jalur Nagreg", "Bandung", -7.0185, 107.8861, "Tanjakan dan turunan tajam rawan rem blong angkutan barang."],
-        ["BLK-04", "Blackspot Alas Roban", "Batang", -6.9684, 109.9612, "Koridor berkelok padat kendaraan logistik lintas Pantura."],
-        ["BLK-05", "Blackspot Jalur Puncak Cianjur", "Cianjur", -6.7061, 107.0018, "Turunan curam & kepadatan akhir pekan rawan laka beruntun."],
-        ["BLK-06", "Blackspot Pantura Brebes", "Brebes", -6.8712, 109.0425, "Bauran sepeda motor lokal dan truk besar antarprovinsi."],
-        ["BLK-07", "Blackspot Arteri Porong", "Sidoarjo", -7.5356, 112.7124, "Penyempitan jalur dan pertemuan arus berat arah Malang–Surabaya."],
-        ["BLK-08", "Blackspot Bypass Ngurah Rai", "Denpasar", -8.7245, 115.1886, "Volume tinggi wisatawan & persimpangan sebidang rawan tabrak samping."],
-        ["BLK-09", "Blackspot Medan – Berastagi KM 38", "Deli Serdang", 3.2981, 98.5476, "Tikungan berkabut dan kontur pegunungan rawan selip."],
-        ["BLK-10", "Blackspot Lintas Sumatera Bakauheni", "Lampung Selatan", -5.7845, 105.7120, "Akses pelabuhan dengan dominasi truk muatan berlebih."],
-        ["BLK-11", "Blackspot Jalintim Palembang – Betung", "Banyuasin", -2.8632, 104.5812, "Ruas dua arah padat tanpa median pemisah permanen."],
-        ["BLK-12", "Blackspot Sitinjau Lauik", "Padang", -0.9558, 100.4926, "Kelokan ekstrem dan tanjakan curam prioritas pengawalan."],
-        ["BLK-13", "Blackspot Poros Balikpapan – Samarinda", "Balikpapan", -1.1482, 116.8924, "Koridor berbukit rawan kendaraan angkutan tambang & logistik."],
-        ["BLK-14", "Blackspot Trans Kalimantan Banjarmasin", "Banjarbaru", -3.4426, 114.8415, "Ruas lurus panjang dengan minim penerangan malam hari."],
-        ["BLK-15", "Blackspot Poros Maros – Makassar", "Maros", -5.0124, 119.5742, "Pertemuan arus cepat antar kabupaten dan pasar tumpah."],
-        ["BLK-16", "Blackspot Trans Sulawesi Manado – Bitung", "Minahasa Utara", 1.4648, 125.0215, "Kontur naik turun dekat akses pelabuhan logistik."],
-        ["BLK-17", "Blackspot Jalan Sentani – Jayapura", "Jayapura", -2.5784, 140.5920, "Tikungan tepi danau dengan kecepatan tinggi di malam hari."],
-        ["BLK-18", "Blackspot Koridor Wamena – Kurima", "Jayawijaya", -4.1125, 138.9612, "Akses pegunungan berkabut dengan bahu jalan terbatas."]
-      ].forEach((row) => {
-        points.push({ id: row[0], kind: "blackspot", title: row[1], kota: row[2], lat: row[3], lng: row[4], desc: row[5], jam: "Prioritas 24 jam" });
-      });
-      [
         ["CCTV-01", "CCTV Bundaran HI", "Jakarta Pusat", -6.1754, 106.8272],
         ["CCTV-02", "CCTV Cawang", "Jakarta Timur", -6.2427, 106.8736],
         ["CCTV-03", "CCTV Margonda", "Depok", -6.3940, 106.8226],
@@ -321,66 +299,6 @@
         ["LNG-12", "ETLE Boulevard Piere Tendean", "Manado", 1.4820, 124.8355, "Pemantauan ketertiban koridor pesisir Manado."]
       ].forEach((row) => {
         points.push({ id: row[0], kind: "langgar", title: row[1], kota: row[2], lat: row[3], lng: row[4], desc: row[5], jam: "ETLE 24 jam" });
-      });
-      [
-        ["RLK-01", "Ruas Rawan Laka Akses Bandara Soetta", "Tangerang", -6.1225, 106.6645, "Skor risiko tinggi akibat kecepatan rata-rata di atas batas."],
-        ["RLK-02", "Ruas Rawan Laka Tol Japek KM 48–66", "Bekasi", -6.3485, 107.2850, "Pertemuan jalur layang MBZ dengan kendaraan berat."],
-        ["RLK-03", "Ruas Rawan Laka Pantura Indramayu", "Cirebon", -6.4280, 108.2855, "Jalur lurus panjang rawan kelelahan pengemudi malam."],
-        ["RLK-04", "Ruas Rawan Laka Lingkar Salatiga", "Salatiga", -7.3455, 110.4892, "Turunan panjang rawan kegagalan rem kendaraan berat."],
-        ["RLK-05", "Ruas Rawan Laka Jalur Selatan Kebumen", "Magelang", -7.6845, 109.6620, "Ruas dua arah tanpa median dengan lalu lintas campuran."],
-        ["RLK-06", "Ruas Rawan Laka Mojokerto – Jombang", "Mojokerto", -7.5220, 112.3450, "Tingginya interaksi roda dua dan bus antar provinsi."],
-        ["RLK-07", "Ruas Rawan Laka Gilimanuk – Tabanan", "Denpasar", -8.4620, 114.9250, "Koridor logistik berkelok dengan bahu jalan sempit."],
-        ["RLK-08", "Ruas Rawan Laka Jalinsum Riau", "Pekanbaru", 0.5840, 101.4125, "Angkutan sawit & truk besar di jalan dua lajur."],
-        ["RLK-09", "Ruas Rawan Laka Trans Kalimantan Tengah", "Palangkaraya", -2.2850, 113.9420, "Ruas panjang lurus dengan kecepatan kendaraan tinggi."],
-        ["RLK-10", "Ruas Rawan Laka Poros Parepare", "Makassar", -4.0285, 119.6340, "Tikungan pesisir & tanjakan tajam jalur logistik."]
-      ].forEach((row) => {
-        points.push({ id: row[0], kind: "rawanlaka", title: row[1], kota: row[2], lat: row[3], lng: row[4], desc: row[5], jam: "Prioritas preventif" });
-      });
-      [
-        ["RLG-01", "Rawan Langgar Blok M – Melawai", "Jakarta Selatan", -6.2442, 106.7985, "Dominan pelanggaran tanpa helm & parkir bahu jalan."],
-        ["RLG-02", "Rawan Langgar Kalimalang", "Bekasi", -6.2485, 106.9520, "Pelanggaran melawan arus pada jam pulang kerja."],
-        ["RLG-03", "Rawan Langgar Soekarno-Hatta Bandung", "Bandung", -6.9482, 107.6245, "Pelanggaran batas kecepatan & menerobos APILL."],
-        ["RLG-04", "Rawan Langgar Majapahit Semarang", "Semarang", -7.0045, 110.4640, "Pelanggaran lawan arus & tanpa sabuk pengaman."],
-        ["RLG-05", "Rawan Langgar Wonokromo", "Surabaya", -7.3015, 112.7385, "Pelanggaran marka & kelengkapan kendaraan roda dua."],
-        ["RLG-06", "Rawan Langgar Ring Road Medan", "Medan", 3.5625, 98.6240, "Kecepatan tinggi & tanpa helm di koridor lingkar."],
-        ["RLG-07", "Rawan Langgar Sudirman Palembang", "Palembang", -2.9712, 104.7490, "Pelanggaran parkir liar & rambu larangan putar balik."],
-        ["RLG-08", "Rawan Langgar Perintis Kemerdekaan", "Makassar", -5.1280, 119.4860, "Dominasi pelanggaran helm & lawan arus jam sibuk."]
-      ].forEach((row) => {
-        points.push({ id: row[0], kind: "rawanlanggar", title: row[1], kota: row[2], lat: row[3], lng: row[4], desc: row[5], jam: "Operasi rutin" });
-      });
-      [
-        ["RLB-01", "Rawan Perlambatan Gatot Subroto", "Jakarta Selatan", -6.2315, 106.8240, "Kecepatan rata-rata 14–16 km/j pada pukul 16.30–19.30."],
-        ["RLB-02", "Rawan Perlambatan Margonda Raya", "Depok", -6.3785, 106.8320, "Hambatan samping & antrean putar balik jam sibuk."],
-        ["RLB-03", "Rawan Perlambatan Padalarang – Cimahi", "Cimahi", -6.8685, 107.5160, "Pertemuan arus lokal dan gerbang tol arah Bandung."],
-        ["RLB-04", "Rawan Perlambatan Demak – Kudus", "Semarang", -6.8950, 110.6380, "Perbaikan jalan & dominasi angkutan logistik Pantura."],
-        ["RLB-05", "Rawan Perlambatan A. Yani Surabaya", "Surabaya", -7.3265, 112.7315, "Volume komuter tinggi menuju pusat kota."],
-        ["RLB-06", "Rawan Perlambatan Singosari – Lawang", "Malang", -7.8860, 112.6680, "Kepadatan akses wisata Malang Raya akhir pekan."],
-        ["RLB-07", "Rawan Perlambatan Sunset Road", "Denpasar", -8.6980, 115.1765, "Perlambatan koridor wisata utama sore–malam."],
-        ["RLB-08", "Rawan Perlambatan Jalan Sisingamangaraja", "Medan", 3.5540, 98.7025, "Antrean akses terminal & tol Amplas."]
-      ].forEach((row) => {
-        points.push({ id: row[0], kind: "rawanlambat", title: row[1], kota: row[2], lat: row[3], lng: row[4], desc: row[5], jam: "07.00–09.00 · 16.30–19.30" });
-      });
-      [
-        ["RPD-01", "Rawan Pidana Tanah Abang – Jatibaru", "Jakarta Pusat", -6.1858, 106.8115, "Patroli ekstra pencegahan curanmor & kejahatan jalanan."],
-        ["RPD-02", "Rawan Pidana Akses Tanjung Priok", "Jakarta Utara", -6.1185, 106.8895, "Pengamanan jalur logistik & pencegahan pemalakan malam."],
-        ["RPD-03", "Rawan Pidana Jalur Pantura Subang", "Cirebon", -6.3125, 107.8240, "Pengawalan angkutan barang malam di ruas sepi."],
-        ["RPD-04", "Rawan Pidana Lingkar Utara Surabaya", "Surabaya", -7.2185, 112.7485, "Patroli mobile antisipasi curanmor & balap liar."],
-        ["RPD-05", "Rawan Pidana Lintas Tengah Lampung", "Bandar Lampung", -5.1820, 105.2140, "Pos pengamanan malam koridor angkutan lintas Sumatera."],
-        ["RPD-06", "Rawan Pidana Akses Pelabuhan Soekarno-Hatta", "Makassar", -5.1195, 119.4060, "Patroli gabungan jam rawan 22.00–04.00 WITA."]
-      ].forEach((row) => {
-        points.push({ id: row[0], kind: "rawanpidana", title: row[1], kota: row[2], lat: row[3], lng: row[4], desc: row[5], jam: "Patroli malam" });
-      });
-      [
-        ["RBC-01", "Rawan Genangan Kolong Cawang", "Jakarta Timur", -6.2478, 106.8712, "Genangan cepat saat curah hujan tinggi, pompa siaga."],
-        ["RBC-02", "Rawan Longsor Jalur Puncak", "Bogor", -6.7018, 106.9885, "Lereng curam rawan longsor & pohon tumbang saat hujan lebat."],
-        ["RBC-03", "Rawan Banjir Dayeuhkolot", "Bandung", -6.9855, 107.6245, "Luapan Sungai Citarum memutus akses arteri selatan."],
-        ["RBC-04", "Rawan Rob Pantura Kaligawe", "Semarang", -6.9535, 110.4645, "Genangan pasang laut menghambat jalur nasional Pantura."],
-        ["RBC-05", "Rawan Banjir Porong – Gempol", "Sidoarjo", -7.5425, 112.7040, "Genangan lokal yang memerlukan pengalihan ke tol."],
-        ["RBC-06", "Rawan Longsor Lembah Anai", "Padang", -0.4820, 100.3420, "Koridor tebing sungai rawan longsor & banjir bandang."],
-        ["RBC-07", "Rawan Banjir Jalintim Jambi", "Jambi", -1.6120, 103.6180, "Luapan Sungai Batanghari pada puncak musim hujan."],
-        ["RBC-08", "Rawan Longsor Poros Camba Maros", "Makassar", -4.9625, 119.7420, "Ruas pegunungan karst rawan longsor batu saat hujan."]
-      ].forEach((row) => {
-        points.push({ id: row[0], kind: "rawanbencana", title: row[1], kota: row[2], lat: row[3], lng: row[4], desc: row[5], jam: "Siaga cuaca" });
       });
       [
         ["OBV-01", "Istana Negara & Kawasan Monas", "Jakarta Pusat", -6.1702, 106.8242, "Objek vital kenegaraan dengan pengamanan ring berlapis."],
@@ -606,7 +524,8 @@
         ruasNama: row.ruasNama || row.title,
         wilayah: row.kota,
         ka: null,
-        gisLabel: meta.label
+        gisLabel: meta.label,
+        opRow: row.opRow || null
       };
     }
 
@@ -714,6 +633,21 @@
       if (typeof map.resize === "function") map.resize();
       if (typeof map.setPadding === "function") {
         map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
+      }
+      if (mapTheme === "atlas" && typeof map.easeTo === "function") {
+        const wide = window.innerWidth >= 1100;
+        const globeOpts = {
+          center: [117.4, -2.2],
+          zoom: wide ? 3.25 : 2.85,
+          pitch: 18,
+          bearing: -5,
+          padding: { top: 48, bottom: 92, left: wide ? 80 : 16, right: 32 },
+          duration: animate ? 750 : 0,
+          essential: true
+        };
+        if (animate) map.easeTo(globeOpts);
+        else if (typeof map.jumpTo === "function") map.jumpTo(globeOpts);
+        return;
       }
       const pitch = map3dOn ? map3dTilt : 0;
       const bearing = map3dOn ? map3dRot : 0;
@@ -866,10 +800,20 @@
       const scoped = pKey && pKey !== "all"
         ? features.filter((row) => row.properties && row.properties.polda === pKey)
         : features;
+      let hit = null;
       if (typeof pickPolresCandidate === "function") {
-        return pickPolresCandidate(scoped, (row) => (row.properties && row.properties.polres) || "", polresName);
+        hit = pickPolresCandidate(scoped, (row) => (row.properties && row.properties.polres) || "", polresName);
+      } else {
+        hit = scoped.find((row) => row.properties && row.properties.polres === polresName) || null;
       }
-      return scoped.find((row) => row.properties && row.properties.polres === polresName) || null;
+      if (hit || !pKey || pKey === "all") return hit;
+      if (pKey === "Banten" && /TANGERANG/i.test(polresName)) {
+        const kab = features.find((row) => row.properties && (row.properties.code === "36.03" || /Tangerang,\s*Kab/i.test(row.properties.polres || "")));
+        if (kab) return kab;
+      }
+      return typeof pickPolresCandidate === "function"
+        ? pickPolresCandidate(features, (row) => (row.properties && row.properties.polres) || "", polresName)
+        : (features.find((row) => row.properties && row.properties.polres === polresName) || null);
     }
 
     function fitPoldaGeo(name, polresName) {
@@ -880,10 +824,13 @@
           const pBounds = new window.maplibregl.LngLatBounds();
           walkMapCoords(pf.geometry.coordinates, pBounds);
           if (!pBounds.isEmpty()) {
-            const rightPad = mapFocusRightPad(420, 428, 88);
-            const leftPad = mapFocusLeftPad(52);
+            const isSplit = typeof isPolresSplitActive === "function" && isPolresSplitActive();
+            const rightPad = isSplit ? 32 : mapFocusRightPad(420, 428, 88);
+            const leftPad = isSplit ? 48 : mapFocusLeftPad(52);
             map.fitBounds(pBounds, {
-              padding: { top: 108, right: rightPad, bottom: 196, left: leftPad },
+              padding: isSplit
+                ? { top: 52, right: rightPad, bottom: 58, left: leftPad }
+                : { top: 108, right: rightPad, bottom: 196, left: leftPad },
               pitch: map3dOn ? Math.max(40, map3dTilt) : 0,
               bearing: map3dOn ? -12 : 0,
               duration: 950,
@@ -1195,11 +1142,27 @@
             tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"],
             tileSize: 256
           },
+          "base-atlas-trans": {
+            type: "raster",
+            tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"],
+            tileSize: 256
+          },
+          "base-atlas-dem": {
+            type: "raster-dem",
+            tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+            tileSize: 256,
+            maxzoom: 15,
+            encoding: "terrarium"
+          },
           "base-route": {
             type: "raster",
             tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"],
             tileSize: 256,
             attribution: "&copy; Esri"
+          },
+          "openmaptiles": {
+            type: "vector",
+            url: "https://tiles.openfreemap.org/planet"
           }
         },
         layers: [
@@ -1248,6 +1211,114 @@
             layout: { visibility: "none" }
           },
           {
+            id: "layer-atlas-night-tint",
+            type: "background",
+            layout: { visibility: "none" },
+            paint: {
+              "background-color": "#04162c",
+              "background-opacity": 0.28
+            }
+          },
+          {
+            id: "layer-atlas-hillshade",
+            type: "hillshade",
+            source: "base-atlas-dem",
+            layout: { visibility: "none" },
+            paint: {
+              "hillshade-exaggeration": 0.62,
+              "hillshade-shadow-color": "#020617",
+              "hillshade-highlight-color": "#5eead4",
+              "hillshade-accent-color": "#0ea5e9"
+            }
+          },
+          {
+            id: "layer-tac-buildings-3d",
+            type: "fill-extrusion",
+            source: "openmaptiles",
+            "source-layer": "building",
+            minzoom: 12,
+            filter: ["!", ["has", "hide_3d"]],
+            layout: { visibility: "none" },
+            paint: {
+              "fill-extrusion-color": "#0c2348",
+              "fill-extrusion-height": ["coalesce", ["get", "render_height"], 12],
+              "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+              "fill-extrusion-opacity": 0.66
+            }
+          },
+          {
+            id: "layer-tac-vec-glow",
+            type: "line",
+            source: "openmaptiles",
+            "source-layer": "transportation",
+            minzoom: 5,
+            filter: ["match", ["get", "class"], ["motorway", "trunk", "primary", "secondary"], true, false],
+            layout: { visibility: "none", "line-cap": "round", "line-join": "round" },
+            paint: {
+              "line-color": [
+                "match", ["get", "class"],
+                "motorway", "#22d3ee",
+                "trunk", "#f59e0b",
+                "primary", "#fb7185",
+                "#38bdf8"
+              ],
+              "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.8, 9, 4.4, 12, 7.6, 15, 13],
+              "line-blur": 5.5,
+              "line-opacity": 0.34
+            }
+          },
+          {
+            id: "layer-tac-vec-core",
+            type: "line",
+            source: "openmaptiles",
+            "source-layer": "transportation",
+            minzoom: 5,
+            filter: ["match", ["get", "class"], ["motorway", "trunk", "primary", "secondary", "tertiary"], true, false],
+            layout: { visibility: "none", "line-cap": "round", "line-join": "round" },
+            paint: {
+              "line-color": [
+                "match", ["get", "class"],
+                "motorway", "#67e8f9",
+                "trunk", "#fbbf24",
+                "primary", ["case", ["==", ["get", "ramp"], 1], "#fb7185", "#38bdf8"],
+                "secondary", "#0ea5e9",
+                "#1e40af"
+              ],
+              "line-width": [
+                "interpolate", ["linear"], ["zoom"],
+                5, ["match", ["get", "class"], "motorway", 0.9, "trunk", 0.7, 0.45],
+                10, ["match", ["get", "class"], "motorway", 2.0, "trunk", 1.7, "primary", 1.4, 0.95],
+                13, ["match", ["get", "class"], "motorway", 3.2, "trunk", 2.6, "primary", 2.1, "secondary", 1.5, 0.9],
+                16, ["match", ["get", "class"], "motorway", 5.2, "trunk", 4.2, "primary", 3.4, "secondary", 2.4, 1.5]
+              ],
+              "line-opacity": ["match", ["get", "class"], "tertiary", 0.42, 0.9]
+            }
+          },
+          {
+            id: "layer-tac-vec-flow",
+            type: "line",
+            source: "openmaptiles",
+            "source-layer": "transportation",
+            minzoom: 9,
+            filter: ["match", ["get", "class"], ["motorway", "trunk", "primary"], true, false],
+            layout: { visibility: "none", "line-cap": "round", "line-join": "round" },
+            paint: {
+              "line-color": "#e0f2fe",
+              "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.85, 13, 1.65, 16, 2.8],
+              "line-dasharray": [0.02, 1.2, 1.2, 1.2],
+              "line-opacity": 0.48
+            }
+          },
+          {
+            id: "layer-atlas-trans",
+            type: "raster",
+            source: "base-atlas-trans",
+            layout: { visibility: "none" },
+            paint: {
+              "raster-opacity": 0.85
+            }
+          },
+          {
             id: "layer-base-sat-labels",
             type: "raster",
             source: "base-sat-labels",
@@ -1264,7 +1335,7 @@
     }
 
     function isDarkMapTheme(mode = mapTheme) {
-      return mode === "dark" || mode === "satellite" || mode === "tactical";
+      return mode === "dark" || mode === "satellite" || mode === "tactical" || mode === "atlas";
     }
 
     let tacticalFlowRaf = 0;
@@ -1274,8 +1345,8 @@
     let tacticalAuto3d = false;
     const TACTICAL_DASH_SEQ = (() => {
       const seq = [];
-      const dash = 2.0;
-      const gap = 2.4;
+      const dash = 1.1;
+      const gap = 3.4;
       for (let k = 0; k < 6; k += 1) {
         const g1 = Math.max(0.05, (gap * k) / 6);
         const g2 = Math.max(0.05, gap - g1);
@@ -1299,7 +1370,7 @@
     function startTacticalFlowLoop() {
       if (tacticalFlowRaf) return;
       const tick = (now) => {
-        if (!map || !mapStyleLoaded || mapTheme !== "tactical") {
+        if (!map || !mapStyleLoaded || (mapTheme !== "tactical" && mapTheme !== "atlas")) {
           tacticalFlowRaf = 0;
           return;
         }
@@ -1308,10 +1379,10 @@
           tacticalFlowRaf = 0;
           return;
         }
-        if (now - tacticalFlowLastDashTs >= 65) {
+        if (now - tacticalFlowLastDashTs >= 85) {
           tacticalFlowLastDashTs = now;
           tacticalFlowStep = (tacticalFlowStep + 1) % TACTICAL_DASH_SEQ.length;
-          if (map.getLayer("arsy-routes-flow")) {
+          if (map.getLayer("arsy-routes-flow") && map.getLayoutProperty("arsy-routes-flow", "visibility") === "visible") {
             try {
               map.setPaintProperty("arsy-routes-flow", "line-dasharray", TACTICAL_DASH_SEQ[tacticalFlowStep]);
             } catch (_) {}
@@ -1319,6 +1390,12 @@
         }
         if (now - tacticalFlowLastRadarTs >= 34) {
           tacticalFlowLastRadarTs = now;
+          if (map.getLayer("layer-tac-vec-flow") && map.getLayoutProperty("layer-tac-vec-flow", "visibility") === "visible") {
+            const flowWave = 0.28 + 0.42 * (0.5 + 0.5 * Math.sin(now * 0.0046));
+            try {
+              map.setPaintProperty("layer-tac-vec-flow", "line-opacity", flowWave);
+            } catch (_) {}
+          }
           if (map.getLayer("arsy-routes-bottleneck")) {
             const pulse = 0.42 + 0.36 * (0.5 + 0.5 * Math.sin(now * 0.0042));
             try {
@@ -1327,10 +1404,10 @@
           }
           if (map.getLayer("arsy-tactical-radar")) {
             const wave = (now * 0.00075) % 1;
-            const rScale = 1.0 + wave * 1.65;
+            const radarPx = 15 + wave * 24;
             const alpha = Math.max(0.04, 0.72 * (1 - wave));
             try {
-              map.setPaintProperty("arsy-tactical-radar", "circle-radius", ["*", ["coalesce", ["get", "radarR"], 14], rScale]);
+              map.setPaintProperty("arsy-tactical-radar", "circle-radius", radarPx);
               map.setPaintProperty("arsy-tactical-radar", "circle-stroke-opacity", alpha);
             } catch (_) {}
           }
@@ -1342,27 +1419,50 @@
 
     function mapThemeToken(mode = mapTheme) {
       if (mode === "tactical") return "live-tactical";
+      if (mode === "atlas") return "argos-atlas";
       if (mode === "dark") return "gelap";
       if (mode === "satellite") return "satelit";
       if (mode === "route") return "route-maps";
       return "terang";
     }
 
+    const MAP_THEME_LABELS = {
+      light: "Standar Terang",
+      dark: "Mode Gelap",
+      satellite: "Citra Satelit",
+      route: "Rute & Tol",
+      tactical: "Taktis Lalu Lintas",
+      atlas: "Globe 3D Atlas"
+    };
+
+    function setMapThemeDropdownOpen(open) {
+      const dd = document.getElementById("mapThemeDropdown");
+      const btn = document.getElementById("mapThemeBtn");
+      if (!dd) return;
+      dd.classList.toggle("is-open", !!open);
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
     function applyMapTheme(mode) {
       const prevTheme = mapTheme;
-      mapTheme = (mode === "dark" || mode === "satellite" || mode === "route" || mode === "tactical") ? mode : "light";
+      mapTheme = (mode === "dark" || mode === "satellite" || mode === "route" || mode === "tactical" || mode === "atlas") ? mode : "light";
       const darkLike = isDarkMapTheme(mapTheme);
       const token = mapThemeToken(mapTheme);
       document.querySelectorAll("[data-map-theme]").forEach((btn) => {
-        btn.classList.toggle("is-on", btn.getAttribute("data-map-theme") === mapTheme);
+        const active = btn.getAttribute("data-map-theme") === mapTheme;
+        btn.classList.toggle("is-on", active);
+        if (btn.getAttribute("role") === "option") btn.setAttribute("aria-selected", active ? "true" : "false");
       });
-      if (typeof syncSlidingPill === "function") {
-        syncSlidingPill(document.querySelector(".map-theme-switch"));
-      }
+      const dd = document.getElementById("mapThemeDropdown");
+      if (dd) dd.setAttribute("data-active-theme", mapTheme);
+      const ddLbl = document.getElementById("mapThemeBtnLabel");
+      if (ddLbl) ddLbl.textContent = MAP_THEME_LABELS[mapTheme] || "Mode Gelap";
+      setMapThemeDropdownOpen(false);
       const host = document.getElementById("viewMap");
       if (host) {
         host.classList.toggle("is-dark", darkLike);
         host.classList.toggle("is-tactical", mapTheme === "tactical");
+        host.classList.toggle("is-atlas", mapTheme === "atlas");
         host.setAttribute("data-map-mode", token);
       }
       document.documentElement.setAttribute("data-map-mode", token);
@@ -1372,14 +1472,41 @@
       };
       const usesDarkTiles = mapTheme === "dark" || mapTheme === "tactical";
       const isTac = mapTheme === "tactical";
+      const isAtlas = mapTheme === "atlas";
       setVis("layer-base-light", mapTheme === "light");
       setVis("layer-base-light-ref", mapTheme === "light");
       setVis("layer-base-dark", usesDarkTiles);
       setVis("layer-base-dark-ref", usesDarkTiles);
       setVis("layer-tactical-blueprint-tint", isTac);
-      setVis("layer-base-sat", mapTheme === "satellite");
-      setVis("layer-base-sat-labels", mapTheme === "satellite");
+      setVis("layer-base-sat", mapTheme === "satellite" || isAtlas);
+      setVis("layer-atlas-night-tint", isAtlas);
+      setVis("layer-atlas-hillshade", isAtlas && ((document.getElementById("mapPolda") || {}).value || "all") !== "all");
+      setVis("layer-tac-buildings-3d", isTac || isAtlas);
+      setVis("layer-tac-vec-glow", isTac || isAtlas);
+      setVis("layer-tac-vec-core", isTac || isAtlas);
+      setVis("layer-tac-vec-flow", isTac);
+      if (map.getLayer("layer-tac-buildings-3d")) {
+        map.setPaintProperty("layer-tac-buildings-3d", "fill-extrusion-color", isAtlas ? "#0c2d48" : "#0b2245");
+        map.setPaintProperty("layer-tac-buildings-3d", "fill-extrusion-opacity", isAtlas ? 0.62 : 0.72);
+      }
+      if (map.getLayer("layer-tac-vec-glow")) {
+        map.setPaintProperty("layer-tac-vec-glow", "line-opacity", isAtlas ? 0.24 : 0.34);
+      }
+      if (map.getLayer("layer-tac-vec-core")) {
+        map.setPaintProperty("layer-tac-vec-core", "line-opacity", isAtlas
+          ? ["match", ["get", "class"], "tertiary", 0.28, 0.72]
+          : ["match", ["get", "class"], "tertiary", 0.42, 0.9]);
+      }
+      setVis("layer-atlas-trans", false);
+      setVis("layer-base-sat-labels", mapTheme === "satellite" || (isAtlas && ((document.getElementById("mapPolda") || {}).value || "all") === "all"));
       setVis("layer-base-route", mapTheme === "route");
+      if (map.getLayer("layer-base-sat")) {
+        const atlasNational = isAtlas && (((document.getElementById("mapPolda") || {}).value || "all") === "all");
+        map.setPaintProperty("layer-base-sat", "raster-contrast", atlasNational ? 0.42 : (isAtlas ? 0.32 : 0));
+        map.setPaintProperty("layer-base-sat", "raster-saturation", atlasNational ? -0.34 : (isAtlas ? -0.44 : 0));
+        map.setPaintProperty("layer-base-sat", "raster-brightness-min", isAtlas ? 0.01 : 0);
+        map.setPaintProperty("layer-base-sat", "raster-brightness-max", atlasNational ? 0.56 : (isAtlas ? 0.68 : 1));
+      }
       if (map.getLayer("layer-base-dark")) {
         map.setPaintProperty("layer-base-dark", "raster-brightness-min", isTac ? 0.02 : 0);
         map.setPaintProperty("layer-base-dark", "raster-brightness-max", isTac ? 0.56 : 1);
@@ -1392,17 +1519,18 @@
         map.setPaintProperty("layer-base-dark-ref", "raster-opacity", isTac ? 0.84 : 1);
       }
       if (map.getLayer("bg-ocean")) {
-        const bgCol = mapTheme === "tactical"
-          ? "#030917"
-          : (mapTheme === "dark" ? "#060d1b" : (mapTheme === "satellite" ? "#071326" : (mapTheme === "route" ? "#cfe6f8" : "#d4e4f4")));
+        const bgCol = isAtlas
+          ? "#02060c"
+          : (isTac ? "#030917" : (mapTheme === "dark" ? "#060d1b" : (mapTheme === "satellite" ? "#071326" : (mapTheme === "route" ? "#cfe6f8" : "#d4e4f4"))));
         map.setPaintProperty("bg-ocean", "background-color", bgCol);
       }
+      syncAtlasCameraAndTerrain(true);
       if (typeof map.setLight === "function") {
         try {
           map.setLight({
             anchor: "viewport",
-            color: mapTheme === "tactical" ? "#7dd3fc" : (mapTheme === "dark" ? "#bae6fd" : "#ffffff"),
-            intensity: mapTheme === "tactical" ? 0.78 : (mapTheme === "dark" ? 0.68 : 0.52),
+            color: isTac ? "#7dd3fc" : (isAtlas ? "#e0f2fe" : (mapTheme === "dark" ? "#bae6fd" : "#ffffff")),
+            intensity: isTac ? 0.78 : (isAtlas ? 0.86 : (mapTheme === "dark" ? 0.68 : 0.52)),
             position: [1.4, 210, 36]
           });
         } catch (_) {}
@@ -1410,38 +1538,133 @@
       if (typeof map.setSky === "function") {
         try {
           map.setSky({
-            "sky-color": mapTheme === "tactical" ? "#040d21" : (darkLike ? "#07152e" : "#93c5fd"),
-            "sky-horizon-blend": 0.45,
-            "horizon-color": mapTheme === "tactical" ? "#0e2b5c" : (darkLike ? "#163561" : "#e2eef9"),
-            "horizon-fog-blend": 0.55,
-            "fog-color": mapTheme === "tactical" ? "#061530" : (darkLike ? "#0a1933" : "#dce8f4"),
-            "atmosphere-blend": mapTheme === "tactical" ? 0.65 : 0.5
+            "sky-color": isAtlas ? "#02060d" : (isTac ? "#040d21" : (darkLike ? "#07152e" : "#93c5fd")),
+            "sky-horizon-blend": isAtlas ? 0.28 : 0.45,
+            "horizon-color": isAtlas ? "#0891b2" : (isTac ? "#0e2b5c" : (darkLike ? "#163561" : "#e2eef9")),
+            "horizon-fog-blend": isAtlas ? 0.42 : 0.55,
+            "fog-color": isAtlas ? "#04162d" : (isTac ? "#061530" : (darkLike ? "#0a1933" : "#dce8f4")),
+            "atmosphere-blend": isAtlas ? 0.88 : (isTac ? 0.65 : 0.5)
           });
         } catch (_) {}
       }
-      if (mapTheme === "tactical") {
+      const wantsAuto3d = isTac || isAtlas;
+      const hadAuto3d = prevTheme === "tactical" || prevTheme === "atlas";
+      const selPoldaVal = (document.getElementById("mapPolda") || {}).value || "all";
+      if (wantsAuto3d) {
+        const targetPitch = (isAtlas && selPoldaVal === "all") ? 18 : map3dTilt;
         if (!map3dOn) {
           tacticalAuto3d = true;
           map3dOn = true;
-          applyMap3d();
-        } else if (typeof map.easeTo === "function") {
-          const curPitch = typeof map.getPitch === "function" ? map.getPitch() : 0;
-          if (curPitch < 30) {
-            map.easeTo({ pitch: map3dTilt, bearing: map3dRot, duration: 700, essential: true });
-          }
+          applyMap3d(true);
         }
-      } else if (prevTheme === "tactical" && tacticalAuto3d) {
+        if (isAtlas && prevTheme !== "atlas" && selPoldaVal === "all") {
+          fitIndonesiaHome(true);
+        } else if (typeof map.easeTo === "function") {
+          map.easeTo({ pitch: targetPitch, bearing: isAtlas && selPoldaVal === "all" ? -5 : map3dRot, duration: 700, essential: true });
+        }
+      } else if (hadAuto3d && tacticalAuto3d) {
         tacticalAuto3d = false;
         map3dOn = false;
         applyMap3d();
+        if (prevTheme === "atlas" && selPoldaVal === "all") {
+          fitIndonesiaHome(true);
+        }
       }
       styleMapBorders();
       if (prevTheme !== mapTheme && (prevTheme === "tactical" || mapTheme === "tactical") && gisInfoWin) {
         closePoint();
       }
       if (typeof applyGisScope === "function") applyGisScope();
-      if (mapTheme === "tactical") startTacticalFlowLoop();
+      if (typeof paintAtlasConstellation === "function") paintAtlasConstellation();
+      if (typeof updateAtlasTelemetryHud === "function") updateAtlasTelemetryHud();
+      if (mapTheme === "tactical" || mapTheme === "atlas") startTacticalFlowLoop();
       else stopTacticalFlowLoop();
+    }
+
+    function syncAtlasOrbitalState() {
+      const host = document.getElementById("viewMap");
+      if (!host) return;
+      const isAtlas = mapTheme === "atlas";
+      const isTac = mapTheme === "tactical";
+      const selPoldaVal = (document.getElementById("mapPolda") || {}).value || "all";
+      const z = map && typeof map.getZoom === "function" ? map.getZoom() : 4;
+      const globeVisible = isAtlas && selPoldaVal === "all" && z < 4.85;
+      host.classList.toggle("is-atlas-globe", globeVisible);
+    }
+
+    function syncAtlasCameraAndTerrain(skipCamera) {
+      if (!map || !mapStyleLoaded) return;
+      const isAtlas = mapTheme === "atlas";
+      const isTac = mapTheme === "tactical";
+      const selPoldaVal = (document.getElementById("mapPolda") || {}).value || "all";
+      const national = selPoldaVal === "all";
+      const showDetailLayers = isAtlas && !national;
+      if (map.getLayer("layer-atlas-hillshade")) {
+        map.setLayoutProperty("layer-atlas-hillshade", "visibility", showDetailLayers ? "visible" : "none");
+      }
+      if (map.getLayer("layer-atlas-trans")) {
+        map.setLayoutProperty("layer-atlas-trans", "visibility", "none");
+      }
+      if (map.getLayer("layer-base-sat-labels")) {
+        const showLabels = mapTheme === "satellite" || (isAtlas && national);
+        map.setLayoutProperty("layer-base-sat-labels", "visibility", showLabels ? "visible" : "none");
+      }
+      if (map.getLayer("layer-base-sat")) {
+        const nightSat = isAtlas && national;
+        map.setPaintProperty("layer-base-sat", "raster-contrast", nightSat ? 0.42 : (isAtlas ? 0.32 : 0));
+        map.setPaintProperty("layer-base-sat", "raster-saturation", nightSat ? -0.34 : (isAtlas ? -0.44 : 0));
+        map.setPaintProperty("layer-base-sat", "raster-brightness-max", nightSat ? 0.56 : (isAtlas ? 0.68 : 1));
+      }
+      const wantProj = isAtlas && national ? "globe" : "mercator";
+      if (typeof map.setProjection === "function") {
+        try {
+          const curProj = map.getProjection && map.getProjection();
+          if (!curProj || curProj.type !== wantProj) {
+            map.setProjection({ type: wantProj });
+          }
+        } catch (_) {}
+      }
+      if (typeof map.setTerrain === "function") {
+        try {
+          const hadTerrain = !!map.getTerrain();
+          const wantTerrain = !!(isAtlas && !national && map.getSource("base-atlas-dem"));
+          if (wantTerrain) {
+            map.setTerrain({ source: "base-atlas-dem", exaggeration: 2.0 });
+          } else {
+            map.setTerrain(null);
+          }
+          if (hadTerrain !== wantTerrain) {
+            setTimeout(() => {
+              if (!map || !mapStyleLoaded) return;
+              if (mapTheme === "tactical" && typeof paintTacticalNetwork === "function") paintTacticalNetwork();
+              if (mapTheme === "atlas" && typeof paintAtlasConstellation === "function") paintAtlasConstellation();
+              if (typeof map.triggerRepaint === "function") map.triggerRepaint();
+            }, 160);
+          }
+        } catch (_) {}
+      }
+      if (typeof map.setSky === "function") {
+        try {
+          const atlasNational = isAtlas && national;
+          map.setSky({
+            "sky-color": isAtlas ? "#02060d" : (isTac ? "#040d21" : (isDarkMapTheme() ? "#07152e" : "#93c5fd")),
+            "sky-horizon-blend": atlasNational ? 0.28 : 0.48,
+            "horizon-color": atlasNational ? "#0891b2" : (isAtlas ? "#0b2447" : (isTac ? "#0e2b5c" : (isDarkMapTheme() ? "#163561" : "#e2eef9"))),
+            "horizon-fog-blend": atlasNational ? 0.42 : (isAtlas ? 0.14 : 0.55),
+            "fog-color": atlasNational ? "#04162d" : (isAtlas ? "#020714" : (isTac ? "#061530" : (isDarkMapTheme() ? "#0a1933" : "#dce8f4"))),
+            "atmosphere-blend": atlasNational ? 0.88 : (isAtlas ? 0.24 : (isTac ? 0.65 : 0.5))
+          });
+        } catch (_) {}
+      }
+      syncAtlasOrbitalState();
+      if (!skipCamera && isAtlas && typeof map.easeTo === "function") {
+        map.easeTo({
+          pitch: national ? 18 : 46,
+          bearing: national ? -5 : map3dRot,
+          duration: 650,
+          essential: true
+        });
+      }
     }
 
     function legendColorStops(pillar, polresView) {
@@ -1906,6 +2129,12 @@
           const preferBare = !/\bKOTA\b/.test(normalizePolresKey(props.polres));
           remember(props.polres, center, preferBare);
           if (props.polda && props.polres) remember(props.polda + "|" + props.polres, center, false);
+          if (props.code === "36.03") {
+            const safeCenter = [106.5278, -6.1926];
+            remember("Banten|Tangerang", safeCenter, false);
+            remember("Banten|Tangerang Kota", safeCenter, false);
+            remember("Banten|Polresta Tangerang", safeCenter, false);
+          }
         });
       }
       polresCentroidIndex = index;
@@ -2110,14 +2339,16 @@
       const choroBox = document.getElementById("suppChoropleth");
       const choroOn = choroBox ? choroBox.checked : true;
       const hideOuterPolda = isSinglePolres || selPolda === "Jakarta Raya";
-      const tacOn = mapTheme === "tactical";
-      const routesOk = !isSinglePolres || tacOn;
+      const tacOn = mapTheme === "tactical" || mapTheme === "atlas";
+      const curZoom = typeof map.getZoom === "function" ? map.getZoom() : 5;
+      const useRealVecAtZoom = tacOn && (curZoom >= 8.2 || !isNationalView);
+      const routesOk = (!isSinglePolres || tacOn) && !useRealVecAtZoom;
       const setVis = (layerId, on) => {
         if (map.getLayer(layerId)) map.setLayoutProperty(layerId, "visibility", on ? "visible" : "none");
       };
-      const tolOn = legendLayerOn("legendLayerTol") || tacOn;
-      const arteriOn = legendLayerOn("legendLayerArteri") || tacOn;
-      const localOn = tacOn && (tolOn || arteriOn);
+      const tolOn = legendLayerOn("legendLayerTol") || (tacOn && !useRealVecAtZoom);
+      const arteriOn = legendLayerOn("legendLayerArteri") || (tacOn && !useRealVecAtZoom);
+      const localOn = false;
       const kinds = [];
       if (tolOn) kinds.push("tol");
       if (arteriOn) kinds.push("arteri");
@@ -2660,9 +2891,13 @@
         const matchedPolres = selPolres !== "all" ? resolvePolresGeoFeature(pGeo.features, selPolda, selPolres) : null;
         const targetPolres = matchedPolres && matchedPolres.properties ? matchedPolres.properties.polres : selPolres;
         pGeo.features.forEach((f) => {
-          if (!f.properties || f.properties.polda !== pKey) return;
+          if (!f.properties) return;
           const polres = f.properties.polres;
-          if (selPolres !== "all" && polres !== targetPolres) return;
+          if (selPolres !== "all") {
+            if (matchedPolres ? f !== matchedPolres : (f.properties.polda !== pKey || polres !== targetPolres)) return;
+          } else if (f.properties.polda !== pKey) {
+            return;
+          }
           const centerPos = geoFeatureCentroid(f.geometry) || POLRES_COORDS[polres];
           if (!centerPos) return;
           // In single-Polres tactical view, anchor pill cleanly at northern border edge so downtown pins stay 100% clear!
@@ -2727,8 +2962,10 @@
       const filtered = base.features.filter((f) => {
         const polda = f.properties.polda;
         const polres = f.properties.polres;
+        if (selPolres !== "all") {
+          return matchedPolres ? f === matchedPolres : (polda === pKey && polres === targetPolres);
+        }
         if (selPolda !== "all" && polda !== pKey) return false;
-        if (selPolres !== "all" && polres !== targetPolres) return false;
         return true;
       });
       return {
@@ -2756,7 +2993,7 @@
             }
           }
           const tileH = Math.max(600, (baseH + stepOffset) * hScale);
-          const extrudeOn = map3dOn && mapTheme !== "route";
+          const extrudeOn = map3dOn && mapTheme !== "route" && mapTheme !== "atlas";
           const height = !extrudeOn ? 0 : ((polresOn || hover) ? tileH + 9500 * hScale : tileH);
           const plinthH = !extrudeOn ? 0 : Math.min(height, 3800 * hScale);
           const fill = hover ? "#fb923c" : ev.fill;
@@ -2805,7 +3042,7 @@
             const sp = Math.max(b.getEast() - b.getWest(), b.getNorth() - b.getSouth());
             hScale = Math.max(0.08, Math.min(1, sp / 3.2));
           }
-          const extrudeOn = map3dOn && mapTheme !== "route";
+          const extrudeOn = map3dOn && mapTheme !== "route" && mapTheme !== "atlas";
           const height = (!extrudeOn || hidePlinth) ? 0 : ((on || hover) ? (baseH + 9500) * hScale : baseH * hScale);
           const plinthH = (!extrudeOn || hidePlinth) ? 0 : Math.min(height, 3800 * hScale);
           const fill = hover ? "#fb923c" : ev.fill;
@@ -2827,6 +3064,7 @@
 
     function styleMapBorders() {
       if (!map || !mapStyleLoaded || !mapBorderReady) return;
+      syncAtlasCameraAndTerrain(true);
       const choroBox = document.getElementById("suppChoropleth");
       const choroOn = choroBox ? choroBox.checked : true;
       const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
@@ -2852,37 +3090,40 @@
       const hideOuterPolda = isSinglePolres || selPolda === "Jakarta Raya";
 
       const isTac = mapTheme === "tactical";
-      const suppressExtrudeForGrid = isTac && !isNationalView;
+      const isAtlas = mapTheme === "atlas";
+      const suppressExtrudeForGrid = (isTac && !isNationalView) || isAtlas;
 
       if (map.getLayer("arsy-polres-mask")) {
         map.setLayoutProperty("arsy-polres-mask", "visibility", choroOn && selPolda !== "all" ? "visible" : "none");
-        map.setPaintProperty("arsy-polres-mask", "fill-color", isTac ? "#020714" : (isDarkMapTheme() ? "#020617" : "#0f172a"));
-        map.setPaintProperty("arsy-polres-mask", "fill-opacity", isTac ? (isSinglePolres ? 0.64 : 0.48) : (mapTheme === "dark" ? 0.44 : (mapTheme === "satellite" ? 0.36 : 0.2)));
+        map.setPaintProperty("arsy-polres-mask", "fill-color", (isTac || isAtlas) ? "#020714" : (isDarkMapTheme() ? "#020617" : "#0f172a"));
+        map.setPaintProperty("arsy-polres-mask", "fill-opacity", isAtlas ? (isSinglePolres ? 0.52 : 0.34) : (isTac ? (isSinglePolres ? 0.64 : 0.48) : (mapTheme === "dark" ? 0.44 : (mapTheme === "satellite" ? 0.36 : 0.2))));
       }
       if (map.getLayer("arsy-polres-tactical-fill")) {
         map.setLayoutProperty("arsy-polres-tactical-fill", "visibility", choroOn && isSinglePolres ? "visible" : "none");
-        map.setPaintProperty("arsy-polres-tactical-fill", "fill-color", isTac ? "#0ea5e9" : ["get", "fill"]);
-        map.setPaintProperty("arsy-polres-tactical-fill", "fill-opacity", isTac ? 0.09 : (mapTheme === "route" ? 0.16 : (mapTheme === "satellite" ? 0.24 : (mapTheme === "dark" ? 0.34 : 0.28))));
+        map.setPaintProperty("arsy-polres-tactical-fill", "fill-color", isTac ? "#0ea5e9" : (isAtlas ? "#14b8a6" : ["get", "fill"]));
+        map.setPaintProperty("arsy-polres-tactical-fill", "fill-opacity", isAtlas ? 0.08 : (isTac ? 0.09 : (mapTheme === "route" ? 0.16 : (mapTheme === "satellite" ? 0.24 : (mapTheme === "dark" ? 0.34 : 0.28)))));
       }
       if (map.getLayer("arsy-polres-glow")) {
         const glowOn = choroOn && !isNationalView;
         map.setLayoutProperty("arsy-polres-glow", "visibility", glowOn ? "visible" : "none");
         if (glowOn) {
-          map.setPaintProperty("arsy-polres-glow", "line-color", isTac ? (isSinglePolres ? "#22d3ee" : "#38bdf8") : ["get", "fill"]);
-          map.setPaintProperty("arsy-polres-glow", "line-width", isSinglePolres ? (isTac ? 14 : 11) : (isTac ? 7 : 6));
+          map.setPaintProperty("arsy-polres-glow", "line-color", isAtlas ? (isSinglePolres ? "#2dd4bf" : "#38bdf8") : (isTac ? (isSinglePolres ? "#22d3ee" : "#38bdf8") : ["get", "fill"]));
+          map.setPaintProperty("arsy-polres-glow", "line-width", isSinglePolres ? ((isTac || isAtlas) ? 14 : 11) : ((isTac || isAtlas) ? 7 : 6));
           map.setPaintProperty("arsy-polres-glow", "line-blur", isSinglePolres ? 7 : 3.6);
-          map.setPaintProperty("arsy-polres-glow", "line-opacity", isSinglePolres ? (isTac ? 0.82 : 0.72) : (isTac ? 0.56 : 0.5));
+          map.setPaintProperty("arsy-polres-glow", "line-opacity", isSinglePolres ? ((isTac || isAtlas) ? 0.82 : 0.72) : ((isTac || isAtlas) ? 0.56 : 0.5));
         }
       }
       if (map.getLayer("arsy-polres-tactical-line")) {
         map.setLayoutProperty("arsy-polres-tactical-line", "visibility", choroOn && isSinglePolres ? "visible" : "none");
-        map.setPaintProperty("arsy-polres-tactical-line", "line-color", isTac ? "#7dd3fc" : (isDarkMapTheme() ? "#ffffff" : "#0b1f4a"));
-        map.setPaintProperty("arsy-polres-tactical-line", "line-width", isTac ? 2.6 : 2.4);
+        map.setPaintProperty("arsy-polres-tactical-line", "line-color", isAtlas ? "#5eead4" : (isTac ? "#7dd3fc" : (isDarkMapTheme() ? "#ffffff" : "#0b1f4a")));
+        map.setPaintProperty("arsy-polres-tactical-line", "line-width", (isTac || isAtlas) ? 2.6 : 2.4);
       }
       if (map.getLayer("arsy-poldas-glow")) {
         map.setLayoutProperty("arsy-poldas-glow", "visibility", choroOn && !hideOuterPolda ? "visible" : "none");
         if (isTac) {
           map.setPaintProperty("arsy-poldas-glow", "line-color", "#22d3ee");
+        } else if (isAtlas) {
+          map.setPaintProperty("arsy-poldas-glow", "line-color", "#2dd4bf");
         } else {
           map.setPaintProperty("arsy-poldas-glow", "line-color", ["get", "fill"]);
         }
@@ -2890,7 +3131,7 @@
       const showPoldaFill = choroOn && (isNationalView || (!isSinglePolres && selPolda !== "Jakarta Raya"));
       if (map.getLayer("arsy-poldas-fill")) {
         map.setLayoutProperty("arsy-poldas-fill", "visibility", showPoldaFill && (!map3dOn || suppressExtrudeForGrid) ? "visible" : "none");
-        map.setPaintProperty("arsy-poldas-fill", "fill-opacity", isTac ? 0.14 : (mapTheme === "route" ? 0.18 : (isDarkMapTheme() ? 0.48 : 0.42)));
+        map.setPaintProperty("arsy-poldas-fill", "fill-opacity", isAtlas ? (isNationalView ? 0.04 : 0.08) : (isTac ? 0.14 : (mapTheme === "route" ? 0.18 : (isDarkMapTheme() ? 0.48 : 0.42))));
       }
       if (map.getLayer("arsy-poldas-plinth")) {
         map.setLayoutProperty("arsy-poldas-plinth", "visibility", choroOn && map3dOn && !suppressExtrudeForGrid && mapTheme !== "route" && !hideOuterPolda ? "visible" : "none");
@@ -2905,7 +3146,7 @@
       }
       if (map.getLayer("arsy-poldas-outline")) {
         map.setLayoutProperty("arsy-poldas-outline", "visibility", choroOn && !hideOuterPolda ? "visible" : "none");
-        const lineCol = isTac ? "#38bdf8" : (mapTheme === "dark" ? "#7dd3fc" : (mapTheme === "route" ? "#1e3a8a" : "#ffffff"));
+        const lineCol = isAtlas ? "#e2f5ff" : (isTac ? "#38bdf8" : (mapTheme === "dark" ? "#7dd3fc" : (mapTheme === "route" ? "#1e3a8a" : "#ffffff")));
         map.setPaintProperty("arsy-poldas-outline", "line-color", [
           "case",
           ["==", ["get", "selected"], 1], "#ffffff",
@@ -2913,23 +3154,25 @@
         ]);
       }
       if (map.getLayer("arsy-polres-fill")) {
-        map.setLayoutProperty("arsy-polres-fill", "visibility", choroOn && !isNationalView && !isSinglePolres && (!map3dOn || isTac) ? "visible" : "none");
-        map.setPaintProperty("arsy-polres-fill", "fill-opacity", isTac ? 0.12 : (mapTheme === "route" ? 0.16 : (isDarkMapTheme() ? 0.44 : 0.38)));
+        map.setLayoutProperty("arsy-polres-fill", "visibility", choroOn && !isNationalView && !isSinglePolres && (!map3dOn || isTac || isAtlas) ? "visible" : "none");
+        map.setPaintProperty("arsy-polres-fill", "fill-opacity", isAtlas ? 0.09 : (isTac ? 0.12 : (mapTheme === "route" ? 0.16 : (isDarkMapTheme() ? 0.44 : 0.38))));
       }
       if (map.getLayer("arsy-polres-extrude")) {
-        map.setLayoutProperty("arsy-polres-extrude", "visibility", choroOn && !isNationalView && !isSinglePolres && map3dOn && !isTac ? "visible" : "none");
+        map.setLayoutProperty("arsy-polres-extrude", "visibility", choroOn && !isNationalView && !isSinglePolres && map3dOn && !isTac && !isAtlas ? "visible" : "none");
         const baseOp = mapTheme === "route" ? 0.22 : (mapTheme === "dark" ? 0.8 : (mapTheme === "satellite" ? 0.58 : 0.74));
         map.setPaintProperty("arsy-polres-extrude", "fill-extrusion-opacity", baseOp);
       }
       if (map.getLayer("arsy-polres-outline")) {
         map.setLayoutProperty("arsy-polres-outline", "visibility", choroOn && !isNationalView && !isSinglePolres ? "visible" : "none");
-        map.setPaintProperty("arsy-polres-outline", "line-color", isTac ? "#7dd3fc" : "#ffffff");
+        map.setPaintProperty("arsy-polres-outline", "line-color", isAtlas ? "#5eead4" : (isTac ? "#7dd3fc" : "#ffffff"));
         map.setPaintProperty("arsy-polres-outline", "line-width", ["case", ["==", ["get", "selected"], 1], 2.4, 1.4]);
         map.setPaintProperty("arsy-polres-outline", "line-opacity", ["case", ["==", ["get", "dim"], 1], 0.16, 0.92]);
       }
       applyMapLegendLayers();
       if (typeof paintMapCorridors === "function") paintMapCorridors();
       if (typeof paintTacticalNetwork === "function") paintTacticalNetwork();
+      if (typeof paintAtlasConstellation === "function") paintAtlasConstellation();
+      if (typeof updateAtlasTelemetryHud === "function") updateAtlasTelemetryHud();
       paintScoreBadges();
       paintPolresEmblems();
     }
@@ -3615,9 +3858,15 @@
       setText("hudSumDrivers", drivers == null ? pending : hudCompact(drivers));
       setTitle("hudSumDriversBox", drivers == null ? "Memuat data pengemudi" : ("Pengemudi (SIM diinput) " + place + ": " + hudNum(drivers)));
 
-      setText("hudSumBlackspot", blackspots == null ? pending : hudNum(blackspots) + " titik");
-      setText("hudSumBlackspotSub", live ? spotStatusLine(live.blackspot) : "sesuai filter");
-      setTitle("hudSumBlackspotBox", blackspots == null ? "Memuat blackspot" : ("Blackspot · " + hudNum(blackspots) + " titik (" + place + ")"));
+      const opRawan = typeof scopedGangguanRawanSummary === "function"
+        ? scopedGangguanRawanSummary(scope)
+        : { counts: { blackspot: 0, macet: 0, rawanlaka: 0, rawanlanggar: 0, rawanlambat: 0, rawanpidana: 0, rawanbencana: 0 } };
+      const opBsCount = opRawan.counts.blackspot || 0;
+      const opTsCount = opRawan.counts.macet || 0;
+
+      setText("hudSumBlackspot", hudNum(opBsCount) + " titik");
+      setText("hudSumBlackspotSub", "Dari form Data Gangguan");
+      setTitle("hudSumBlackspotBox", "Blackspot · " + hudNum(opBsCount) + " titik dari Data Gangguan (" + place + ")");
 
       setText("hudSumCrash", lakaCount == null ? pending : hudCompact(lakaCount));
       setText("hudSumCrashSub", mdCount == null ? "sesuai filter" : hudNum(mdCount) + " meninggal dunia");
@@ -3627,17 +3876,17 @@
       setText("hudSumViolSub", tilangCount == null ? "sesuai filter" : "tilang · sesuai filter");
       setTitle("hudSumViolBox", tilangCount == null ? "Memuat data tilang" : ("Ketertiban · " + hudNum(tilangCount) + " tilang (" + place + ")"));
 
-      setText("hudSumFlow", troublespots == null ? pending : hudNum(troublespots) + " titik");
-      setText("hudSumFlowSub", live ? spotStatusLine(live.troublespot) : "sesuai filter");
-      setTitle("hudSumFlowBox", troublespots == null ? "Memuat troublespot" : ("TroubleSpot · " + hudNum(troublespots) + " titik (" + place + ")"));
+      setText("hudSumFlow", hudNum(opTsCount) + " titik");
+      setText("hudSumFlowSub", "Dari form Data Gangguan");
+      setTitle("hudSumFlowBox", "TroubleSpot · " + hudNum(opTsCount) + " titik dari Data Gangguan (" + place + ")");
 
       setText("dpSumSim", drivers == null ? pending : hudCompact(drivers) + " SIM diinput periode");
       setText("dpSumEri", vehicles == null ? pending : hudCompact(vehicles) + " unit · stok terakhir");
       setText("dpSumLaka", lakaCount == null ? pending : hudCompact(lakaCount) + " kejadian · " + hudNum(mdCount) + " MD");
       setText("dpSumLanggar", tilangCount == null ? pending : hudCompact(tilangCount) + " tilang");
-      setText("dpSumBlackspot", blackspots == null ? pending : hudNum(blackspots) + " titik · " + spotStatusLine(live && live.blackspot));
+      setText("dpSumBlackspot", hudNum(opBsCount) + " titik · input Data Gangguan");
       setText("dpSumPenduduk", people == null ? pending : hudCompact(people) + " jiwa · sesuai filter");
-      setText("dpSumTroublespot", troublespots == null ? pending : hudNum(troublespots) + " titik · " + spotStatusLine(live && live.troublespot));
+      setText("dpSumTroublespot", hudNum(opTsCount) + " titik · input Data Gangguan");
       const primary = live && live.primary ? live.primary : null;
       const metricLine = (metric, suffix, extraCount) => {
         const extra = Number(extraCount) || 0;
@@ -3653,11 +3902,11 @@
       setText("dpSumKontingensi", metricLine(primary && primary.kontingensi, "layanan"));
       setText("dpSumOperasional", metricLine(primary && primary.operasional, "kegiatan"));
       setText("dpSumJalan", metricLine(primary && primary.jalan, "ruas"));
-      setText("dpSumRawanLaka", metricLine(primary && primary.rawanlaka, "titik"));
-      setText("dpSumRawanLanggar", metricLine(primary && primary.rawanlanggar, "titik"));
-      setText("dpSumRawanLambat", metricLine(primary && primary.rawanlambat, "titik"));
-      setText("dpSumRawanPidana", metricLine(primary && primary.rawanpidana, "titik"));
-      setText("dpSumRawanBencana", metricLine(primary && primary.rawanbencana, "titik"));
+      setText("dpSumRawanLaka", hudNum(opRawan.counts.rawanlaka || 0) + " titik");
+      setText("dpSumRawanLanggar", hudNum(opRawan.counts.rawanlanggar || 0) + " titik");
+      setText("dpSumRawanLambat", hudNum(opRawan.counts.rawanlambat || 0) + " titik");
+      setText("dpSumRawanPidana", hudNum(opRawan.counts.rawanpidana || 0) + " titik");
+      setText("dpSumRawanBencana", hudNum(opRawan.counts.rawanbencana || 0) + " titik");
       setText("dpSumObv", metricLine(primary && primary.obv, "objek", stObvitCount));
       setText("dpSumWisata", metricLine(primary && primary.wisata, "lokasi", stWisataCount));
       setText("dpSumIbadah", metricLine(primary && primary.ibadah, "lokasi", stIbadahCount));
@@ -4201,10 +4450,14 @@
           applyMap3d();
           return;
         }
+        if (event.target.closest("#mapThemeBtn")) {
+          const dd = document.getElementById("mapThemeDropdown");
+          setMapThemeDropdownOpen(dd ? !dd.classList.contains("is-open") : false);
+          return;
+        }
         const themeBtn = event.target.closest("[data-map-theme]");
         if (themeBtn) {
           applyMapTheme(themeBtn.getAttribute("data-map-theme"));
-          syncSlidingPill(themeBtn.closest(".map-theme-switch"));
           return;
         }
         if (event.target.closest("#mapDrawerToggle")) {
@@ -4350,6 +4603,7 @@
       });
       document.addEventListener("click", (event) => {
         if (!event.target.closest("#mapLegendWrap")) closeLegendMenu();
+        if (!event.target.closest("#mapThemeDropdown")) setMapThemeDropdownOpen(false);
         if (!hudHelpActive) return;
         if (event.target.closest("#hudHelpPop") || event.target.closest("[data-hud-help]")) return;
         closeHudHelp();
@@ -4357,6 +4611,7 @@
       document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
         closeLegendMenu();
+        setMapThemeDropdownOpen(false);
         if (hudHelpActive) closeHudHelp();
         else setMapDrawer(false);
       });
@@ -4808,67 +5063,44 @@
       return null;
     }
 
-    function buildTacticalCorridorsGeo() {
-      const features = ARSY_CORRIDORS.features.slice();
-      if (mapTheme !== "tactical") return { type: "FeatureCollection", features };
-      const activeBox = activeTacticalPolygonBounds();
-      if (!activeBox || !activeBox.bounds) return { type: "FeatureCollection", features };
-      const sw = activeBox.bounds.getSouthWest();
-      const ne = activeBox.bounds.getNorthEast();
-      const cx = (sw.lng + ne.lng) * 0.5;
-      const cy = (sw.lat + ne.lat) * 0.5;
-      const dx = Math.max(0.025, (ne.lng - sw.lng) * 0.42);
-      const dy = Math.max(0.02, (ne.lat - sw.lat) * 0.42);
-      const seed = tacticalHash(activeBox.polda + "|" + activeBox.polres);
-      const wobA = ((seed % 11) - 5) * 0.0014;
-      const wobB = (((seed >> 4) % 11) - 5) * 0.0014;
-      const localSpecs = [
-        {
-          id: "TAC-LOC-1",
-          name: "Koridor Utama " + activeBox.label + " (Barat – Timur)",
-          flow: "macet",
-          flowLabel: "Bottleneck Aktif · 18 km/j",
-          desc: "Jalur pengurai lintas pusat " + activeBox.label,
-          coords: [[cx - dx, cy + wobA * 2], [cx - dx * 0.35, cy - dy * 0.14], [cx + dx * 0.25, cy + dy * 0.12], [cx + dx, cy - wobB * 2]]
-        },
-        {
-          id: "TAC-LOC-2",
-          name: "Arteri Penghubung Utara – Selatan " + activeBox.label,
-          flow: "padat",
-          flowLabel: "Padat Komuter · 32 km/j",
-          desc: "Koridor komuter & akses antar-sektor",
-          coords: [[cx - dx * 0.18, cy + dy], [cx + dx * 0.06, cy + dy * 0.3], [cx - dx * 0.08, cy - dy * 0.28], [cx + dx * 0.2, cy - dy]]
-        },
-        {
-          id: "TAC-LOC-3",
-          name: "Ring Taktis Sektor Timur " + activeBox.label,
-          flow: "lancar",
-          flowLabel: "Arus Lancar · 54 km/j",
-          desc: "Lingkar pengurai sisi timur wilayah",
-          coords: [[cx - dx * 0.55, cy + dy * 0.72], [cx + dx * 0.12, cy + dy * 0.48], [cx + dx * 0.62, cy + dy * 0.08], [cx + dx * 0.48, cy - dy * 0.68]]
-        },
-        {
-          id: "TAC-LOC-4",
-          name: "Koridor Akses Barat " + activeBox.label,
-          flow: "lancar",
-          flowLabel: "Arus Lancar · 56 km/j",
-          desc: "Akses cepat sisi barat–selatan wilayah",
-          coords: [[cx - dx * 0.72, cy - dy * 0.52], [cx - dx * 0.26, cy - dy * 0.22], [cx + dx * 0.28, cy - dy * 0.36], [cx + dx * 0.75, cy - dy * 0.18]]
+    function smoothPolylineChaikin(coords, iterations) {
+      if (!Array.isArray(coords) || coords.length < 3) return coords;
+      let pts = coords.slice();
+      for (let it = 0; it < (iterations || 2); it += 1) {
+        const next = [pts[0]];
+        for (let i = 0; i < pts.length - 1; i += 1) {
+          const p0 = pts[i];
+          const p1 = pts[i + 1];
+          next.push([0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1]]);
+          next.push([0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1]]);
         }
-      ];
-      localSpecs.forEach((spec) => {
-        features.push({
-          type: "Feature",
-          properties: {
-            kind: "local",
-            flow: spec.flow,
-            flowLabel: spec.flowLabel,
-            name: spec.name,
-            desc: spec.desc
-          },
-          geometry: { type: "LineString", coordinates: spec.coords }
-        });
-      });
+        next.push(pts[pts.length - 1]);
+        pts = next;
+      }
+      return pts;
+    }
+
+    function bezierArcCoords(p0, p1, p2, steps) {
+      const n = Math.max(6, steps || 12);
+      const out = [];
+      for (let i = 0; i <= n; i += 1) {
+        const t = i / n;
+        const u = 1 - t;
+        out.push([
+          u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
+          u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]
+        ]);
+      }
+      return out;
+    }
+
+    function buildTacticalCorridorsGeo() {
+      const features = ARSY_CORRIDORS.features.map((f) => ({
+        ...f,
+        geometry: f.geometry && f.geometry.type === "LineString"
+          ? { type: "LineString", coordinates: smoothPolylineChaikin(f.geometry.coordinates, 2) }
+          : f.geometry
+      }));
       return { type: "FeatureCollection", features };
     }
 
@@ -5031,7 +5263,7 @@
         if (src) src.setData(corridorData);
       }
       const isLightLike = mapTheme === "light" || mapTheme === "route";
-      const isTac = mapTheme === "tactical";
+      const isTac = mapTheme === "tactical" || mapTheme === "atlas";
       if (map.getLayer("arsy-routes-glow")) {
         map.setPaintProperty("arsy-routes-glow", "line-color", isTac ? [
           "match", ["get", "flow"],
@@ -5044,7 +5276,7 @@
           "arteri", "#8b5cf6",
           "#0ea5e9"
         ]);
-        map.setPaintProperty("arsy-routes-glow", "line-opacity", isTac ? 0.64 : (mapTheme === "route" ? 0.62 : 0.42));
+        map.setPaintProperty("arsy-routes-glow", "line-opacity", mapTheme === "atlas" ? 0.52 : (isTac ? 0.64 : (mapTheme === "route" ? 0.62 : 0.42)));
       }
       if (map.getLayer("arsy-routes-tol")) {
         map.setPaintProperty("arsy-routes-tol", "line-color", isTac ? [
@@ -5066,19 +5298,22 @@
         map.setPaintProperty("arsy-routes-rail", "line-color", isLightLike ? "#ea580c" : "#fb923c");
       }
       if (map.getLayer("arsy-routes-casing")) {
-        map.setPaintProperty("arsy-routes-casing", "line-color", isLightLike ? "rgba(255,255,255,0.96)" : "rgba(4,12,28,0.9)");
+        map.setPaintProperty("arsy-routes-casing", "line-color", isLightLike ? "rgba(255,255,255,0.96)" : (mapTheme === "atlas" ? "rgba(4,12,28,0.45)" : "rgba(4,12,28,0.9)"));
       }
+      const curZoom = typeof map.getZoom === "function" ? map.getZoom() : 5;
+      const selPoldaVal = (document.getElementById("mapPolda") || {}).value || "all";
+      const useRealVec = isTac && (curZoom >= 8.2 || selPoldaVal !== "all");
       if (map.getLayer("arsy-routes-local")) {
-        map.setLayoutProperty("arsy-routes-local", "visibility", isTac ? "visible" : "none");
+        map.setLayoutProperty("arsy-routes-local", "visibility", "none");
       }
       if (map.getLayer("arsy-routes-bottleneck")) {
-        map.setLayoutProperty("arsy-routes-bottleneck", "visibility", isTac ? "visible" : "none");
+        map.setLayoutProperty("arsy-routes-bottleneck", "visibility", isTac && !useRealVec ? "visible" : "none");
       }
       if (map.getLayer("arsy-routes-flow")) {
-        map.setLayoutProperty("arsy-routes-flow", "visibility", isTac ? "visible" : "none");
+        map.setLayoutProperty("arsy-routes-flow", "visibility", isTac && !useRealVec ? "visible" : "none");
       }
       if (map.getLayer("arsy-routes-hover")) {
-        map.setLayoutProperty("arsy-routes-hover", "visibility", isTac ? "visible" : "none");
+        map.setLayoutProperty("arsy-routes-hover", "visibility", isTac && !useRealVec ? "visible" : "none");
       }
       if (map.getLayer("arsy-routes-hubs")) {
         map.setPaintProperty("arsy-routes-hubs", "circle-stroke-color", isTac ? "#22d3ee" : (isLightLike ? "#0284c7" : "#38bdf8"));
@@ -5307,13 +5542,33 @@
       };
 
       // 1. Operator Data Gangguan (scoped real coordinates — respects #gisGangguan & PG/AG/GN toggles)
+      const activeTacticalRawanIds = new Set();
+      Object.entries(gisGroups).forEach(([kind, items]) => {
+        if (!GANGGUAN_RAWAN_SET.has(kind)) return;
+        const box = document.getElementById(GIS_IDS[kind]);
+        const rawLayerOn = !!(box && box.checked);
+        const layerOn = typeof polresSplitEffectiveOn === "function"
+          ? polresSplitEffectiveOn(kind, rawLayerOn)
+          : rawLayerOn;
+        if (!layerOn) return;
+        items.forEach((item) => {
+          if (item && item.gisPoint && item.gisPoint.opRow && matchScopeRegion(item.kota, item.polres, item.mapPolda)) {
+            activeTacticalRawanIds.add(Number(item.gisPoint.opRow.id));
+          }
+        });
+      });
       const gangguanBox = document.getElementById("gisGangguan");
-      const gangguanOn = gangguanBox ? gangguanBox.checked : legendLayerOn("legendLayerOperator");
+      const rawGangguanOn = gangguanBox ? gangguanBox.checked : legendLayerOn("legendLayerOperator");
+      const gangguanOn = typeof polresSplitEffectiveOn === "function"
+        ? polresSplitEffectiveOn("operator", rawGangguanOn)
+        : rawGangguanOn;
       if (gangguanOn && typeof surveyReports !== "undefined" && Array.isArray(surveyReports)) {
         surveyReports.forEach((row) => {
+          if (activeTacticalRawanIds.has(Number(row.id))) return;
           if (typeof surveyVisible === "function" && !surveyVisible(row)) return;
           const tk = row.tingkat === "GN" ? "GN" : row.tingkat === "AG" ? "AG" : "PG";
           if (typeof opTingkatOn !== "undefined" && opTingkatOn[tk] === false) return;
+          if (typeof polresSplitAllowsTingkat === "function" && !polresSplitAllowsTingkat(tk)) return;
           const parsed = typeof parseSurveyCoord === "function" ? parseSurveyCoord(row.coord) : null;
           if (!parsed) return;
           const rPolda = row.poldaKey || (row.kota ? kotaPolda(row.kota) : "");
@@ -5350,7 +5605,11 @@
       // 2. Strategic objects & all Data Primary GIS layers (respects exact checkboxes & JPL status toggles)
       Object.entries(gisGroups).forEach(([kind, items]) => {
         const box = document.getElementById(GIS_IDS[kind]);
-        if (!box || !box.checked) return;
+        const rawLayerOn = !!(box && box.checked);
+        const layerOn = typeof polresSplitEffectiveOn === "function"
+          ? polresSplitEffectiveOn(kind, rawLayerOn)
+          : rawLayerOn;
+        if (!layerOn) return;
         const meta = GIS_KIND[kind] || GIS_KIND.kota;
         const isHigh = kind === "obv" || kind === "wisata" || kind === "ibadah" || kind === "blackspot" || kind === "macet";
         const isAlert = kind === "blackspot" || kind === "laka" || kind === "rawanlaka" || kind === "macet" || kind === "contingency";
@@ -5387,10 +5646,13 @@
 
       // 3. Real IRSMS Laka coordinates (ONLY when #gisLaka is checked; grouped cleanly so other Primary layers stay visible)
       const lakaBox = document.getElementById("gisLaka");
-      const lakaOn = !!(lakaBox && lakaBox.checked);
+      const rawLakaOn = !!(lakaBox && lakaBox.checked);
+      const lakaOn = typeof polresSplitEffectiveOn === "function"
+        ? polresSplitEffectiveOn("laka", rawLakaOn)
+        : rawLakaOn;
       if (lakaOn && mapHudLakaPins && mapHudLakaPins.ok && mapHudLakaPinsKey === scopeKey && Array.isArray(mapHudLakaPins.points) && mapHudLakaPins.points.length) {
         const srcPts = mapHudLakaPins.points;
-        const step = Math.max(1, Math.floor(srcPts.length / 36));
+        const step = srcPts.length <= 1200 ? 1 : Math.ceil(srcPts.length / 1200);
         for (let i = 0; i < srcPts.length; i += step) {
           const pt = srcPts[i];
           if (!pt || pt.length < 3) continue;
@@ -5406,7 +5668,7 @@
             kota: scope ? mapHudPlace(scope) : "Indonesia",
             lng: Number(pt[1]),
             lat: Number(pt[2]),
-            count: Math.max(1, Number(pt[3]) || 1),
+            count: 1,
             tone: "crimson",
             dotColor: "#ef4444"
           });
@@ -5499,7 +5761,44 @@
 
       const maxPrimaryHubs = selPolda === "all" ? 12 : 16;
       const maxLakaHubs = primaryClusters.length ? (selPolda === "all" ? 4 : 5) : 10;
-      const activeClusters = primaryClusters.slice(0, maxPrimaryHubs).concat(lakaClusters.slice(0, maxLakaHubs));
+      const keptLaka = lakaClusters.slice(0, maxLakaHubs);
+      if (keptLaka.length && lakaClusters.length > maxLakaHubs) {
+        const keptCenters = keptLaka.map((cl) => ({
+          lng: cl.reduce((s, m) => s + m.lng, 0) / cl.length,
+          lat: cl.reduce((s, m) => s + m.lat, 0) / cl.length
+        }));
+        lakaClusters.slice(maxLakaHubs).forEach((extra) => {
+          const exLng = extra.reduce((s, m) => s + m.lng, 0) / extra.length;
+          const exLat = extra.reduce((s, m) => s + m.lat, 0) / extra.length;
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          keptCenters.forEach((kc, ki) => {
+            const d = Math.hypot(exLng - kc.lng, exLat - kc.lat);
+            if (d < bestDist) { bestDist = d; bestIdx = ki; }
+          });
+          extra.forEach((m) => keptLaka[bestIdx].push(m));
+        });
+      }
+      const scopeObj = typeof mapHudScope === "function" ? mapHudScope() : null;
+      const scopeKeyNow = scopeObj ? mapHudFilterKey(scopeObj) : "";
+      const lakaLiveOk = !!(mapHudLive && mapHudLive.ok && mapHudLiveKey === scopeKeyNow);
+      const sampledLakaSum = keptLaka.reduce((s, cl) => s + cl.reduce((cs, m) => cs + (Number(m.count) || 1), 0), 0);
+      const lakaTargetTotal = (lakaLiveOk && Number(mapHudLive.laka) > 0)
+        ? Number(mapHudLive.laka)
+        : (mapHudLakaPins && mapHudLakaPins.ok && mapHudLakaPinsKey === scopeKeyNow && Array.isArray(mapHudLakaPins.points) ? mapHudLakaPins.points.length : sampledLakaSum);
+      if (keptLaka.length && sampledLakaSum > 0 && lakaTargetTotal > 0) {
+        const weights = keptLaka.map((cl) => cl.reduce((cs, m) => cs + (Number(m.count) || 1), 0));
+        const exacts = weights.map((w) => (w / sampledLakaSum) * lakaTargetTotal);
+        const floors = exacts.map((v) => Math.floor(v));
+        let rem = Math.max(0, Math.round(lakaTargetTotal) - floors.reduce((a, b) => a + b, 0));
+        const order = exacts.map((v, i) => ({ i, frac: v - floors[i] })).sort((a, b) => b.frac - a.frac);
+        for (let k = 0; k < order.length && rem > 0; k += 1) {
+          floors[order[k].i] += 1;
+          rem -= 1;
+        }
+        keptLaka.forEach((cl, i) => { cl._exactHubTotal = floors[i]; });
+      }
+      const activeClusters = primaryClusters.slice(0, maxPrimaryHubs).concat(keptLaka);
 
       const hubFeatures = [];
       const linkFeatures = [];
@@ -5592,9 +5891,10 @@
         const ringColor = domColor || (isHot ? "#fb7185" : "#38bdf8");
         const baseRadius = members.length >= 10 ? 21 : (members.length >= 4 ? 18 : 16);
         const radius = selPolda === "all" && zoom < 7 ? Math.max(13, baseRadius - 4) : baseRadius;
+        const displayTotalEvents = Number.isFinite(members._exactHubTotal) ? members._exactHubTotal : totalEvents;
         const hubLabel = (selPolda === "all" && zoom < 7)
-          ? hudCompact(totalEvents)
-          : (shortCat + "\n" + (sortedCats.length > 1 ? (members.length + " ttk") : hudCompact(totalEvents)));
+          ? hudCompact(displayTotalEvents)
+          : (shortCat + "\n" + (sortedCats.length > 1 ? (members.length + " ttk") : hudCompact(displayTotalEvents)));
         const diverseMembers = pickDiverseTacticalMembers(members, 8);
         const realMembers = members.filter((m) => !m.isCentroid && !GIS_CENTROID_LAYERS[m.kind]);
         const primaryDateMember = members.find((m) => m.tanggal);
@@ -5604,7 +5904,7 @@
           title: (sortedCats.length > 1 ? ("Klaster " + (TACTICAL_SHORT_MAP[domKind] || domLabel) + " · " + sortedCats.length + " Kategori") : domLabel),
           category: domLabel,
           ringColor,
-          totalEvents,
+          totalEvents: displayTotalEvents,
           pointCount: members.length,
           hubSpan: Math.hypot(maxLng - minLng, maxLat - minLat),
           lng: avgLng,
@@ -5629,7 +5929,7 @@
             hubId,
             title: hubObj.title,
             category: domLabel,
-            totalEvents,
+            totalEvents: displayTotalEvents,
             pointCount: members.length,
             ringColor,
             radius,
@@ -5662,7 +5962,7 @@
 
           linkFeatures.push({
             type: "Feature",
-            geometry: { type: "LineString", coordinates: [[avgLng, avgLat], [midLng, midLat], [targetLng, targetLat]] },
+            geometry: { type: "LineString", coordinates: bezierArcCoords([avgLng, avgLat], [midLng, midLat], [targetLng, targetLat], 12) },
             properties: { hubId, satId, tone }
           });
           satFeatures.push({
@@ -5684,6 +5984,267 @@
       map.getSource("arsy-tactical-links").setData({ type: "FeatureCollection", features: linkFeatures });
       map.getSource("arsy-tactical-satellites").setData({ type: "FeatureCollection", features: satFeatures });
       map.getSource("arsy-tactical-hubs").setData({ type: "FeatureCollection", features: hubFeatures });
+    }
+
+    let atlasConstellationIndex = new Map();
+    let atlasInteractionsBound = false;
+    let atlasHudBound = false;
+    let atlasCorridorIdx = 0;
+    const ATLAS_CORRIDOR_FEEDS = [
+      { title: "TOL JAKARTA · CIKAMPEK", meta: "ARUS PADAT · 42 KM/J · TRANS-JAWA", center: [107.15, -6.32], zoom: 10.6 },
+      { title: "TOL CIPULARANG · BANDUNG", meta: "KORIDOR PEGUNUNGAN · 58 KM/J", center: [107.57, -6.86], zoom: 10.8 },
+      { title: "ARTERI MARGONDA · DEPOK", meta: "PADAT KOMUTER · 24 KM/J", center: [106.83, -6.37], zoom: 12.2 },
+      { title: "TOL TRANS-JAWA · SEMARANG", meta: "SIMPANG KALIKANGKUNG · 46 KM/J", center: [110.36, -6.99], zoom: 10.8 },
+      { title: "TOL BALIKPAPAN · IKN", meta: "ARUS LANCAR · 78 KM/J · KALTIM", center: [116.76, -1.05], zoom: 10.4 }
+    ];
+
+    function clearAtlasConstellation() {
+      atlasConstellationIndex.clear();
+      if (!map) return;
+      const src = map.getSource("arsy-atlas-constellation");
+      if (src) src.setData({ type: "FeatureCollection", features: [] });
+      ["arsy-atlas-nodes-glow", "arsy-atlas-nodes"].forEach((id) => {
+        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
+      });
+    }
+
+    function ensureAtlasConstellationLayers() {
+      if (!map || !mapStyleLoaded) return;
+      if (!map.getSource("arsy-atlas-constellation")) {
+        map.addSource("arsy-atlas-constellation", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      }
+      if (!map.getLayer("arsy-atlas-nodes-glow")) {
+        map.addLayer({
+          id: "arsy-atlas-nodes-glow",
+          type: "circle",
+          source: "arsy-atlas-constellation",
+          paint: {
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 6.5, 6, 9.5, 11, 13],
+            "circle-color": ["coalesce", ["get", "dotColor"], "#22d3ee"],
+            "circle-blur": 0.85,
+            "circle-opacity": 0.42
+          }
+        });
+      }
+      if (!map.getLayer("arsy-atlas-nodes")) {
+        map.addLayer({
+          id: "arsy-atlas-nodes",
+          type: "circle",
+          source: "arsy-atlas-constellation",
+          paint: {
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 2.7, 6, 4.2, 11, 5.6],
+            "circle-color": ["coalesce", ["get", "dotColor"], "#22d3ee"],
+            "circle-stroke-color": "#02060c",
+            "circle-stroke-width": 1.1,
+            "circle-opacity": 0.96
+          }
+        });
+      }
+      if (!atlasInteractionsBound) {
+        atlasInteractionsBound = true;
+        map.on("mousemove", "arsy-atlas-nodes", (e) => {
+          const feat = e.features && e.features[0];
+          if (!feat || !feat.properties) return;
+          map.getCanvas().style.cursor = "pointer";
+          const p = feat.properties;
+          showTacticalHoverTip(
+            "<strong>" + esc(p.title || "Telemetry Node") + "</strong><span>" + esc((p.catLabel || "Node") + (p.kota ? " · " + p.kota : "")) + "</span>",
+            e.originalEvent
+          );
+        });
+        map.on("mouseleave", "arsy-atlas-nodes", () => {
+          map.getCanvas().style.cursor = "";
+          placeMapBorderTip(null, "");
+        });
+        map.on("click", "arsy-atlas-nodes", (e) => {
+          const feat = e.features && e.features[0];
+          if (!feat || !feat.properties) return;
+          if (e.originalEvent) { e.originalEvent.stopPropagation(); e.originalEvent.preventDefault(); }
+          placeMapBorderTip(null, "");
+          const entry = atlasConstellationIndex.get(String(feat.properties.aid || ""));
+          if (!entry) return;
+          if (entry.opRow && typeof openOperatorReportPopup === "function") {
+            openOperatorReportPopup(entry.opRow);
+          } else if (entry.gisPoint && typeof openPoint === "function") {
+            openPoint(entry.gisPoint, null);
+          }
+        });
+      }
+    }
+
+    function paintAtlasConstellation() {
+      if (!map || !mapStyleLoaded) return;
+      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
+      if (mapTheme !== "atlas" || selPolres !== "all") {
+        clearAtlasConstellation();
+        return;
+      }
+      ensureAtlasConstellationLayers();
+      atlasConstellationIndex.clear();
+      const features = [];
+      const ATLAS_COLOR_BY_KIND = {
+        obv: "#22d3ee",
+        wisata: "#34d399",
+        ibadah: "#2dd4bf",
+        blackspot: "#fb7185",
+        macet: "#fbbf24",
+        laka: "#f43f5e",
+        rawanlaka: "#fb7185",
+        jpl: "#38bdf8",
+        contingency: "#f97316",
+        operator: "#fb923c"
+      };
+      let seq = 0;
+      const pushNode = (lng, lat, kind, title, catLabel, kota, payload) => {
+        if (!Number.isFinite(lng) || !Number.isFinite(lat)) return;
+        seq += 1;
+        const aid = "AT-" + seq;
+        atlasConstellationIndex.set(aid, payload);
+        features.push({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [lng, lat] },
+          properties: {
+            aid,
+            kind,
+            title: title || "Telemetry Node",
+            catLabel: catLabel || kind,
+            kota: kota || "",
+            dotColor: ATLAS_COLOR_BY_KIND[kind] || "#38bdf8"
+          }
+        });
+      };
+      Object.entries(gisGroups).forEach(([kind, items]) => {
+        if (GIS_CENTROID_LAYERS[kind]) return;
+        const meta = GIS_KIND[kind] || GIS_KIND.kota;
+        items.forEach((item) => {
+          const p = item && item.gisPoint;
+          if (!p || p.isCentroid) return;
+          if (selPolda !== "all") {
+            const pMatch = item.mapPolda ? item.mapPolda === selPolda : (item.kota && kotaPolda(item.kota) === selPolda);
+            if (!pMatch) return;
+          }
+          pushNode(Number(p.lng), Number(p.lat), kind, p.title, meta.label || kind, p.kota, { gisPoint: p });
+        });
+      });
+      if (typeof surveyReports !== "undefined" && Array.isArray(surveyReports)) {
+        surveyReports.forEach((row) => {
+          if (typeof surveyVisible === "function" && !surveyVisible(row)) return;
+          const parsed = typeof parseSurveyCoord === "function" ? parseSurveyCoord(row.coord) : null;
+          if (!parsed) return;
+          pushNode(parsed.lng, parsed.lat, "operator", row.road || "Data Gangguan", "Data Gangguan", row.polres || row.kota || "", { opRow: row });
+        });
+      }
+      if (mapHudLakaPins && mapHudLakaPins.ok && Array.isArray(mapHudLakaPins.points)) {
+        const srcPts = mapHudLakaPins.points;
+        const step = Math.max(1, Math.floor(srcPts.length / 80));
+        for (let i = 0; i < srcPts.length; i += step) {
+          const pt = srcPts[i];
+          if (!pt || pt.length < 3) continue;
+          pushNode(Number(pt[1]), Number(pt[2]), "laka", "Titik Laka #" + pt[0], "Laka IRSMS", "Indonesia", {
+            gisPoint: {
+              id: String(pt[0]),
+              gisKind: "laka",
+              title: "Titik Laka #" + pt[0],
+              desc: "Data GPS IRSMS Korlantas",
+              kota: "Indonesia",
+              lng: Number(pt[1]),
+              lat: Number(pt[2]),
+              photo: GIS_PHOTO.laka
+            }
+          });
+        }
+      }
+      const src = map.getSource("arsy-atlas-constellation");
+      if (src) src.setData({ type: "FeatureCollection", features });
+      ["arsy-atlas-nodes-glow", "arsy-atlas-nodes"].forEach((id) => {
+        if (map.getLayer(id)) {
+          map.setLayoutProperty(id, "visibility", "visible");
+          map.moveLayer(id);
+        }
+      });
+    }
+
+    function bindAtlasHudControls() {
+      if (atlasHudBound) return;
+      atlasHudBound = true;
+      const hud = document.getElementById("atlasTelemetryHud");
+      const minBtn = document.getElementById("atlasHudMinBtn");
+      const camBtn = document.getElementById("atlasCamCycleBtn");
+      if (minBtn && hud) {
+        minBtn.addEventListener("click", () => {
+          const min = hud.classList.toggle("is-min");
+          minBtn.innerHTML = min ? "<i class=\"fa-solid fa-plus\"></i>" : "<i class=\"fa-solid fa-minus\"></i>";
+        });
+      }
+      if (camBtn) {
+        camBtn.addEventListener("click", () => {
+          atlasCorridorIdx = (atlasCorridorIdx + 1) % ATLAS_CORRIDOR_FEEDS.length;
+          updateAtlasTelemetryHud();
+        });
+      }
+    }
+
+    function updateAtlasTelemetryHud() {
+      bindAtlasHudControls();
+      const hud = document.getElementById("atlasTelemetryHud");
+      if (!hud) return;
+      const isAtlas = mapTheme === "atlas";
+      const isTac = mapTheme === "tactical";
+      hud.setAttribute("aria-hidden", isAtlas ? "false" : "true");
+      if (!isAtlas) return;
+      const feed = ATLAS_CORRIDOR_FEEDS[atlasCorridorIdx % ATLAS_CORRIDOR_FEEDS.length];
+      setText("atlasCamTitle", feed.title);
+      setText("atlasCamMeta", feed.meta);
+
+      const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      const selPolres = (document.getElementById("mapPolres") || {}).value || "all";
+      const scope = typeof mapHudScope === "function" ? mapHudScope() : null;
+      const scopeKey = scope ? mapHudFilterKey(scope) : "";
+
+      const matchItemScope = (item) => {
+        const kota = item && item.kota ? item.kota : "";
+        const polres = (item && item.polres) || kota;
+        if (selPolres !== "all") {
+          return normalizePolresKey(kota) === normalizePolresKey(selPolres) || normalizePolresKey(polres) === normalizePolresKey(selPolres);
+        }
+        if (selPolda !== "all") {
+          if (item && item.mapPolda) return item.mapPolda === selPolda;
+          if (selPolda === "Jakarta Raya") return typeof METRO_KOTA !== "undefined" ? METRO_KOTA.includes(kota) : kotaPolda(kota) === selPolda;
+          return kotaPolda(kota) === selPolda;
+        }
+        return true;
+      };
+
+      const stratKinds = ["obv", "wisata", "ibadah", "jpl"];
+      const rawanKinds = ["blackspot", "macet", "rawanlaka", "rawanlanggar", "rawanlambat", "rawanpidana", "rawanbencana", "contingency"];
+      let stratCount = 0;
+      let rawanCount = 0;
+      stratKinds.forEach((k) => { (gisGroups[k] || []).forEach((it) => { if (matchItemScope(it)) stratCount += 1; }); });
+      rawanKinds.forEach((k) => { (gisGroups[k] || []).forEach((it) => { if (matchItemScope(it)) rawanCount += 1; }); });
+      if (typeof surveyReports !== "undefined" && Array.isArray(surveyReports)) {
+        surveyReports.forEach((row) => {
+          if (typeof surveyVisible === "function" && !surveyVisible(row)) return;
+          const rp = row.poldaKey || (row.kota ? kotaPolda(row.kota) : "");
+          if (selPolres !== "all" && normalizePolresKey(row.polres || row.kota) !== normalizePolresKey(selPolres)) return;
+          if (selPolda !== "all" && rp && rp !== selPolda) return;
+          rawanCount += 1;
+        });
+      }
+      let lakaCount = 0;
+      const lakaLive = mapHudLive && mapHudLive.ok && mapHudLiveKey === scopeKey && mapHudLive.primary && mapHudLive.primary.laka;
+      if (mapHudLakaPins && mapHudLakaPins.ok && mapHudLakaPinsKey === scopeKey && Array.isArray(mapHudLakaPins.points)) {
+        lakaCount = mapHudLakaPins.points.length;
+      } else if (lakaLive) {
+        lakaCount = Number(lakaLive.total) || 0;
+      } else {
+        (gisGroups.laka || []).forEach((it) => { if (matchItemScope(it)) lakaCount += Math.max(1, Number(it.gisCount) || 1); });
+      }
+      const total = stratCount + rawanCount + lakaCount;
+      setText("atlasNodeTotal", hudNum(total));
+      setText("atlasCntLaka", hudCompact(lakaCount));
+      setText("atlasCntStrat", hudCompact(stratCount));
+      setText("atlasCntRawan", hudCompact(rawanCount));
     }
 
     function openTacticalHubPopup(hub) {
@@ -5987,6 +6548,7 @@
     function flyMapToFilter() {
       const polresNow = (document.getElementById("mapPolres") || {}).value || "all";
       if (polresNow === "all" && typeof closePoint === "function") closePoint();
+      if (typeof syncPolresSplitMode === "function") syncPolresSplitMode();
       if (typeof paintMapHud === "function") paintMapHud();
       if (typeof syncMapLegendUi === "function") syncMapLegendUi();
       syncMapHomeBtn();
@@ -6162,6 +6724,9 @@
       const markerMatchesFilter = (kota, item) => {
         const polresName = (item && item.polres) || kota;
         if (selPolres !== "all") {
+          if (typeof matchPolresRowScope === "function") {
+            return matchPolresRowScope(kota, polresName, item && item.mapPolda, { polda: selPolda, polres: selPolres });
+          }
           return normalizePolresKey(kota) === normalizePolresKey(selPolres)
             || normalizePolresKey(polresName) === normalizePolresKey(selPolres);
         }
@@ -6179,7 +6744,10 @@
       activeGisEntries = [];
       Object.entries(gisGroups).forEach(([kind, items]) => {
         const box = document.getElementById(GIS_IDS[kind]);
-        const layerOn = box ? box.checked : false;
+        const rawLayerOn = box ? box.checked : false;
+        const layerOn = typeof polresSplitEffectiveOn === "function"
+          ? polresSplitEffectiveOn(kind, rawLayerOn)
+          : rawLayerOn;
         const meta = GIS_KIND[kind] || GIS_KIND.kota;
         items.forEach((item) => {
           const allowed = markerMatchesFilter(item.kota, item);
@@ -6212,7 +6780,10 @@
       const scope = typeof mapHudScope === "function" ? mapHudScope() : null;
       const scopeKey = scope ? mapHudFilterKey(scope) : "";
       const lakaBox = document.getElementById("gisLaka");
-      if (lakaBox && lakaBox.checked && scope) ensureMapLakaPins(scope);
+      const lakaWant = typeof polresSplitEffectiveOn === "function"
+        ? polresSplitEffectiveOn("laka", !!(lakaBox && lakaBox.checked))
+        : !!(lakaBox && lakaBox.checked);
+      if ((lakaWant || (typeof isPolresSplitActive === "function" && isPolresSplitActive())) && scope) ensureMapLakaPins(scope);
       const lakaLive = mapHudLive && mapHudLive.ok && mapHudLiveKey === scopeKey && mapHudLive.primary && mapHudLive.primary.laka;
       if (mapHudLakaPins && mapHudLakaPins.ok && mapHudLakaPinsKey === scopeKey && Array.isArray(mapHudLakaPins.points)) {
         counts.laka = mapHudLakaPins.points.length;
@@ -6221,6 +6792,8 @@
       }
       paintCoordPinLayer();
       if (typeof paintTacticalNetwork === "function") paintTacticalNetwork();
+      if (typeof paintAtlasConstellation === "function") paintAtlasConstellation();
+      if (typeof updateAtlasTelemetryHud === "function") updateAtlasTelemetryHud();
       paintGisCounts(counts, jplCounts);
 
       const jplBox = document.getElementById("gisJpl");
@@ -6249,6 +6822,13 @@
       if (typeof syncDataPrimaryUi === "function") syncDataPrimaryUi();
       paintOperatorReportMarkers();
       if (typeof paintPolresEmblems === "function") paintPolresEmblems();
+      if (typeof isPolresSplitActive === "function" && isPolresSplitActive() !== polresSplitLastWasActive && typeof syncPolresSplitMode === "function") {
+        syncPolresSplitMode();
+      }
+      if (typeof syncPolresMapCounter === "function") syncPolresMapCounter();
+      if (typeof isPolresSplitActive === "function" && isPolresSplitActive() && typeof renderPolresSplitPanel === "function") {
+        renderPolresSplitPanel(true);
+      }
     }
 
     let operatorReportMarkers = [];
@@ -6547,7 +7127,10 @@
       if (legendOp && box && legendOp.checked !== box.checked) {
         legendOp.checked = box.checked;
       }
-      const enabled = box ? box.checked : legendLayerOn("legendLayerOperator");
+      const rawEnabled = box ? box.checked : legendLayerOn("legendLayerOperator");
+      const enabled = typeof polresSplitEffectiveOn === "function"
+        ? polresSplitEffectiveOn("operator", rawEnabled)
+        : rawEnabled;
 
       if (!map || !window.maplibregl || typeof surveyReports === "undefined" || !Array.isArray(surveyReports)) {
         if (countEl) countEl.textContent = "0";
@@ -6624,9 +7207,19 @@
         return;
       }
 
+      const activeGisOpIds = new Set();
+      activeGisEntries.forEach((g) => {
+        if (g && g.entry && g.entry.gisPoint && g.entry.gisPoint.opRow) {
+          activeGisOpIds.add(Number(g.entry.gisPoint.opRow.id));
+        }
+      });
+
       const visible = scoped.filter((row) => {
+        if (activeGisOpIds.has(Number(row.id))) return false;
         const key = row.tingkat === "GN" ? "GN" : row.tingkat === "AG" ? "AG" : "PG";
-        return opTingkatOn[key] !== false;
+        if (opTingkatOn[key] === false) return false;
+        if (typeof polresSplitAllowsTingkat === "function" && !polresSplitAllowsTingkat(key)) return false;
+        return true;
       });
 
       if (activeOperatorPopupId != null && !visible.some((r) => Number(r.id) === activeOperatorPopupId)) {
@@ -6930,17 +7523,68 @@
       kota: { metric: "penduduk", unit: "jiwa" }
     };
     const GIS_COORD_LAYERS = {
-      blackspot: "blackspot",
-      macet: "troublespot",
-      rawanlaka: "rawanlaka",
-      rawanlanggar: "rawanlanggar",
-      rawanlambat: "rawanlambat",
-      rawanpidana: "rawanpidana",
-      rawanbencana: "rawanbencana",
       obv: "obv",
       wisata: "wisata",
       ibadah: "ibadah"
     };
+    const GANGGUAN_RAWAN_KINDS = [
+      { key: "blackspot", label: "Black Spot", short: "BS", color: "#e11d48" },
+      { key: "macet", label: "Trouble Spot", short: "TS", color: "#f59e0b" },
+      { key: "rawanlaka", label: "Rawan Laka", short: "R.Laka", color: "#b91c1c" },
+      { key: "rawanlambat", label: "Rawan Perlambatan", short: "R.Macet", color: "#d97706" },
+      { key: "rawanlanggar", label: "Rawan Langgar", short: "R.Langgar", color: "#f97316" },
+      { key: "rawanpidana", label: "Rawan T. Pidana", short: "R.Pidana", color: "#7e22ce" },
+      { key: "rawanbencana", label: "Rawan Bencana", short: "R.Bencana", color: "#0369a1" }
+    ];
+    const GANGGUAN_RAWAN_SET = new Set(GANGGUAN_RAWAN_KINDS.map((r) => r.key));
+
+    function gangguanRawanKind(rawan) {
+      const s = String(rawan || "").trim().toLowerCase();
+      if (!s) return "";
+      if (/black\s*spot/.test(s)) return "blackspot";
+      if (/trouble\s*spot/.test(s)) return "macet";
+      if (/rawan\s*laka/.test(s)) return "rawanlaka";
+      if (/rawan\s*langgar/.test(s)) return "rawanlanggar";
+      if (/rawan\s*perlambatan/.test(s)) return "rawanlambat";
+      if (/tindak\s*pidana|t\.?\s*pidana/.test(s)) return "rawanpidana";
+      if (/rawan\s*bencana/.test(s)) return "rawanbencana";
+      return "";
+    }
+
+    function scopedGangguanRawanSummary(filterOverride) {
+      const counts = {
+        blackspot: 0, macet: 0, rawanlaka: 0, rawanlanggar: 0,
+        rawanlambat: 0, rawanpidana: 0, rawanbencana: 0
+      };
+      const rows = [];
+      if (typeof surveyReports === "undefined" || !Array.isArray(surveyReports)) {
+        return { counts, total: 0, rawanOnly: 0, rows };
+      }
+      const selYear = filterOverride && filterOverride.year != null ? String(filterOverride.year) : ((document.getElementById("mapYear") || {}).value || "all");
+      const selMonth = filterOverride && filterOverride.month != null ? String(filterOverride.month) : ((document.getElementById("mapMonth") || {}).value || "all");
+      const selPolda = filterOverride && filterOverride.polda != null ? filterOverride.polda : ((document.getElementById("mapPolda") || {}).value || "all");
+      const selPolres = filterOverride && filterOverride.polres != null ? filterOverride.polres : ((document.getElementById("mapPolres") || {}).value || "all");
+      surveyReports.forEach((row) => {
+        if (typeof surveyVisible === "function" && !surveyVisible(row)) return;
+        const kind = gangguanRawanKind(row.rawan);
+        if (!kind) return;
+        const rPolda = row.poldaKey || (row.kota ? kotaPolda(row.kota) : "");
+        if (typeof matchPolresRowScope === "function") {
+          if (!matchPolresRowScope(row.kota, row.polres, rPolda, { polda: selPolda, polres: selPolres })) return;
+        }
+        const ymd = typeof surveyRowYmd === "function" ? surveyRowYmd(row) : (row.kegiatanDate || "");
+        if (ymd && /^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+          const [ry, rm] = ymd.split("-");
+          if (selYear && selYear !== "all" && ry !== selYear) return;
+          if (selMonth && selMonth !== "all" && Number(rm) !== Number(selMonth)) return;
+        }
+        counts[kind] = (counts[kind] || 0) + 1;
+        rows.push({ row, kind, ymd });
+      });
+      const total = Object.values(counts).reduce((sum, v) => sum + v, 0);
+      const rawanOnly = total - (counts.blackspot || 0) - (counts.macet || 0);
+      return { counts, total, rawanOnly, rows };
+    }
     let gisLivePaintKey = "";
 
     function prettyPolresLabel(name) {
@@ -7100,11 +7744,59 @@
     }
     window.refreshStrategicConsumers = refreshStrategicConsumers;
 
+    function refreshGangguanMapConsumers() {
+      if (typeof syncGisFromLive === "function") syncGisFromLive(true);
+      if (typeof paintMapHud === "function") paintMapHud();
+      if (typeof nfKinerja !== "undefined" && nfKinerja && typeof paintKinerjaBrief === "function") paintKinerjaBrief();
+      if (typeof isPolresSplitActive === "function" && isPolresSplitActive() && typeof renderPolresSplitPanel === "function") {
+        renderPolresSplitPanel(true);
+      }
+    }
+    window.refreshGangguanMapConsumers = refreshGangguanMapConsumers;
+
     function buildCoordGisCatalog() {
       const pinsReady = mapHudPins && mapHudPins.ok;
       const points = [];
       const selPolda = (document.getElementById("mapPolda") || {}).value || "all";
+      const selYear = (document.getElementById("mapYear") || {}).value || "all";
+      const selMonth = (document.getElementById("mapMonth") || {}).value || "all";
       const national = selPolda === "all";
+      // Blackspot, TroubleSpot, dan Rawan* diambil dari Form Input Data Gangguan (surveyReports)
+      if (typeof surveyReports !== "undefined" && Array.isArray(surveyReports)) {
+        surveyReports.forEach((row) => {
+          if (typeof surveyVisible === "function" && !surveyVisible(row)) return;
+          const kind = gangguanRawanKind(row.rawan);
+          if (!kind) return;
+          const parsed = typeof parseSurveyCoord === "function" ? parseSurveyCoord(row.coord) : null;
+          if (!parsed) return;
+          const ymd = typeof surveyRowYmd === "function" ? surveyRowYmd(row) : (row.kegiatanDate || "");
+          if (ymd && /^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+            const [ry, rm] = ymd.split("-");
+            if (selYear && selYear !== "all" && ry !== String(selYear)) return;
+            if (selMonth && selMonth !== "all" && Number(rm) !== Number(selMonth)) return;
+          }
+          const meta = GIS_KIND[kind] || GIS_KIND.blackspot;
+          points.push({
+            id: "OP-" + row.id,
+            kind,
+            kota: typeof surveyRowPolresName === "function" ? surveyRowPolresName(row) : (row.kota || meta.label),
+            polres: row.polres || row.kota || "",
+            mapPolda: row.poldaKey || (row.polda ? mapPoldaFromKompulir(row.polda) : "") || (row.kota ? kotaPolda(row.kota) : ""),
+            lat: parsed.lat,
+            lng: parsed.lng,
+            title: cleanMapRoadText(row.road) || row.rawan || meta.label,
+            desc: [row.rawan, row.penyebab || row.faktor, row.detail].filter(Boolean).join(" · "),
+            tanggal: ymd || (row.at ? new Date(row.at).toISOString().slice(0, 10) : ""),
+            nama_jalan: row.road || "",
+            isCentroid: false,
+            status: (row.tingkat || "PG") + " · " + (row.rawan || meta.label),
+            jam: "Input Data Gangguan",
+            photo: (row.photos && row.photos[0] && row.photos[0].url) || undefined,
+            count: 1,
+            opRow: row
+          });
+        });
+      }
       const strategicByKind = { obv: "obvit", wisata: "wisata", ibadah: "ibadah" };
       Object.entries(strategicByKind).forEach(([kind, kat]) => {
         const meta = GIS_KIND[kind] || GIS_KIND.kota;
@@ -7228,7 +7920,10 @@
       const poldaGeoReady = rawPoldaGeo && rawPoldaGeo.features && rawPoldaGeo.features.length ? "polda" : "nopolda";
       const polresGeoCount = officialPolresGeo && officialPolresGeo.features ? officialPolresGeo.features.length : 0;
       const stCount = typeof strategicObjects !== "undefined" && Array.isArray(strategicObjects) ? strategicObjects.length : 0;
-      const key = (mapHudLiveKey || "") + "|" + (mapHudPinsKey || "") + "|" + (realPolresGeoMap ? "geo" : "nogeo") + "|" + poldaGeoReady + "|" + polresGeoCount + "|st:" + stCount;
+      const srCount = typeof surveyReports !== "undefined" && Array.isArray(surveyReports) ? surveyReports.length : 0;
+      const selY = (document.getElementById("mapYear") || {}).value || "";
+      const selM = (document.getElementById("mapMonth") || {}).value || "";
+      const key = (mapHudLiveKey || "") + "|" + (mapHudPinsKey || "") + "|" + (realPolresGeoMap ? "geo" : "nogeo") + "|" + poldaGeoReady + "|" + polresGeoCount + "|st:" + stCount + "|sr:" + srCount + "|ym:" + selY + "-" + selM;
       if (!force && key === gisLivePaintKey) return;
       gisLivePaintKey = key;
       paintGisMarkers();
@@ -7463,7 +8158,11 @@
       clearCoordSpiderMarkers();
       if (!map || !mapStyleLoaded || !map.getStyle || !map.getStyle()) return;
       const lakaBox = document.getElementById("gisLaka");
-      const lakaOn = !!(lakaBox && lakaBox.checked && mapTheme !== "tactical");
+      const rawLakaOn = !!(lakaBox && lakaBox.checked);
+      const lakaWant = typeof polresSplitEffectiveOn === "function"
+        ? polresSplitEffectiveOn("laka", rawLakaOn)
+        : rawLakaOn;
+      const lakaOn = !!(lakaWant && mapTheme !== "tactical");
       const scope = typeof mapHudScope === "function" ? mapHudScope() : null;
       const scopeKey = scope ? mapHudFilterKey(scope) : "";
       const coordLayerIds = ["arsy-coord-pins-point", "arsy-coord-pins-halo", "arsy-coord-pins-cluster", "arsy-coord-pins-count"];
@@ -7542,7 +8241,11 @@
         wrap.addEventListener("click", (e) => {
           e.stopPropagation();
           e.preventDefault();
-          openPoint(point, entry);
+          if (point.opRow) {
+            openOperatorReportPopup(point.opRow);
+          } else {
+            openPoint(point, entry);
+          }
         });
         wrap.addEventListener("mouseenter", () => {
           placeMapBorderTip(null, "");
@@ -7623,6 +8326,7 @@
       const checkAll = document.getElementById("suppCheckAll");
       if (checkAll) {
         checkAll.addEventListener("click", () => {
+          if (typeof setPolresSplitPinsCleared === "function") setPolresSplitPinsCleared(false);
           document.querySelectorAll("#drawerTabRingkasan input[type=\"checkbox\"]").forEach((box) => { box.checked = true; });
           const gBox = document.getElementById("gisGangguan");
           const legOp = document.getElementById("legendLayerOperator");
@@ -7634,7 +8338,8 @@
       const clearAll = document.getElementById("suppClearAll");
       if (clearAll) {
         clearAll.addEventListener("click", () => {
-          document.querySelectorAll("#drawerTabRingkasan input[type=\"checkbox\"]").forEach((box) => { box.checked = false; });
+          if (typeof setPolresSplitPinsCleared === "function") setPolresSplitPinsCleared(true);
+          document.querySelectorAll("#drawerTabRingkasan input[type=\"checkbox\"], #gangguanRawanToggleStore input[type=\"checkbox\"]").forEach((box) => { box.checked = false; });
           const legOp = document.getElementById("legendLayerOperator");
           if (legOp) legOp.checked = false;
           closePoint();
@@ -8147,8 +8852,13 @@
           paintPolresEmblems();
           applyGisScope();
         }
-        if (mapTheme === "tactical" && typeof paintTacticalNetwork === "function") {
+        if ((mapTheme === "tactical" || mapTheme === "atlas") && typeof paintTacticalNetwork === "function") {
           paintTacticalNetwork();
+        }
+        if (mapTheme === "tactical" || mapTheme === "atlas") applyMapLegendLayers();
+        if (typeof syncAtlasOrbitalState === "function") syncAtlasOrbitalState();
+        if (mapTheme === "atlas" && typeof paintAtlasConstellation === "function") {
+          paintAtlasConstellation();
         }
       });
       map.on("resize", () => {
@@ -9549,6 +10259,11 @@
         polres: target.polres || "",
         pillar: MAP_PILLAR_META[hudRankPillar] ? hudRankPillar : "aman"
       };
+      if (target.polres && typeof isPolresSplitActive === "function" && isPolresSplitActive()) {
+        if (typeof setNewsFeedOpen === "function") setNewsFeedOpen(false, true, true);
+        if (typeof syncPolresSplitMode === "function") syncPolresSplitMode();
+        return;
+      }
       renderNewsFeedPanel();
       if (typeof setNewsFeedOpen === "function") setNewsFeedOpen(true, true);
     }
@@ -9557,17 +10272,23 @@
       const polda = (document.getElementById("mapPolda") || {}).value || "all";
       const polres = (document.getElementById("mapPolres") || {}).value || "all";
       if (sourceId === "mapYear" || sourceId === "mapMonth") {
+        if (typeof syncPolresSplitMode === "function") syncPolresSplitMode();
         if (nfKinerja) renderNewsFeedPanel();
         return;
       }
       if (sourceId !== "mapPolda" && sourceId !== "mapPolres") return;
       if (polda === "all") {
+        if (typeof syncPolresSplitMode === "function") syncPolresSplitMode();
         if (!nfKinerja) return;
         nfKinerja = null;
         renderNewsFeedPanel();
         return;
       }
+      if (polres !== "all" && typeof handlePolresSelectionSplitReset === "function") {
+        handlePolresSelectionSplitReset(polda, polres);
+      }
       openMapKinerjaPanel({ polda, polres: polres !== "all" ? polres : "" });
+      if (typeof syncPolresSplitMode === "function") syncPolresSplitMode();
     }
     function refreshKinerjaPanelForPillar() {
       const polda = (document.getElementById("mapPolda") || {}).value || "all";
@@ -9646,6 +10367,11 @@
           }).join("")
           + "</ol>"
         : "<p class=\"nf-rank-empty\">" + esc(isEn ? "No Polres matches that search." : "Tidak ada Polres yang cocok.") + "</p>";
+      const otherActiveCount = otherMaster.filter((m) => m.gis && gisOn(m.gis)).length;
+      const otherPillText = otherActiveCount > 0
+        ? (otherActiveCount + " aktif · " + otherMaster.length)
+        : (otherMaster.length + " layer");
+
       host.innerHTML = ""
         + "<section class=\"nf-rank-hero\">"
         +   "<div class=\"nf-rank-hero-top\"><span>" + esc(meta.label) + " · " + esc(meta.short) + "</span><b>" + rows.length + (isEn ? " units" : " Polres") + "</b></div>"
@@ -9719,6 +10445,9 @@
             wilayahBriefPending.delete(key);
             if (data && data.ok) wilayahBriefCache.set(key, data);
             if (nfKinerja) paintKinerjaBrief();
+            if (typeof isPolresSplitActive === "function" && isPolresSplitActive() && typeof renderPolresSplitPanel === "function") {
+              renderPolresSplitPanel(true);
+            }
           })
           .catch(() => {
             wilayahBriefPending.delete(key);
@@ -9764,6 +10493,8 @@
       return out;
     }
 
+    let nfOtherOpen = false;
+
     function paintKinerjaBrief() {
       const host = document.getElementById("nfKinerja");
       const panel = document.getElementById("newsFeedPanel");
@@ -9788,10 +10519,10 @@
       if (allBtn) {
         allBtn.classList.remove("is-expanded");
         allBtn.title = nfKinerja.polres
-          ? (isEn ? "Back to ranking" : "Kembali ke peringkat")
+          ? (isEn ? "Back to Polda info" : "Kembali ke Info Polda")
           : (isEn ? "Back to news" : "Kembali ke Berita");
         allBtn.innerHTML = nfKinerja.polres
-          ? ((isEn ? "Rank" : "Peringkat") + " <i class=\"fa-solid fa-arrow-left\"></i>")
+          ? ((isEn ? "Polda" : "Polda") + " <i class=\"fa-solid fa-arrow-left\"></i>")
           : ((isEn ? "News" : "Berita") + " <i class=\"fa-solid fa-arrow-left\"></i>");
       }
 
@@ -9863,12 +10594,18 @@
         }
       ];
 
+      const opRawanInfo = scopedGangguanRawanSummary({
+        year: scope.year,
+        month: scope.month,
+        polda: nfKinerja.polda || "all",
+        polres: nfKinerja.polres || "all"
+      });
       const otherMaster = [
-        { label: "Rawan Laka", gis: "gisRawanLaka", val: primary ? primary.rawanlaka : null, unit: "titik", col: "#b91c1c" },
-        { label: "Rawan Langgar", gis: "gisRawanLanggar", val: primary ? primary.rawanlanggar : null, unit: "titik", col: "#f97316" },
-        { label: "Rawan Perlambatan", gis: "gisRawanLambat", val: primary ? primary.rawanlambat : null, unit: "titik", col: "#d97706" },
-        { label: "Rawan Tindak Pidana", gis: "gisRawanPidana", val: primary ? primary.rawanpidana : null, unit: "titik", col: "#7e22ce" },
-        { label: "Rawan Bencana", gis: "gisRawanBencana", val: primary ? primary.rawanbencana : null, unit: "titik", col: "#0369a1" },
+        { label: "Rawan Laka", gis: "gisRawanLaka", val: opRawanInfo.counts.rawanlaka, unit: "titik", col: "#b91c1c" },
+        { label: "Rawan Langgar", gis: "gisRawanLanggar", val: opRawanInfo.counts.rawanlanggar, unit: "titik", col: "#f97316" },
+        { label: "Rawan Perlambatan", gis: "gisRawanLambat", val: opRawanInfo.counts.rawanlambat, unit: "titik", col: "#d97706" },
+        { label: "Rawan Tindak Pidana", gis: "gisRawanPidana", val: opRawanInfo.counts.rawanpidana, unit: "titik", col: "#7e22ce" },
+        { label: "Rawan Bencana", gis: "gisRawanBencana", val: opRawanInfo.counts.rawanbencana, unit: "titik", col: "#0369a1" },
         { label: "Data Jalan", gis: "gisJpl", val: primary ? metricTotal(primary.jalan) : null, unit: "ruas", col: "#9333ea" },
         { label: "Mobilitas Pengguna Jalan", gis: "gisMobilitas", val: primary ? metricTotal(primary.mobilitas) : null, unit: "perjalanan", col: "#0ea5e9" },
         { label: "Data Lalu Lintas", gis: "gisCctv", val: primary ? metricTotal(primary.lalin) : null, unit: "kendaraan", col: "#2563eb" },
@@ -9880,7 +10617,12 @@
         const el = id ? document.getElementById(id) : null;
         return Boolean(el && el.checked);
       };
-      const activePrimaryCount = document.querySelectorAll("#drawerTabRingkasan input[type=\"checkbox\"]:checked").length;
+      const activePrimaryCount = document.querySelectorAll("#drawerTabRingkasan input[type=\"checkbox\"]:checked, #gangguanRawanToggleStore input[type=\"checkbox\"]:checked").length;
+
+      const otherActiveCount = otherMaster.filter((m) => m.gis && gisOn(m.gis)).length;
+      const otherPillText = otherActiveCount > 0
+        ? (otherActiveCount + " aktif · " + otherMaster.length)
+        : (otherMaster.length + " layer");
 
       host.innerHTML = ""
         + "<section class=\"nf-w-hero\" style=\"--w-accent:#2563eb\">"
@@ -9931,13 +10673,16 @@
         +   "<div class=\"nf-w-metrics\">"
         +     "<button type=\"button\" class=\"nf-w-metric is-laka" + (gisOn("gisLaka") ? " is-on" : "") + "\" data-w-gis=\"gisLaka\" title=\"Klik untuk tampilkan/sembunyikan titik Laka\"><span>Kecelakaan &amp; MD</span><b>" + (live ? (hudNum(live.laka) + " laka") : pendingVal) + "</b><small>" + (live ? (hudNum(live.md) + " meninggal dunia") : "—") + "</small></button>"
         +     "<button type=\"button\" class=\"nf-w-metric is-tilang" + (gisOn("gisLanggar") ? " is-on" : "") + "\" data-w-gis=\"gisLanggar\" title=\"Klik untuk tampilkan/sembunyikan titik Pelanggaran\"><span>Penindakan Tilang</span><b>" + (live ? (hudCompact(live.tilang) + " tilang") : pendingVal) + "</b><small>Sesuai filter periode</small></button>"
-        +     "<button type=\"button\" class=\"nf-w-metric is-bs" + (gisOn("gisBlackspot") ? " is-on" : "") + "\" data-w-gis=\"gisBlackspot\" title=\"Klik untuk tampilkan/sembunyikan titik BlackSpot\"><span>BlackSpot</span><b>" + (live ? (hudNum(live.blackspot && live.blackspot.total) + " titik") : pendingVal) + "</b><small>" + (live && live.blackspot ? ("Active " + hudNum(live.blackspot.active) + " · Non " + hudNum(live.blackspot.non_active)) : "—") + "</small></button>"
-        +     "<button type=\"button\" class=\"nf-w-metric is-ts" + (gisOn("gisMacet") ? " is-on" : "") + "\" data-w-gis=\"gisMacet\" title=\"Klik untuk tampilkan/sembunyikan titik TroubleSpot\"><span>TroubleSpot</span><b>" + (live ? (hudNum(live.troublespot && live.troublespot.total) + " titik") : pendingVal) + "</b><small>" + (live && live.troublespot ? ("Active " + hudNum(live.troublespot.active) + " · Non " + hudNum(live.troublespot.non_active)) : "—") + "</small></button>"
+        +     "<button type=\"button\" class=\"nf-w-metric is-bs" + (gisOn("gisBlackspot") ? " is-on" : "") + "\" data-w-gis=\"gisBlackspot\" title=\"Klik untuk tampilkan/sembunyikan titik BlackSpot\"><span>BlackSpot</span><b>" + hudNum(opRawanInfo.counts.blackspot || 0) + " titik</b><small>Dari form Data Gangguan</small></button>"
+        +     "<button type=\"button\" class=\"nf-w-metric is-ts" + (gisOn("gisMacet") ? " is-on" : "") + "\" data-w-gis=\"gisMacet\" title=\"Klik untuk tampilkan/sembunyikan titik TroubleSpot\"><span>TroubleSpot</span><b>" + hudNum(opRawanInfo.counts.macet || 0) + " titik</b><small>Dari form Data Gangguan</small></button>"
         +   "</div>"
         + "</div>"
 
-        + "<div class=\"nf-w-block\">"
-        +   "<div class=\"nf-w-block-head\"><span>" + esc(isEn ? "Master Data Catalog" : "Cakupan Data Primary Lainnya") + "</span></div>"
+        + "<div class=\"nf-w-block is-collapsible" + (nfOtherOpen ? "" : " is-collapsed") + "\" id=\"nfOtherBlock\">"
+        +   "<button type=\"button\" class=\"nf-w-block-toggle\" data-w-act=\"toggle-other\" aria-expanded=\"" + (nfOtherOpen ? "true" : "false") + "\">"
+        +     "<span>" + esc(isEn ? "Master Data Catalog" : "Cakupan Data Primary Lainnya") + "</span>"
+        +     "<span class=\"nf-w-toggle-right\"><em id=\"nfOtherPill\">" + esc(otherPillText) + "</em><i class=\"fa-solid fa-chevron-down\" aria-hidden=\"true\"></i></span>"
+        +   "</button>"
         +   "<div class=\"nf-w-master-list\">"
         +     otherMaster.map((m) => {
                 const isOn = gisOn(m.gis);
@@ -9969,9 +10714,21 @@
       const panel = document.getElementById("newsFeedPanel");
       if (!panel) return;
       const isEn = typeof window.arsyIsEn === "function" && window.arsyIsEn();
-      const activePrimaryCount = document.querySelectorAll("#drawerTabRingkasan input[type=\"checkbox\"]:checked").length;
+      const activePrimaryCount = document.querySelectorAll("#drawerTabRingkasan input[type=\"checkbox\"]:checked, #gangguanRawanToggleStore input[type=\"checkbox\"]:checked").length;
       const countEl = document.getElementById("nfSuppActiveCount");
       if (countEl) countEl.textContent = activePrimaryCount + (isEn ? " active" : " aktif");
+      const otherPill = document.getElementById("nfOtherPill");
+      const otherBlock = document.getElementById("nfOtherBlock");
+      if (otherPill && otherBlock) {
+        const allOtherRows = otherBlock.querySelectorAll(".nf-w-mrow").length;
+        const onOtherRows = otherBlock.querySelectorAll(".nf-w-mrow.is-toggle").length
+          ? [...otherBlock.querySelectorAll(".nf-w-mrow[data-w-gis]")].filter((b) => {
+              const box = document.getElementById(b.getAttribute("data-w-gis"));
+              return Boolean(box && box.checked);
+            }).length
+          : 0;
+        otherPill.textContent = onOtherRows > 0 ? (onOtherRows + " aktif · " + allOtherRows) : (allOtherRows + " layer");
+      }
       panel.querySelectorAll("[data-w-gis]").forEach((btn) => {
         const gid = btn.getAttribute("data-w-gis");
         const box = gid ? document.getElementById(gid) : null;
@@ -9995,10 +10752,6 @@
       const heroEl = document.getElementById("nfHero");
       const listEl = document.getElementById("nfList");
       if (!heroEl || !listEl) return;
-      if (nfKinerja && !nfKinerja.polres) {
-        paintPolresRank();
-        return;
-      }
       if (nfKinerja) {
         paintKinerjaBrief();
         return;
@@ -10335,8 +11088,15 @@
           const wAct = event.target.closest("[data-w-act]");
           if (wAct) {
             const act = wAct.getAttribute("data-w-act");
-            if (act === "all") {
+            if (act === "toggle-other") {
+              nfOtherOpen = !nfOtherOpen;
+              const blk = document.getElementById("nfOtherBlock");
+              if (blk) blk.classList.toggle("is-collapsed", !nfOtherOpen);
+              wAct.setAttribute("aria-expanded", nfOtherOpen ? "true" : "false");
+            } else if (act === "all") {
               document.getElementById("suppCheckAll")?.click();
+              document.querySelectorAll("#gangguanRawanToggleStore input[type=\"checkbox\"]").forEach((box) => { box.checked = true; });
+              if (typeof applyGisScope === "function") applyGisScope();
               syncInfoWilayahToggles();
             } else if (act === "clear") {
               document.getElementById("suppClearAll")?.click();
@@ -10431,4 +11191,932 @@
       });
     }
     initIrsmmTicker();
+
+    /* ============================================================
+       PER-POLRES FOCUSED SPLIT VIEW
+       Left: focused Polres map | Right: Donut + Breakdown + List
+       ============================================================ */
+    let polresSplitSuppressed = false;
+    let polresSplitCats = new Set();
+    let polresSplitGangguanSub = new Set(["PG", "AG", "GN"]);
+    const POLRES_SPLIT_ALL_RAWAN_KEYS = GANGGUAN_RAWAN_KINDS.map((r) => r.key);
+    let polresSplitRawanSub = new Set(POLRES_SPLIT_ALL_RAWAN_KEYS);
+    let polresSplitMenuOpen = false;
+    let polresSplitSkipDocClose = false;
+    let polresSplitPinsCleared = false;
+    let polresSplitSelectedUid = "";
+    let polresSplitLastScopeKey = "";
+    let polresSplitLastWasActive = false;
+    let polresSplitCached = null;
+    let polresSplitSearch = "";
+
+    const POLRES_SPLIT_GANGGUAN_TIERS = [
+      { key: "PG", label: "PG · Potensi Gangguan", short: "PG", color: "#f97316" },
+      { key: "AG", label: "AG · Ambang Gangguan", short: "AG", color: "#f59e0b" },
+      { key: "GN", label: "GN · Gangguan Nyata", short: "GN", color: "#e11d48" }
+    ];
+
+    const POLRES_SPLIT_CATS = [
+      { key: "gangguan", label: "Data Gangguan", badge: "Gangguan", color: "#f97316", icon: "fa-triangle-exclamation", kinds: ["operator"] },
+      { key: "obvit", label: "Objek Vital", badge: "Objek Vital", color: "#3b82f6", icon: "fa-shield-halved", kinds: ["obv"] },
+      { key: "wisata", label: "Tempat Wisata", badge: "Wisata", color: "#0ea5e9", icon: "fa-umbrella-beach", kinds: ["wisata"] },
+      { key: "ibadah", label: "Tempat Ibadah", badge: "Ibadah", color: "#10b981", icon: "fa-mosque", kinds: ["ibadah"] },
+      { key: "laka", label: "Kecelakaan", badge: "Laka", color: "#ef4444", icon: "fa-car-burst", kinds: ["laka"] },
+      { key: "rawan", label: "BS / TS / Rawan", badge: "BS / TS / Rawan", color: "#e11d48", icon: "fa-burst", kinds: POLRES_SPLIT_ALL_RAWAN_KEYS }
+    ];
+    const POLRES_SPLIT_ALL_KEYS = POLRES_SPLIT_CATS.map((c) => c.key);
+    const POLRES_SPLIT_ALL_KINDS = new Set(POLRES_SPLIT_CATS.reduce((acc, c) => acc.concat(c.kinds), []));
+
+    polresSplitCats = new Set(POLRES_SPLIT_ALL_KEYS);
+
+    function polresSplitResetAllCats() {
+      polresSplitCats = new Set(POLRES_SPLIT_ALL_KEYS);
+      polresSplitGangguanSub = new Set(["PG", "AG", "GN"]);
+      polresSplitRawanSub = new Set(POLRES_SPLIT_ALL_RAWAN_KEYS);
+    }
+
+    function polresSplitIsAll() {
+      return POLRES_SPLIT_ALL_KEYS.every((k) => polresSplitCats.has(k))
+        && polresSplitGangguanSub.size === 3
+        && polresSplitRawanSub.size === POLRES_SPLIT_ALL_RAWAN_KEYS.length;
+    }
+
+    function polresSplitAllowsTingkat(tk) {
+      if (!isPolresSplitActive()) return true;
+      if (polresSplitPinsCleared) return false;
+      if (!polresSplitCats.has("gangguan")) return false;
+      return polresSplitGangguanSub.has(tk);
+    }
+
+    function polresSplitHasCat(key) {
+      return polresSplitCats.has(key);
+    }
+
+    function polresSplitToggleCat(key, fromCheckbox) {
+      if (!key || key === "all") {
+        if (polresSplitIsAll()) {
+          polresSplitCats.clear();
+          polresSplitGangguanSub.clear();
+          polresSplitRawanSub.clear();
+        } else {
+          polresSplitResetAllCats();
+        }
+        return;
+      }
+      if (!fromCheckbox && polresSplitIsAll()) {
+        polresSplitCats = new Set([key]);
+        polresSplitGangguanSub = key === "gangguan" ? new Set(["PG", "AG", "GN"]) : new Set();
+        polresSplitRawanSub = key === "rawan" ? new Set(POLRES_SPLIT_ALL_RAWAN_KEYS) : new Set();
+        return;
+      }
+      if (!fromCheckbox && polresSplitCats.size === 1 && polresSplitCats.has(key)
+        && (key !== "gangguan" || polresSplitGangguanSub.size === 3)
+        && (key !== "rawan" || polresSplitRawanSub.size === POLRES_SPLIT_ALL_RAWAN_KEYS.length)) {
+        polresSplitResetAllCats();
+        return;
+      }
+      if (key === "gangguan") {
+        if (polresSplitCats.has("gangguan") && polresSplitGangguanSub.size === 3) {
+          polresSplitCats.delete("gangguan");
+          polresSplitGangguanSub.clear();
+        } else {
+          polresSplitCats.add("gangguan");
+          polresSplitGangguanSub = new Set(["PG", "AG", "GN"]);
+        }
+      } else if (key === "rawan") {
+        if (polresSplitCats.has("rawan") && polresSplitRawanSub.size === POLRES_SPLIT_ALL_RAWAN_KEYS.length) {
+          polresSplitCats.delete("rawan");
+          polresSplitRawanSub.clear();
+        } else {
+          polresSplitCats.add("rawan");
+          polresSplitRawanSub = new Set(POLRES_SPLIT_ALL_RAWAN_KEYS);
+        }
+      } else if (polresSplitCats.has(key)) {
+        polresSplitCats.delete(key);
+      } else {
+        polresSplitCats.add(key);
+      }
+    }
+
+    function polresSplitToggleGangguanSub(tier, fromCheckbox) {
+      if (!tier) return;
+      if (!fromCheckbox && polresSplitIsAll()) {
+        polresSplitCats = new Set(["gangguan"]);
+        polresSplitGangguanSub = new Set([tier]);
+        polresSplitRawanSub.clear();
+        return;
+      }
+      if (polresSplitCats.has("gangguan") && polresSplitGangguanSub.has(tier)) {
+        polresSplitGangguanSub.delete(tier);
+        if (polresSplitGangguanSub.size === 0) polresSplitCats.delete("gangguan");
+      } else {
+        polresSplitCats.add("gangguan");
+        polresSplitGangguanSub.add(tier);
+      }
+    }
+
+    function polresSplitToggleRawanSub(rKey, fromCheckbox) {
+      if (!rKey) return;
+      const groupKeys = rKey === "_rawanOther"
+        ? ["rawanlaka", "rawanlambat", "rawanlanggar", "rawanpidana", "rawanbencana"]
+        : [rKey];
+      if (!fromCheckbox && polresSplitIsAll()) {
+        polresSplitCats = new Set(["rawan"]);
+        polresSplitGangguanSub.clear();
+        polresSplitRawanSub = new Set(groupKeys);
+        return;
+      }
+      const allIn = groupKeys.every((k) => polresSplitCats.has("rawan") && polresSplitRawanSub.has(k));
+      if (allIn) {
+        groupKeys.forEach((k) => polresSplitRawanSub.delete(k));
+        if (polresSplitRawanSub.size === 0) polresSplitCats.delete("rawan");
+      } else {
+        polresSplitCats.add("rawan");
+        groupKeys.forEach((k) => polresSplitRawanSub.add(k));
+      }
+    }
+
+    function setPolresSplitPinsCleared(flag) {
+      polresSplitPinsCleared = Boolean(flag);
+    }
+
+    function handlePolresSelectionSplitReset(polda, polres) {
+      const nextKey = String(polda || "") + "::" + String(polres || "");
+      if (nextKey !== polresSplitLastScopeKey) {
+        polresSplitLastScopeKey = nextKey;
+        polresSplitSuppressed = false;
+        polresSplitResetAllCats();
+        polresSplitMenuOpen = false;
+        polresSplitPinsCleared = false;
+        polresSplitSelectedUid = "";
+        polresSplitSearch = "";
+      }
+    }
+
+    function isPolresSplitActive() {
+      const polda = (document.getElementById("mapPolda") || {}).value || "all";
+      const polres = (document.getElementById("mapPolres") || {}).value || "all";
+      return polda !== "all" && polres !== "all" && !polresSplitSuppressed;
+    }
+
+    function polresSplitEffectiveOn(kind, defaultChecked) {
+      if (!isPolresSplitActive()) return Boolean(defaultChecked);
+      if (polresSplitPinsCleared) return false;
+      if (GANGGUAN_RAWAN_SET.has(kind)) {
+        return polresSplitCats.has("rawan") && polresSplitRawanSub.has(kind);
+      }
+      if (kind === "operator") {
+        return polresSplitCats.has("gangguan") && polresSplitGangguanSub.size > 0;
+      }
+      if (!polresSplitIsAll()) {
+        return POLRES_SPLIT_CATS.some((c) => c.key !== "gangguan" && c.key !== "rawan" && polresSplitCats.has(c.key) && c.kinds.includes(kind));
+      }
+      if (POLRES_SPLIT_ALL_KINDS.has(kind)) return true;
+      return Boolean(defaultChecked);
+    }
+
+    function matchPolresRowScope(kota, polres, poldaKey, scope) {
+      const selPolres = scope && scope.polres ? scope.polres : "all";
+      const selPolda = scope && scope.polda ? scope.polda : "all";
+      if (selPolres !== "all") {
+        const want = normalizePolresKey(selPolres);
+        const wantBare = typeof barePolresKey === "function" ? barePolresKey(selPolres) : want;
+        const matchVal = (val) => {
+          if (!val) return false;
+          const k = normalizePolresKey(val);
+          const b = typeof barePolresKey === "function" ? barePolresKey(val) : k;
+          return k === want || b === wantBare;
+        };
+        if (!matchVal(kota) && !matchVal(polres)) return false;
+      }
+      if (selPolda !== "all") {
+        const mappedPolda = poldaKey ? mapPoldaFromKompulir(poldaKey) : "";
+        if (mappedPolda) {
+          if (mappedPolda !== selPolda) return false;
+        } else if (selPolda === "Jakarta Raya") {
+          const wantBare = typeof barePolresKey === "function" ? barePolresKey(kota || polres) : normalizePolresKey(kota || polres);
+          const isMetro = typeof METRO_KOTA !== "undefined" && METRO_KOTA.some((m) => (typeof barePolresKey === "function" ? barePolresKey(m) : normalizePolresKey(m)) === wantBare);
+          if (!isMetro && kota && kotaPolda(kota) !== selPolda) return false;
+        } else if (kota && kotaPolda(kota) !== selPolda) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function collectPolresSplitItems(scope) {
+      const items = [];
+      const counts = { gangguan: 0, obvit: 0, wisata: 0, ibadah: 0, laka: 0, rawan: 0 };
+      const gangguanTiers = { PG: 0, AG: 0, GN: 0 };
+      const rawanCounts = {
+        blackspot: 0, macet: 0, rawanlaka: 0, rawanlanggar: 0,
+        rawanlambat: 0, rawanpidana: 0, rawanbencana: 0
+      };
+      const selYear = String((scope && scope.year) || "2026");
+      const selMonth = String((scope && scope.month) || "all");
+      const scopeKey = scope ? mapHudFilterKey(scope) : "";
+
+      if (typeof surveyReports !== "undefined" && Array.isArray(surveyReports)) {
+        surveyReports.forEach((row) => {
+          if (typeof surveyVisible === "function" && !surveyVisible(row)) return;
+          const parsed = typeof parseSurveyCoord === "function" ? parseSurveyCoord(row.coord) : null;
+          if (!parsed) return;
+          const rPolda = row.poldaKey || (row.kota ? kotaPolda(row.kota) : "");
+          if (!matchPolresRowScope(row.kota, row.polres, rPolda, scope)) return;
+          const ymd = typeof surveyRowYmd === "function" ? surveyRowYmd(row) : (row.kegiatanDate || "");
+          if (ymd && /^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+            const [ry, rm] = ymd.split("-");
+            if (selYear !== "all" && ry !== selYear) return;
+            if (selMonth !== "all" && Number(rm) !== Number(selMonth)) return;
+          }
+          const tk = row.tingkat === "GN" ? "GN" : row.tingkat === "AG" ? "AG" : "PG";
+          const rKind = gangguanRawanKind(row.rawan);
+          const ymdStr = ymd || (row.at ? new Date(row.at).toISOString().slice(0, 10) : "");
+          const dt = formatMapDateShort(ymdStr);
+          const roadTitle = cleanMapRoadText(row.road) || row.rawan || ("Laporan Gangguan #" + row.id);
+          const detailStr = [row.penyebab || row.faktor, row.detail].filter(Boolean).join(" · ");
+          const chips = [];
+          if (row.rawan) chips.push({ text: row.rawan, tone: rKind === "blackspot" ? "is-md" : "is-lb" });
+          if (row.jenis) chips.push({ text: row.jenis, tone: "" });
+          if (row.officer) chips.push({ text: row.officer, tone: "is-ok" });
+          counts.gangguan += 1;
+          gangguanTiers[tk] = (gangguanTiers[tk] || 0) + 1;
+          if (rKind) {
+            counts.rawan += 1;
+            rawanCounts[rKind] = (rawanCounts[rKind] || 0) + 1;
+          }
+          items.push({
+            uid: "OP-" + row.id,
+            rawId: row.id,
+            cat: "gangguan",
+            tingkat: tk,
+            rawanKind: rKind,
+            rawanLabel: row.rawan || "",
+            badge: "Gangguan · " + tk,
+            color: rKind === "blackspot" ? "#e11d48" : (rKind === "macet" ? "#f59e0b" : "#f97316"),
+            icon: "fa-triangle-exclamation",
+            title: roadTitle,
+            subLoc: "#" + row.id + " · " + parsed.lat.toFixed(4) + ", " + parsed.lng.toFixed(4),
+            sub: [row.rawan || row.jenis || "Survei", row.penyebab || row.faktor, dt].filter(Boolean).join(" · "),
+            detailMain: detailStr || (row.rawan || "Laporan gangguan lapangan"),
+            chips,
+            dateText: dt || "—",
+            searchBlob: [roadTitle, row.rawan, row.penyebab, row.faktor, row.detail, row.officer, tk, dt, row.id].filter(Boolean).join(" ").toLowerCase(),
+            lng: parsed.lng,
+            lat: parsed.lat,
+            rawRow: row
+          });
+        });
+      }
+
+      const stRowLookup = new Map();
+      if (typeof strategicObjects !== "undefined" && Array.isArray(strategicObjects)) {
+        strategicObjects.forEach((sRow) => {
+          if (sRow && sRow.id != null) stRowLookup.set("ST-" + sRow.id, sRow);
+        });
+      }
+
+      const gisCatLookup = { obv: "obvit", wisata: "wisata", ibadah: "ibadah" };
+      Object.entries(gisCatLookup).forEach(([kind, catKey]) => {
+        const list = Array.isArray(gisGroups[kind]) ? gisGroups[kind] : [];
+        const metaCat = POLRES_SPLIT_CATS.find((c) => c.key === catKey) || POLRES_SPLIT_CATS[1];
+        const kindMeta = GIS_KIND[kind] || GIS_KIND.kota;
+        list.forEach((entry, idx) => {
+          if (!entry || !entry.gisPoint) return;
+          if (!matchPolresRowScope(entry.kota, entry.polres, entry.mapPolda, scope)) return;
+          const pt = entry.gisPoint;
+          if (!Number.isFinite(Number(pt.lng)) || !Number.isFinite(Number(pt.lat))) return;
+          const isCent = Boolean(pt.isCentroid || GIS_CENTROID_LAYERS[kind]);
+          const roadTxt = !isCent ? (cleanMapRoadText(pt.nama_jalan) || pt.kota || "") : "Centroid wilayah";
+          const dtTxt = pt.tanggal ? formatMapDateShort(pt.tanggal) : "—";
+          const stRow = stRowLookup.get(String(pt.id || ""));
+          const chips = [];
+          if (pt.status) chips.push({ text: pt.status, tone: /siaga|rawan/i.test(pt.status) ? "is-lb" : "is-ok" });
+          if (stRow && stRow.jamOperasional) chips.push({ text: stRow.jamOperasional, tone: "" });
+          if (stRow && stRow.kapasitasOrang) chips.push({ text: "Kap. " + hudNum(stRow.kapasitasOrang), tone: "" });
+          const titleStr = pt.title || (kindMeta.label || "Lokasi");
+          const detailStr = stRow
+            ? [stRow.jenisFasilitas, stRow.pengelola, stRow.detail].filter(Boolean).join(" · ")
+            : (pt.desc || roadTxt || kindMeta.label);
+          counts[catKey] += 1;
+          items.push({
+            uid: "GIS-" + kind + "-" + (pt.id || idx),
+            rawId: pt.id || "",
+            cat: catKey,
+            badge: kindMeta.label || metaCat.badge,
+            color: metaCat.color,
+            icon: metaCat.icon,
+            title: titleStr,
+            subLoc: (roadTxt ? roadTxt + " · " : "") + Number(pt.lat).toFixed(4) + ", " + Number(pt.lng).toFixed(4),
+            sub: [roadTxt, pt.status || (dtTxt !== "—" ? dtTxt : "") || pt.desc].filter(Boolean).join(" · "),
+            detailMain: detailStr || "Titik terpetakan",
+            chips,
+            dateText: dtTxt,
+            searchBlob: [titleStr, roadTxt, detailStr, pt.status, kindMeta.label, dtTxt, pt.id].filter(Boolean).join(" ").toLowerCase(),
+            lng: Number(pt.lng),
+            lat: Number(pt.lat),
+            entry
+          });
+        });
+      });
+
+      if (mapHudLakaPins && mapHudLakaPins.ok && mapHudLakaPinsKey === scopeKey && Array.isArray(mapHudLakaPins.points)) {
+        const placeName = scope && scope.polres ? displayPolresName(scope.polres) : "Wilayah";
+        mapHudLakaPins.points.forEach((pt) => {
+          if (!pt || pt.length < 3) return;
+          const lng = Number(pt[1]);
+          const lat = Number(pt[2]);
+          if (!Number.isFinite(lng) || !Number.isFinite(lat)) return;
+          const md = Number(pt[3]) || 0;
+          const rawDate = pt[4] || "";
+          const rawRoad = cleanMapRoadText(pt[5] || "");
+          const rawTingkat = String(pt[6] || "").trim();
+          const lb = Number(pt[7]) || 0;
+          const lr = Number(pt[8]) || 0;
+          const dtTxt = rawDate ? formatMapDateShort(rawDate) : "—";
+          const titleStr = rawRoad || ("Titik Kecelakaan #" + pt[0]);
+          const chips = [];
+          if (md > 0) chips.push({ text: md + " MD", tone: "is-md" });
+          if (lb > 0) chips.push({ text: lb + " LB", tone: "is-lb" });
+          if (lr > 0) chips.push({ text: lr + " LR", tone: "" });
+          if (!md && !lb && !lr) chips.push({ text: "Nihil Korban Berat", tone: "is-ok" });
+          const detailStr = [rawTingkat ? ("Tingkat: " + rawTingkat) : "Kejadian Laka IRSMS", "ID #" + pt[0]].join(" · ");
+          counts.laka += 1;
+          items.push({
+            uid: "LAKA-" + pt[0],
+            rawId: String(pt[0]),
+            cat: "laka",
+            badge: md > 0 ? ("Laka · " + md + " MD") : "Laka IRSMS",
+            color: "#ef4444",
+            icon: "fa-car-burst",
+            title: titleStr,
+            subLoc: "#" + pt[0] + " · " + placeName + " · " + lat.toFixed(4) + ", " + lng.toFixed(4),
+            sub: placeName + (md > 0 ? (" · " + md + " MD") : "") + " · " + lat.toFixed(4) + ", " + lng.toFixed(4),
+            detailMain: detailStr,
+            chips,
+            dateText: dtTxt,
+            searchBlob: [titleStr, placeName, rawTingkat, detailStr, dtTxt, pt[0], md + " md"].filter(Boolean).join(" ").toLowerCase(),
+            lng,
+            lat,
+            md
+          });
+        });
+      }
+
+      const total = counts.gangguan + counts.obvit + counts.wisata + counts.ibadah + counts.laka;
+      return { items, counts, gangguanTiers, rawanCounts, total };
+    }
+
+    function polresSplitRowMatches(item) {
+      if (!item) return false;
+      if (polresSplitIsAll()) return true;
+      if (item.cat === "gangguan") {
+        const matchTier = polresSplitCats.has("gangguan") && polresSplitGangguanSub.has(item.tingkat);
+        const matchRawan = polresSplitCats.has("rawan") && item.rawanKind && polresSplitRawanSub.has(item.rawanKind);
+        return Boolean(matchTier || matchRawan);
+      }
+      return polresSplitCats.has(item.cat);
+    }
+
+    function countDisplayedPolresMapPoints(data) {
+      if (!data || !Array.isArray(data.items)) return 0;
+      if (polresSplitPinsCleared) return 0;
+      if (polresSplitIsAll()) return data.total;
+      let sum = 0;
+      data.items.forEach((it) => { if (polresSplitRowMatches(it)) sum += 1; });
+      return sum;
+    }
+
+    function polresSplitFilterSummaryText(data) {
+      if (!data) return "Semua (0)";
+      const totalShown = countDisplayedPolresMapPoints(data);
+      if (polresSplitIsAll()) return "Semua (" + hudNum(data.total) + ")";
+      if (polresSplitCats.size === 1) {
+        const only = [...polresSplitCats][0];
+        if (only === "gangguan" && polresSplitGangguanSub.size < 3) {
+          return "Gangguan " + [...polresSplitGangguanSub].join("+") + " (" + hudNum(totalShown) + ")";
+        }
+        if (only === "rawan" && polresSplitRawanSub.size > 0 && polresSplitRawanSub.size < POLRES_SPLIT_ALL_RAWAN_KEYS.length) {
+          const rLabel = polresSplitRawanSub.size === 1
+            ? ((GANGGUAN_RAWAN_KINDS.find((r) => r.key === [...polresSplitRawanSub][0]) || {}).label || "Status")
+            : (polresSplitRawanSub.size + " Status");
+          return rLabel + " (" + hudNum(totalShown) + ")";
+        }
+        const meta = POLRES_SPLIT_CATS.find((c) => c.key === only);
+        return (meta ? meta.label : "1 Kategori") + " (" + hudNum(totalShown) + ")";
+      }
+      return polresSplitCats.size + " Kategori (" + hudNum(totalShown) + ")";
+    }
+
+    function syncPolresMapCounter(cachedData) {
+      const counterEl = document.getElementById("polresMapCounter");
+      if (!counterEl) return;
+      const active = isPolresSplitActive();
+      counterEl.classList.toggle("hidden-section", !active);
+      if (!active) return;
+      const data = cachedData || polresSplitCached || collectPolresSplitItems(mapHudScope());
+      const shown = countDisplayedPolresMapPoints(data);
+      const catLabel = polresSplitIsAll()
+        ? ""
+        : (" · " + [...polresSplitCats].map((k) => {
+          if (k === "gangguan" && polresSplitGangguanSub.size < 3) return "Gangguan (" + [...polresSplitGangguanSub].join("/") + ")";
+          if (k === "rawan" && polresSplitRawanSub.size < POLRES_SPLIT_ALL_RAWAN_KEYS.length) {
+            return [...polresSplitRawanSub].map((rk) => (GANGGUAN_RAWAN_KINDS.find((r) => r.key === rk) || {}).short || rk).join("/");
+          }
+          return (POLRES_SPLIT_CATS.find((c) => c.key === k) || {}).badge || k;
+        }).join(" + "));
+      counterEl.textContent = hudNum(shown) + " titik tampil di peta" + catLabel;
+    }
+
+    function buildPolresDonutSvg(counts, total, dataRef) {
+      const radius = 32;
+      const circ = 2 * Math.PI * radius;
+      let offset = 0;
+      const segs = [];
+      const isAll = polresSplitIsAll();
+      const donutCats = POLRES_SPLIT_CATS.filter((c) => c.key !== "rawan");
+      if (total > 0) {
+        donutCats.forEach((cat) => {
+          const val = counts[cat.key] || 0;
+          if (!val) return;
+          const len = (val / total) * circ;
+          const active = isAll || polresSplitCats.has(cat.key) || (cat.key === "gangguan" && polresSplitCats.has("rawan"));
+          segs.push(
+            '<circle cx="42" cy="42" r="' + radius + '" fill="none" stroke="' + cat.color + '" stroke-width="10" '
+            + 'stroke-dasharray="' + len.toFixed(2) + ' ' + circ.toFixed(2) + '" '
+            + 'stroke-dashoffset="' + (-offset).toFixed(2) + '" '
+            + 'stroke-linecap="butt" opacity="' + (active ? "1" : "0.2") + '"/>'
+          );
+          offset += len;
+        });
+      }
+      const trackColor = document.getElementById("viewMap")?.classList.contains("is-dark")
+        ? "rgba(56, 189, 248, 0.12)"
+        : "rgba(148, 163, 184, 0.22)";
+      const shownTotal = dataRef ? countDisplayedPolresMapPoints(dataRef) : total;
+      return '<div class="psp-donut-wrap">'
+        + '<svg class="psp-donut-svg" viewBox="0 0 84 84" aria-hidden="true">'
+        + '<circle cx="42" cy="42" r="' + radius + '" fill="none" stroke="' + trackColor + '" stroke-width="10" />'
+        + segs.join("")
+        + '</svg>'
+        + '<div class="psp-donut-center"><b>' + hudNum(shownTotal) + '</b><span>' + (isAll ? "TOTAL" : "FILTER") + '</span></div>'
+        + '</div>';
+    }
+
+    function filterPolresSplitRows(items) {
+      const catRows = polresSplitIsAll() ? items : items.filter(polresSplitRowMatches);
+      const q = String(polresSplitSearch || "").trim().toLowerCase();
+      if (!q) return catRows;
+      return catRows.filter((it) => it.searchBlob && it.searchBlob.includes(q));
+    }
+
+    function buildPolresTableBodyHtml(filtered, place) {
+      const maxDom = 200;
+      const shownRows = filtered.slice(0, maxDom);
+      if (!shownRows.length) {
+        return '<tr><td colspan="5" class="psp-empty">'
+          + '<i class="fa-regular fa-map" style="display:block;font-size:1.3rem;margin-bottom:0.35rem;opacity:.6"></i>'
+          + (polresSplitSearch ? 'Tidak ada data yang cocok dengan pencarian "' + esc(polresSplitSearch) + '".' : ('Belum ada titik koordinat untuk kategori ini di ' + esc(place) + '.'))
+          + '</td></tr>';
+      }
+      const rowsHtml = shownRows.map((it, idx) => {
+        const isAct = polresSplitSelectedUid && polresSplitSelectedUid === it.uid;
+        const chipsHtml = Array.isArray(it.chips) && it.chips.length
+          ? '<div class="psp-detail-chips">' + it.chips.map((c) => '<span class="psp-vchip ' + esc(c.tone || "") + '">' + esc(c.text) + '</span>').join("") + '</div>'
+          : "";
+        return '<tr class="psp-tr' + (isAct ? " is-active" : "") + '" data-psp-uid="' + esc(it.uid) + '" style="--psp-c:' + it.color + '" tabindex="0" title="Klik untuk fokus di peta">'
+          + '<td class="psp-td-no">' + (idx + 1) + '</td>'
+          + '<td class="psp-td-loc">'
+          + '  <div class="psp-cell-main">' + esc(it.title) + '</div>'
+          + '  <div class="psp-cell-sub">' + esc(it.subLoc || "Koordinat peta") + '</div>'
+          + '</td>'
+          + '<td class="psp-td-cat"><span class="psp-item-tag"><i class="fa-solid ' + it.icon + '"></i>' + esc(it.badge) + '</span></td>'
+          + '<td class="psp-td-detail"><div class="psp-detail-main">' + esc(it.detailMain || "—") + '</div>' + chipsHtml + '</td>'
+          + '<td class="psp-td-date">' + esc(it.dateText || "—") + '</td>'
+          + '</tr>';
+      }).join("");
+      const footNote = filtered.length > maxDom
+        ? '<tr><td colspan="5" class="psp-table-foot-note">Menampilkan ' + maxDom + ' dari ' + hudNum(filtered.length) + ' data. Gunakan kolom pencarian atau filter kategori untuk mempersempit.</td></tr>'
+        : "";
+      return rowsHtml + footNote;
+    }
+
+    function updatePolresTableBodyOnly() {
+      const panel = document.getElementById("polresSplitPanel");
+      if (!panel || !polresSplitCached) return;
+      const scope = mapHudScope();
+      const place = scope && scope.polres ? displayPolresName(scope.polres) : "Wilayah";
+      const filtered = filterPolresSplitRows(polresSplitCached.items);
+      const tbody = document.getElementById("pspTableBody");
+      const cntEl = document.getElementById("pspListCount");
+      const clrBtn = document.getElementById("pspSearchClear");
+      if (tbody) tbody.innerHTML = buildPolresTableBodyHtml(filtered, place);
+      if (cntEl) cntEl.textContent = hudNum(filtered.length) + " data";
+      if (clrBtn) clrBtn.classList.toggle("hidden-section", !polresSplitSearch);
+    }
+
+    function renderPolresSplitPanel(preserveScroll) {
+      const panel = document.getElementById("polresSplitPanel");
+      if (!panel || !isPolresSplitActive()) return;
+      const prevWrap = panel.querySelector(".psp-table-wrap");
+      const savedScroll = preserveScroll && prevWrap ? prevWrap.scrollTop : 0;
+
+      const scope = mapHudScope();
+      const data = collectPolresSplitItems(scope);
+      polresSplitCached = data;
+      syncPolresMapCounter(data);
+
+      const live = fetchWilayahBriefLive(scope, scope.polda, scope.polres);
+      const primary = live && live.primary ? live.primary : null;
+      const place = displayPolresName(scope.polres);
+      const poldaLabel = mapBorderLabel(scope.polda);
+      const monthSel = document.getElementById("mapMonth");
+      const monthText = monthSel && monthSel.selectedOptions[0] ? monthSel.selectedOptions[0].textContent : "Semua";
+      const valCompact = (n) => (live ? hudCompact(n || 0) : "—");
+      const lakaCount = live ? (Number(live.laka) || (primary && primary.laka ? Number(primary.laka.total) || 0 : 0)) : 0;
+      const mdCount = live ? (Number(live.md) || (primary && primary.laka ? Number(primary.laka.md) || 0 : 0)) : 0;
+      const tilangCount = live ? (Number(live.tilang) || (primary && primary.langgar ? Number(primary.langgar.total) || 0 : 0)) : 0;
+
+      const isAll = polresSplitIsAll();
+      const tiers = data.gangguanTiers || { PG: 0, AG: 0, GN: 0 };
+      const rCounts = data.rawanCounts || {};
+      const gangguanParentChk = polresSplitCats.has("gangguan") && polresSplitGangguanSub.size === 3;
+      const rawanParentChk = polresSplitCats.has("rawan") && polresSplitRawanSub.size === POLRES_SPLIT_ALL_RAWAN_KEYS.length;
+      const multiMenuOpts = ''
+        + '<label class="psp-multi-opt" data-psp-mopt="all">'
+        + '  <span class="psp-multi-opt-l"><input type="checkbox" data-psp-mchk="all"' + (isAll ? " checked" : "") + '><span>Semua Kategori</span></span>'
+        + '  <b>' + hudNum(data.total) + '</b>'
+        + '</label>'
+        + '<div class="psp-multi-sep"></div>'
+        + POLRES_SPLIT_CATS.map((c) => {
+          const chk = c.key === "gangguan"
+            ? gangguanParentChk
+            : (c.key === "rawan" ? rawanParentChk : polresSplitCats.has(c.key));
+          let subRows = "";
+          if (c.key === "gangguan") {
+            subRows = POLRES_SPLIT_GANGGUAN_TIERS.map((tr) => {
+              const sChk = polresSplitCats.has("gangguan") && polresSplitGangguanSub.has(tr.key);
+              return '<label class="psp-multi-opt is-sub" data-psp-mopt="gsub:' + tr.key + '">'
+                + '<span class="psp-multi-opt-l"><input type="checkbox" data-psp-gsubchk="' + tr.key + '"' + (sChk ? " checked" : "") + '><i class="psp-multi-dot" style="background:' + tr.color + '"></i><span>' + esc(tr.label) + '</span></span>'
+                + '<b>' + hudNum(tiers[tr.key] || 0) + '</b>'
+                + '</label>';
+            }).join("");
+          } else if (c.key === "rawan") {
+            subRows = GANGGUAN_RAWAN_KINDS.map((rk) => {
+              const rChk = polresSplitCats.has("rawan") && polresSplitRawanSub.has(rk.key);
+              return '<label class="psp-multi-opt is-sub" data-psp-mopt="rsub:' + rk.key + '">'
+                + '<span class="psp-multi-opt-l"><input type="checkbox" data-psp-rsubchk="' + rk.key + '"' + (rChk ? " checked" : "") + '><i class="psp-multi-dot" style="background:' + rk.color + '"></i><span>' + esc(rk.label) + '</span></span>'
+                + '<b>' + hudNum(rCounts[rk.key] || 0) + '</b>'
+                + '</label>';
+            }).join("");
+          }
+          return '<label class="psp-multi-opt" data-psp-mopt="' + c.key + '">'
+            + '<span class="psp-multi-opt-l"><input type="checkbox" data-psp-mchk="' + c.key + '"' + (chk ? " checked" : "") + '><i class="psp-multi-dot" style="background:' + c.color + '"></i><span>' + esc(c.label) + '</span></span>'
+            + '<b>' + hudNum(data.counts[c.key] || 0) + '</b>'
+            + '</label>'
+            + subRows;
+        }).join("");
+
+      const maxBar = Math.max(1, ...POLRES_SPLIT_CATS.map((c) => data.counts[c.key] || 0));
+      const barsHtml = POLRES_SPLIT_CATS.map((c) => {
+        const val = data.counts[c.key] || 0;
+        const pct = val > 0 ? Math.max(6, Math.round((val / maxBar) * 100)) : 0;
+        const isActive = !isAll && polresSplitCats.has(c.key);
+        let subLine = "";
+        if (c.key === "gangguan") {
+          subLine = '<div class="psp-bar-sub">'
+            + POLRES_SPLIT_GANGGUAN_TIERS.map((tr) => {
+              const tierOn = !isAll && polresSplitCats.has("gangguan") && polresSplitGangguanSub.has(tr.key);
+              return '<em class="' + (tierOn ? "is-on" : "") + '" data-psp-gsub="' + tr.key + '" title="Filter ' + esc(tr.label) + '">' + tr.short + " " + hudNum(tiers[tr.key] || 0) + '</em>';
+            }).join("")
+            + '</div>';
+        } else if (c.key === "rawan") {
+          const bsCnt = rCounts.blackspot || 0;
+          const tsCnt = rCounts.macet || 0;
+          const rwCnt = val - bsCnt - tsCnt;
+          const bsOn = !isAll && polresSplitCats.has("rawan") && polresSplitRawanSub.has("blackspot");
+          const tsOn = !isAll && polresSplitCats.has("rawan") && polresSplitRawanSub.has("macet");
+          const rwOn = !isAll && polresSplitCats.has("rawan") && ["rawanlaka", "rawanlambat", "rawanlanggar", "rawanpidana", "rawanbencana"].some((k) => polresSplitRawanSub.has(k));
+          subLine = '<div class="psp-bar-sub">'
+            + '<em class="' + (bsOn ? "is-on" : "") + '" data-psp-rsub="blackspot" title="Filter Black Spot">BS ' + hudNum(bsCnt) + '</em>'
+            + '<em class="' + (tsOn ? "is-on" : "") + '" data-psp-rsub="macet" title="Filter Trouble Spot">TS ' + hudNum(tsCnt) + '</em>'
+            + '<em class="' + (rwOn ? "is-on" : "") + '" data-psp-rsub="_rawanOther" title="Filter Zona Rawan">Rawan ' + hudNum(Math.max(0, rwCnt)) + '</em>'
+            + '</div>';
+        }
+        return '<button type="button" class="psp-bar-btn' + (isActive ? " is-active" : "") + '" data-psp-cat="' + c.key + '" style="--psp-c:' + c.color + '" title="Klik untuk filter ' + esc(c.label) + '">'
+          + '<div class="psp-bar-top"><span><i class="fa-solid ' + c.icon + '" style="color:' + c.color + ';margin-right:4px"></i>' + esc(c.label) + '</span><b>' + hudNum(val) + '</b></div>'
+          + '<div class="psp-bar-track"><div class="psp-bar-fill" style="width:' + pct + '%"></div></div>'
+          + subLine
+          + '</button>';
+      }).join("");
+
+      const filtered = filterPolresSplitRows(data.items);
+      const tbodyHtml = buildPolresTableBodyHtml(filtered, place);
+
+      panel.innerHTML = ''
+        + '<div class="psp-head">'
+        + '  <div class="psp-head-left">'
+        + '    <div class="psp-head-ic"><i class="fa-solid fa-location-crosshairs"></i></div>'
+        + '    <div class="psp-head-title">'
+        + '      <h3 title="' + esc(place) + '">' + esc(place) + '</h3>'
+        + '      <p>' + esc(poldaLabel) + ' · ' + esc(scope.year) + ' · ' + esc(monthText) + ' · ' + hudNum(data.total) + ' titik</p>'
+        + '    </div>'
+        + '  </div>'
+        + '  <div class="psp-head-actions">'
+        + '    <div class="psp-multi-wrap" id="pspCatMultiWrap">'
+        + '      <button type="button" id="pspCatMultiBtn" class="psp-multi-btn" aria-haspopup="true" aria-expanded="' + (polresSplitMenuOpen ? "true" : "false") + '" title="Pilih satu atau beberapa kategori">'
+        + '        <i class="fa-solid fa-sliders"></i><span>' + esc(polresSplitFilterSummaryText(data)) + '</span><i class="fa-solid fa-chevron-down" style="font-size:9px;opacity:.7"></i>'
+        + '      </button>'
+        + '      <div id="pspCatMultiMenu" class="psp-multi-menu' + (polresSplitMenuOpen ? "" : " hidden-section") + '" role="group" aria-label="Filter multi-kategori">' + multiMenuOpts + '</div>'
+        + '    </div>'
+        + '    <button type="button" id="pspFullMapBtn" class="psp-full-btn" title="Tampilkan peta layar penuh"><i class="fa-solid fa-expand"></i><span>Peta Penuh</span></button>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="psp-metrics">'
+        + '  <div class="psp-metric-pill"><span>Penduduk</span><strong>' + esc(valCompact(live && live.people)) + '</strong></div>'
+        + '  <div class="psp-metric-pill"><span>Kendaraan</span><strong>' + esc(valCompact(live && live.vehicles)) + '</strong></div>'
+        + '  <div class="psp-metric-pill"><span>Laka &amp; MD</span><strong>' + esc(live ? (hudCompact(lakaCount) + " (" + hudNum(mdCount) + " MD)") : "—") + '</strong></div>'
+        + '  <div class="psp-metric-pill"><span>Pelanggaran</span><strong>' + esc(valCompact(tilangCount)) + '</strong></div>'
+        + '</div>'
+        + '<div class="psp-visual-row">'
+        + '  <div class="psp-donut-card">' + buildPolresDonutSvg(data.counts, data.total, data) + '</div>'
+        + '  <div class="psp-bars-card">' + barsHtml + '</div>'
+        + '</div>'
+        + '<div class="psp-list-head">'
+        + '  <div class="psp-list-head-l"><h4>Daftar Lokasi</h4><span id="pspListCount" class="psp-list-count">' + hudNum(filtered.length) + ' data</span></div>'
+        + '  <div class="psp-search-box">'
+        + '    <i class="fa-solid fa-magnifying-glass"></i>'
+        + '    <input type="search" id="pspTableSearch" class="psp-search-input" value="' + esc(polresSplitSearch) + '" placeholder="Cari jalan, objek, petugas..." aria-label="Cari data lokasi">'
+        + '    <button type="button" id="pspSearchClear" class="psp-search-clear' + (polresSplitSearch ? "" : " hidden-section") + '" title="Hapus pencarian" aria-label="Hapus pencarian"><i class="fa-solid fa-xmark"></i></button>'
+        + '  </div>'
+        + '  <div class="psp-list-tools">'
+        + '    <button type="button" class="psp-tool-btn" data-psp-act="all" title="Tampilkan semua pin"><i class="fa-regular fa-eye"></i> Semua</button>'
+        + '    <button type="button" class="psp-tool-btn" data-psp-act="clear" title="Bersihkan pin sementara"><i class="fa-regular fa-eye-slash"></i> Bersihkan</button>'
+        + '    <button type="button" class="psp-tool-btn" data-psp-act="drawer" title="Buka Master Data lengkap"><i class="fa-solid fa-layer-group"></i> Master</button>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="psp-table-wrap">'
+        + '  <table class="psp-table">'
+        + '    <thead><tr><th>#</th><th>Lokasi / Nama Jalan</th><th>Kategori</th><th>Rincian &amp; Keterangan</th><th>Tanggal</th></tr></thead>'
+        + '    <tbody id="pspTableBody">' + tbodyHtml + '</tbody>'
+        + '  </table>'
+        + '</div>';
+
+      if (savedScroll > 0) {
+        const nextWrap = panel.querySelector(".psp-table-wrap");
+        if (nextWrap) nextWrap.scrollTop = savedScroll;
+      }
+    }
+
+    function syncPolresSplitMode() {
+      const view = document.getElementById("viewMap");
+      const panel = document.getElementById("polresSplitPanel");
+      const reopenBtn = document.getElementById("polresSplitReopenBtn");
+      const polda = (document.getElementById("mapPolda") || {}).value || "all";
+      const polres = (document.getElementById("mapPolres") || {}).value || "all";
+      const inPolres = polda !== "all" && polres !== "all";
+      const active = inPolres && !polresSplitSuppressed;
+
+      if (inPolres) {
+        handlePolresSelectionSplitReset(polda, polres);
+      } else {
+        polresSplitSuppressed = false;
+        polresSplitResetAllCats();
+        polresSplitMenuOpen = false;
+        polresSplitPinsCleared = false;
+        polresSplitLastScopeKey = "";
+      }
+
+      if (view) view.classList.toggle("is-polres-split", active);
+      if (panel) panel.setAttribute("aria-hidden", active ? "false" : "true");
+      if (reopenBtn) {
+        reopenBtn.classList.toggle("hidden-section", !(inPolres && polresSplitSuppressed));
+      }
+
+      const changed = active !== polresSplitLastWasActive;
+      polresSplitLastWasActive = active;
+
+      if (active) {
+        ensureMapLakaPins(mapHudScope());
+        renderPolresSplitPanel(false);
+        if (changed) {
+          if (typeof setNewsFeedOpen === "function") setNewsFeedOpen(false, true, true);
+          if (map && typeof map.resize === "function") {
+            requestAnimationFrame(() => {
+              map.resize();
+              fitPoldaGeo(polda, polres);
+            });
+            setTimeout(() => {
+              if (map && isPolresSplitActive()) {
+                map.resize();
+                fitPoldaGeo(polda, polres);
+              }
+            }, 220);
+          }
+        }
+      } else {
+        syncPolresMapCounter(null);
+        if (changed && map && typeof map.resize === "function") {
+          requestAnimationFrame(() => map.resize());
+          setTimeout(() => { if (map) map.resize(); }, 200);
+        }
+      }
+    }
+
+    function openPolresSplitItem(uid) {
+      if (!uid || !polresSplitCached) return;
+      const item = polresSplitCached.items.find((it) => it.uid === uid);
+      if (!item || !map) return;
+      polresSplitSelectedUid = uid;
+      renderPolresSplitPanel(true);
+
+      const zoomTarget = Math.max(map.getZoom ? map.getZoom() : 12, 13.8);
+      if (typeof map.jumpTo === "function") {
+        map.jumpTo({ center: [item.lng, item.lat], zoom: zoomTarget });
+      }
+      if (item.cat === "gangguan" && item.rawRow) {
+        openOperatorReportPopup(item.rawRow);
+      } else if (item.cat === "laka") {
+        openPoint({
+          id: String(item.rawId),
+          gisKind: "laka",
+          title: item.title,
+          desc: item.sub,
+          kota: displayPolresName((mapHudScope() || {}).polres || ""),
+          lng: item.lng,
+          lat: item.lat,
+          photo: GIS_PHOTO.laka
+        }, null);
+      } else if (item.entry && item.entry.gisPoint) {
+        openPoint(item.entry.gisPoint, item.entry);
+      }
+    }
+
+    function initPolresSplitView() {
+      const panel = document.getElementById("polresSplitPanel");
+      const reopenBtn = document.getElementById("polresSplitReopenBtn");
+      if (panel && panel.dataset.bound !== "1") {
+        panel.dataset.bound = "1";
+        panel.addEventListener("input", (event) => {
+          const inp = event.target.closest("#pspTableSearch");
+          if (!inp) return;
+          polresSplitSearch = inp.value || "";
+          updatePolresTableBodyOnly();
+        });
+        panel.addEventListener("change", (event) => {
+          const rsub = event.target.closest("[data-psp-rsubchk]");
+          if (rsub) {
+            polresSplitSkipDocClose = true;
+            setTimeout(() => { polresSplitSkipDocClose = false; }, 0);
+            polresSplitToggleRawanSub(rsub.getAttribute("data-psp-rsubchk") || "", true);
+            polresSplitPinsCleared = false;
+            polresSplitMenuOpen = true;
+            applyGisScope();
+            renderPolresSplitPanel(false);
+            return;
+          }
+          const gsub = event.target.closest("[data-psp-gsubchk]");
+          if (gsub) {
+            polresSplitSkipDocClose = true;
+            setTimeout(() => { polresSplitSkipDocClose = false; }, 0);
+            polresSplitToggleGangguanSub(gsub.getAttribute("data-psp-gsubchk") || "", true);
+            polresSplitPinsCleared = false;
+            polresSplitMenuOpen = true;
+            applyGisScope();
+            renderPolresSplitPanel(false);
+            return;
+          }
+          const mchk = event.target.closest("[data-psp-mchk]");
+          if (!mchk) return;
+          polresSplitSkipDocClose = true;
+          setTimeout(() => { polresSplitSkipDocClose = false; }, 0);
+          const catKey = mchk.getAttribute("data-psp-mchk") || "all";
+          polresSplitToggleCat(catKey, true);
+          polresSplitPinsCleared = false;
+          polresSplitMenuOpen = true;
+          applyGisScope();
+          renderPolresSplitPanel(false);
+        });
+        panel.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            const tr = event.target.closest("tr[data-psp-uid]");
+            if (tr) {
+              event.preventDefault();
+              openPolresSplitItem(tr.getAttribute("data-psp-uid"));
+            }
+          }
+        });
+        panel.addEventListener("click", (event) => {
+          if (event.target.closest("#pspCatMultiMenu")) {
+            event.stopPropagation();
+            return;
+          }
+          if (event.target.closest("#pspCatMultiBtn")) {
+            event.stopPropagation();
+            polresSplitMenuOpen = !polresSplitMenuOpen;
+            const menu = document.getElementById("pspCatMultiMenu");
+            const btn = document.getElementById("pspCatMultiBtn");
+            if (menu) menu.classList.toggle("hidden-section", !polresSplitMenuOpen);
+            if (btn) btn.setAttribute("aria-expanded", polresSplitMenuOpen ? "true" : "false");
+            return;
+          }
+          if (event.target.closest("#pspSearchClear")) {
+            polresSplitSearch = "";
+            const inp = document.getElementById("pspTableSearch");
+            if (inp) { inp.value = ""; inp.focus(); }
+            updatePolresTableBodyOnly();
+            return;
+          }
+          if (event.target.closest("#pspFullMapBtn")) {
+            polresSplitSuppressed = true;
+            polresSplitMenuOpen = false;
+            syncPolresSplitMode();
+            const polda = (document.getElementById("mapPolda") || {}).value || "all";
+            const polres = (document.getElementById("mapPolres") || {}).value || "all";
+            if (polda !== "all") fitPoldaGeo(polda, polres !== "all" ? polres : "");
+            return;
+          }
+          const rsubBtn = event.target.closest("[data-psp-rsub]");
+          if (rsubBtn) {
+            event.stopPropagation();
+            polresSplitToggleRawanSub(rsubBtn.getAttribute("data-psp-rsub") || "", false);
+            polresSplitPinsCleared = false;
+            applyGisScope();
+            renderPolresSplitPanel(false);
+            return;
+          }
+          const gsubBtn = event.target.closest("[data-psp-gsub]");
+          if (gsubBtn) {
+            event.stopPropagation();
+            polresSplitToggleGangguanSub(gsubBtn.getAttribute("data-psp-gsub") || "", false);
+            polresSplitPinsCleared = false;
+            applyGisScope();
+            renderPolresSplitPanel(false);
+            return;
+          }
+          const barBtn = event.target.closest("[data-psp-cat]");
+          if (barBtn) {
+            const cat = barBtn.getAttribute("data-psp-cat") || "all";
+            polresSplitToggleCat(cat, false);
+            polresSplitPinsCleared = false;
+            applyGisScope();
+            renderPolresSplitPanel(false);
+            return;
+          }
+          const actBtn = event.target.closest("[data-psp-act]");
+          if (actBtn) {
+            const act = actBtn.getAttribute("data-psp-act");
+            if (act === "all") {
+              polresSplitPinsCleared = false;
+              polresSplitResetAllCats();
+              polresSplitMenuOpen = false;
+              applyGisScope();
+              renderPolresSplitPanel(false);
+            } else if (act === "clear") {
+              polresSplitPinsCleared = true;
+              polresSplitMenuOpen = false;
+              closePoint();
+              applyGisScope();
+              renderPolresSplitPanel(true);
+            } else if (act === "drawer") {
+              polresSplitMenuOpen = false;
+              if (typeof setMapDrawer === "function") setMapDrawer(true);
+            }
+            return;
+          }
+          const itemBtn = event.target.closest("[data-psp-uid]");
+          if (itemBtn) {
+            polresSplitMenuOpen = false;
+            openPolresSplitItem(itemBtn.getAttribute("data-psp-uid"));
+          }
+        });
+        document.addEventListener("click", (event) => {
+          if (polresSplitSkipDocClose) return;
+          if (polresSplitMenuOpen && !event.target.closest("#pspCatMultiWrap")) {
+            polresSplitMenuOpen = false;
+            const menu = document.getElementById("pspCatMultiMenu");
+            const btn = document.getElementById("pspCatMultiBtn");
+            if (menu) menu.classList.add("hidden-section");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+      if (reopenBtn && reopenBtn.dataset.bound !== "1") {
+        reopenBtn.dataset.bound = "1";
+        reopenBtn.addEventListener("click", () => {
+          polresSplitSuppressed = false;
+          syncPolresSplitMode();
+        });
+      }
+      const newsBtn = document.getElementById("newsFeedToggle");
+      if (newsBtn && newsBtn.dataset.splitHook !== "1") {
+        newsBtn.dataset.splitHook = "1";
+        newsBtn.addEventListener("click", () => {
+          const nPanel = document.getElementById("newsFeedPanel");
+          if (nPanel) nPanel.classList.add("is-user-news");
+        });
+      }
+      syncPolresSplitMode();
+    }
+    initPolresSplitView();
 

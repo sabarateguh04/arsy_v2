@@ -784,13 +784,26 @@ function hudScopeSql(poldaNames, polres, startIndex) {
     parts.push(`(${POLDA_SCOPE_SQL})`);
   }
   if (polres) {
-    params.push(normalizePolresName(polres));
-    parts.push(`(
+    const normPolres = normalizePolresName(polres);
+    const noKota = /\s+KOTA$/.test(normPolres) ? normPolres.replace(/\s+KOTA$/, "").trim() : "";
+    params.push(normPolres);
+    if (noKota) {
+      params.push(noKota);
+      parts.push(`(
+      upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA|POLRES)\\s+(METROPOLITAN\\s+|METRO\\s+)?', '', 'i')) = $${i}
+      OR upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA|POLRES)\\s+', '', 'i')) = $${i}
+      OR upper(btrim(polres::text)) = $${i}
+      OR upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA)\\s+(METROPOLITAN\\s+|METRO\\s+)?', '', 'i')) = $${i + 1}
+    )`);
+      i += 2;
+    } else {
+      parts.push(`(
       upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA|POLRES)\\s+(METROPOLITAN\\s+|METRO\\s+)?', '', 'i')) = $${i}
       OR upper(regexp_replace(btrim(polres::text), '^(POLRESTABES|POLRESTA|POLRES)\\s+', '', 'i')) = $${i}
       OR upper(btrim(polres::text)) = $${i}
     )`);
-    i += 1;
+      i += 1;
+    }
   }
   return { sql: parts.join(" AND "), params };
 }
@@ -879,9 +892,11 @@ function lineMatchesScope(line, poldaNames, polres) {
   }
   if (polres) {
     const want = normalizePolresName(polres);
+    const noKota = /\s+KOTA$/.test(want) ? want.replace(/\s+KOTA$/, "").trim() : "";
     const got = normalizePolresName(line.polres);
     const raw = String(line.polres || "").trim().toUpperCase();
-    if (got !== want && raw !== want) return false;
+    const isPolresta = /^POLRESTA(BES)?\s+/i.test(raw);
+    if (got !== want && raw !== want && !(noKota && isPolresta && got === noKota)) return false;
   }
   return true;
 }
@@ -1322,11 +1337,19 @@ async function loadMapLakaPins({ start, end, polda, polres }) {
     AND ${latSql} BETWEEN -11.5 AND 6.5
     AND ${lngSql} BETWEEN 94.5 AND 141.5`;
 
+  const extraCols = polresName
+    ? `,
+            to_char(x.tanggal_kejadian, 'YYYY-MM-DD') AS tgl,
+            coalesce(nullif(btrim(x.nama_jalan), ''), '') AS nama_jalan,
+            coalesce(nullif(btrim(x.tingkat_kecelakaan), ''), '') AS tingkat,
+            coalesce(x.jumlah_lb, 0)::int AS lb,
+            coalesce(x.jumlah_lr, 0)::int AS lr`
+    : '';
   const res = await safeQuery(
     `SELECT x.rowid::bigint AS id,
             round(${lngSql}::numeric, 6)::float8 AS lng,
             round(${latSql}::numeric, 6)::float8 AS lat,
-            coalesce(x.jumlah_md, 0)::int AS md
+            coalesce(x.jumlah_md, 0)::int AS md${extraCols}
        FROM tbl_import_data_kecelakaan_irsms x
       WHERE ${baseWhere}
         AND ${validCoordWhere}
@@ -1338,7 +1361,19 @@ async function loadMapLakaPins({ start, end, polda, polres }) {
     ok: true,
     start,
     end,
-    points: res.rows.map((r) => [Number(r.id), Number(r.lng), Number(r.lat), Number(r.md) || 0]),
+    points: res.rows.map((r) => (polresName
+      ? [
+          Number(r.id),
+          Number(r.lng),
+          Number(r.lat),
+          Number(r.md) || 0,
+          r.tgl || '',
+          cleanRoadText(r.nama_jalan) || '',
+          r.tingkat || '',
+          Number(r.lb) || 0,
+          Number(r.lr) || 0,
+        ]
+      : [Number(r.id), Number(r.lng), Number(r.lat), Number(r.md) || 0])),
   };
 }
 

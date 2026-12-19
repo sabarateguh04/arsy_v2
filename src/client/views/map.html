@@ -2,9 +2,66 @@
           <div id="map" class="absolute inset-0">
             <div id="mapGoogle" aria-hidden="true"></div>
             <div id="mapLibreHost"></div>
+            <div id="atlasOrbitalHud" class="atlas-orbital-hud" aria-hidden="true">
+              <div class="atlas-space-grid"></div>
+              <svg class="atlas-reticle-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="atlasRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="rgba(56,189,248,0.55)" />
+                    <stop offset="50%" stop-color="rgba(45,212,191,0.14)" />
+                    <stop offset="100%" stop-color="rgba(34,211,238,0.5)" />
+                  </linearGradient>
+                </defs>
+                <circle cx="500" cy="500" r="440" fill="none" stroke="url(#atlasRingGrad)" stroke-width="1.2" stroke-dasharray="10 6" />
+                <circle cx="500" cy="500" r="415" fill="none" stroke="rgba(45,212,191,0.22)" stroke-width="1" />
+                <path d="M 110 500 A 390 390 0 0 1 250 198" fill="none" stroke="rgba(34,211,238,0.75)" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M 750 802 A 390 390 0 0 1 890 500" fill="none" stroke="rgba(45,212,191,0.7)" stroke-width="2" stroke-linecap="round" />
+                <line x1="50" y1="500" x2="88" y2="500" stroke="rgba(56,189,248,0.45)" stroke-width="1.2" />
+                <line x1="912" y1="500" x2="950" y2="500" stroke="rgba(56,189,248,0.45)" stroke-width="1.2" />
+              </svg>
+              <div class="atlas-globe-badge">
+                <span class="atlas-pulse-sq"></span>
+                <span>3D GLOBE</span>
+                <em>·</em>
+                <b>EVERY LAYER</b>
+              </div>
+            </div>
+            <div id="polresMapCounter" class="polres-map-counter hidden-section" aria-live="polite">0 titik tampil di peta</div>
           </div>
           <p id="mapError" class="hidden-section absolute inset-x-4 top-16 z-20 rounded-lg bg-white px-4 py-3 text-sm text-slate-700 shadow-lg">Peta Google belum bisa dimuat. Periksa kunci API dan izin domain-nya.</p>
           <div id="mapBorderTip"></div>
+
+          <aside id="atlasTelemetryHud" class="atlas-telemetry-hud" aria-label="Telemetri Argos Atlas">
+            <div class="atlas-hud-bar">
+              <span class="atlas-hud-live"><i aria-hidden="true"></i> ARGOS ATLAS · LIVE</span>
+              <button type="button" id="atlasHudMinBtn" class="atlas-hud-min" title="Perkecil atau tampilkan kartu telemetri"><i class="fa-solid fa-minus"></i></button>
+            </div>
+            <div class="atlas-hud-body">
+              <button type="button" id="atlasCamCycleBtn" class="atlas-cam-card" title="Klik untuk ganti koridor pantauan strategis">
+                <div class="atlas-cam-head">
+                  <span id="atlasCamTitle">TOL JAKARTA · CIKAMPEK</span>
+                  <span class="atlas-cam-rate">▶ LIVE</span>
+                </div>
+                <div class="atlas-cam-frame">
+                  <img id="atlasCamImg" src="/img/stock/atlas-corridor-feed.jpg" alt="Pantauan Koridor Strategis">
+                  <span class="atlas-cam-scan" aria-hidden="true"></span>
+                  <span id="atlasCamMeta" class="atlas-cam-meta">ARUS LANCAR · KORIDOR UTAMA</span>
+                </div>
+              </button>
+              <div class="atlas-stat-card">
+                <div class="atlas-stat-kicker">TITIK TERPETAKAN AKTIF</div>
+                <div class="atlas-stat-num">
+                  <strong id="atlasNodeTotal">0</strong>
+                  <span>NODES</span>
+                </div>
+                <div class="atlas-stat-pills">
+                  <span><i style="background:#fb7185"></i>Laka <b id="atlasCntLaka">0</b></span>
+                  <span><i style="background:#22d3ee"></i>Strategis <b id="atlasCntStrat">0</b></span>
+                  <span><i style="background:#fbbf24"></i>Rawan <b id="atlasCntRawan">0</b></span>
+                </div>
+              </div>
+            </div>
+          </aside>
 
           <form id="mapFilters">
             <button type="button" id="mapHomeBtn" class="map-home-btn" hidden aria-hidden="true" title="Kembali ke Indonesia">
@@ -203,12 +260,39 @@
             </aside>
 
             <div class="map-tools">
-              <div class="map-theme-switch" role="group" aria-label="Gaya peta">
-                <button type="button" data-map-theme="light">Terang</button>
-                <button type="button" data-map-theme="dark" class="is-on">Gelap</button>
-                <button type="button" data-map-theme="satellite">Satelit</button>
-                <button type="button" data-map-theme="route">Route Maps</button>
-                <button type="button" data-map-theme="tactical" class="is-tactical-btn"><span class="tactical-dot" aria-hidden="true"></span>Live Tactical</button>
+              <div class="map-theme-dropdown" id="mapThemeDropdown" data-active-theme="dark">
+                <button type="button" id="mapThemeBtn" class="map-theme-trigger" aria-haspopup="listbox" aria-expanded="false" title="Pilih gaya &amp; mode tampilan peta">
+                  <span class="map-theme-dot" aria-hidden="true"></span>
+                  <span class="map-theme-kicker">Mode:</span>
+                  <strong id="mapThemeBtnLabel">Mode Gelap</strong>
+                  <i class="fa-solid fa-chevron-down map-theme-caret" aria-hidden="true"></i>
+                </button>
+                <div id="mapThemeMenu" class="map-theme-menu" role="listbox" aria-label="Pilih mode peta">
+                  <button type="button" role="option" data-map-theme="light">
+                    <span class="mtm-ic is-light"><i class="fa-regular fa-sun"></i></span>
+                    <span class="mtm-txt"><b>Peta Standar (Terang)</b><small>Peta jalan siang klasik, bersih &amp; kontras tinggi</small></span>
+                  </button>
+                  <button type="button" role="option" data-map-theme="dark" class="is-on">
+                    <span class="mtm-ic is-dark"><i class="fa-regular fa-moon"></i></span>
+                    <span class="mtm-txt"><b>Mode Gelap (Komando)</b><small>Peta gelap berfokus batas wilayah &amp; indikator</small></span>
+                  </button>
+                  <button type="button" role="option" data-map-theme="satellite">
+                    <span class="mtm-ic is-sat"><i class="fa-solid fa-satellite"></i></span>
+                    <span class="mtm-txt"><b>Citra Satelit Alami</b><small>Foto udara permukaan bumi beresolusi tinggi</small></span>
+                  </button>
+                  <button type="button" role="option" data-map-theme="route">
+                    <span class="mtm-ic is-route"><i class="fa-solid fa-route"></i></span>
+                    <span class="mtm-txt"><b>Peta Rute &amp; Tol</b><small>Sorotan jaringan jalan tol, arteri &amp; rel kereta</small></span>
+                  </button>
+                  <button type="button" role="option" data-map-theme="tactical" class="is-tactical-btn">
+                    <span class="mtm-ic is-tac"><i class="fa-solid fa-crosshairs"></i></span>
+                    <span class="mtm-txt"><b>Taktis Lalu Lintas (Live)</b><small>Jalan vektor real-time, bangunan 3D &amp; klaster hub</small></span>
+                  </button>
+                  <button type="button" role="option" data-map-theme="atlas" class="is-atlas-btn" title="ArcGIS Living Atlas + 3D Terrain &amp; Globe Realistis">
+                    <span class="mtm-ic is-atlas"><i class="fa-solid fa-earth-asia"></i></span>
+                    <span class="mtm-txt"><b>Globe 3D &amp; Kontur (Atlas)</b><small>Globe orbital, kontur pegunungan 3D &amp; telemetri</small></span>
+                  </button>
+                </div>
               </div>
               <button type="button" id="map3dToggle" class="map-3d-btn" aria-pressed="false" title="Aktifkan atau matikan tampilan peta 3D">
                 <i class="fa-solid fa-cubes"></i>
@@ -226,6 +310,10 @@
               <button type="button" id="mapDrawerToggle" class="map-drawer-btn" aria-expanded="false">
                 <i class="fa-solid fa-layer-group"></i>
                 <span>Master Data</span>
+              </button>
+              <button type="button" id="polresSplitReopenBtn" class="map-drawer-btn map-split-reopen-btn hidden-section" title="Buka tampilan Rincian Wilayah (Split-View)">
+                <i class="fa-solid fa-table-columns"></i>
+                <span>Rincian Wilayah</span>
               </button>
             </div>
 
@@ -403,7 +491,7 @@
                     </button>
                   </div>
                   <div class="drawer-kpi-wrap">
-                    <button type="button" class="drawer-kpi-tile is-amber" data-primary-detail="troublespot" id="hudSumFlowBox" title="Buka detail TroubleSpot">
+                    <button type="button" class="drawer-kpi-tile is-amber" data-hud-view="viewSurvey" id="hudSumFlowBox" title="Buka menu Data Gangguan (TroubleSpot)">
                       <span class="drawer-tile-head"><i class="tile-dot bg-amber-500"></i>TroubleSpot</span>
                       <strong id="hudSumFlow">—</strong>
                       <em id="hudSumFlowSub">—</em>
@@ -711,9 +799,9 @@
                   <section class="dp-group" data-dp-group="ssc">
                     <button type="button" class="dp-group-head" data-dp-toggle="ssc" aria-expanded="false">
                       <span class="dp-group-icon" style="background:#fff1f2;color:#e11d48"><i class="fa-solid fa-shield-halved"></i></span>
-                      <span class="dp-group-label"><b>Safety &amp; Security Center</b><small>Laka · Langgar · Jalan · BlackSpot · Rawan</small></span>
+                      <span class="dp-group-label"><b>Safety &amp; Security Center</b><small>Kecelakaan · Pelanggaran · Data Jalan</small></span>
                       <span class="dp-group-active hidden-section" data-dp-group-active></span>
-                      <span class="dp-group-count">10</span>
+                      <span class="dp-group-count">3</span>
                       <i class="fa-solid fa-chevron-down dp-group-chev"></i>
                     </button>
                     <div class="dp-group-body">
@@ -768,111 +856,6 @@
                           <button type="button" data-jpl-status="ditutup" class="is-on"><i style="background:#14b8a6"></i>Tutup <b id="jplCountDitutup">0</b></button>
                           <button type="button" data-jpl-status="flyover" class="is-on"><i style="background:#38bdf8"></i>Flyover <b id="jplCountFlyover">0</b></button>
                           <button type="button" data-jpl-status="lain" class="is-on"><i style="background:#a855f7"></i>Lain <b id="jplCountLain">0</b></button>
-                        </div>
-                      </div>
-
-                      <div class="dp-row" data-dp-leaf="blackspot" data-dp-has-map="1">
-                        <span class="dp-kind-icon" style="background:#fff1f2;color:#e11d48"><i class="fa-solid fa-burst"></i></span>
-                        <div class="dp-info">
-                          <b>BlackSpot <span id="gisCountBlackspot" class="dp-pin-badge">0</span></b>
-                          <small id="dpSumBlackspot">— titik · laka berulang 3 th</small>
-                        </div>
-                        <div class="dp-row-actions">
-                          <button type="button" class="dp-detail-btn" data-primary-detail="blackspot">Detail <i class="fa-solid fa-arrow-right"></i></button>
-                          <label class="dp-check" title="Tampilkan titik BlackSpot di peta">
-                            <input type="checkbox" id="gisBlackspot">
-                            <span class="dp-switch" aria-hidden="true"></span>
-                          </label>
-                        </div>
-                      </div>
-
-                      <div class="dp-row" data-dp-leaf="troublespot" data-dp-has-map="1">
-                        <span class="dp-kind-icon" style="background:#fffbeb;color:#f59e0b"><i class="fa-solid fa-traffic-light"></i></span>
-                        <div class="dp-info">
-                          <b>TroubleSpot <span id="gisCountMacet" class="dp-pin-badge">0</span></b>
-                          <small id="dpSumTroublespot">— titik · macet &amp; konflik arus</small>
-                        </div>
-                        <div class="dp-row-actions">
-                          <button type="button" class="dp-detail-btn" data-primary-detail="troublespot">Detail <i class="fa-solid fa-arrow-right"></i></button>
-                          <label class="dp-check" title="Tampilkan titik TroubleSpot di peta">
-                            <input type="checkbox" id="gisMacet">
-                            <span class="dp-switch" aria-hidden="true"></span>
-                          </label>
-                        </div>
-                      </div>
-
-                      <div class="dp-row" data-dp-leaf="rawanlaka" data-dp-has-map="1">
-                        <span class="dp-kind-icon" style="background:#fef2f2;color:#b91c1c"><i class="fa-solid fa-triangle-exclamation"></i></span>
-                        <div class="dp-info">
-                          <b>Rawan Laka <span id="gisCountRawanLaka" class="dp-pin-badge">0</span></b>
-                          <small id="dpSumRawanLaka">15 ruas · skor di atas ambang</small>
-                        </div>
-                        <div class="dp-row-actions">
-                          <button type="button" class="dp-detail-btn" data-primary-detail="rawanlaka">Detail <i class="fa-solid fa-arrow-right"></i></button>
-                          <label class="dp-check" title="Tampilkan titik Rawan Laka di peta">
-                            <input type="checkbox" id="gisRawanLaka">
-                            <span class="dp-switch" aria-hidden="true"></span>
-                          </label>
-                        </div>
-                      </div>
-
-                      <div class="dp-row" data-dp-leaf="rawanlanggar" data-dp-has-map="1">
-                        <span class="dp-kind-icon" style="background:#fff7ed;color:#f97316"><i class="fa-solid fa-ban"></i></span>
-                        <div class="dp-info">
-                          <b>Rawan Langgar <span id="gisCountRawanLanggar" class="dp-pin-badge">0</span></b>
-                          <small id="dpSumRawanLanggar">22 titik · helm &amp; kecepatan</small>
-                        </div>
-                        <div class="dp-row-actions">
-                          <button type="button" class="dp-detail-btn" data-primary-detail="rawanlanggar">Detail <i class="fa-solid fa-arrow-right"></i></button>
-                          <label class="dp-check" title="Tampilkan titik Rawan Langgar di peta">
-                            <input type="checkbox" id="gisRawanLanggar">
-                            <span class="dp-switch" aria-hidden="true"></span>
-                          </label>
-                        </div>
-                      </div>
-
-                      <div class="dp-row" data-dp-leaf="rawanlambat" data-dp-has-map="1">
-                        <span class="dp-kind-icon" style="background:#fffbeb;color:#d97706"><i class="fa-solid fa-hourglass-half"></i></span>
-                        <div class="dp-info">
-                          <b>Rawan Perlambatan <span id="gisCountRawanLambat" class="dp-pin-badge">0</span></b>
-                          <small id="dpSumRawanLambat">12 ruas · &lt; 20 km/j jam sibuk</small>
-                        </div>
-                        <div class="dp-row-actions">
-                          <button type="button" class="dp-detail-btn" data-primary-detail="rawanlambat">Detail <i class="fa-solid fa-arrow-right"></i></button>
-                          <label class="dp-check" title="Tampilkan titik Rawan Perlambatan di peta">
-                            <input type="checkbox" id="gisRawanLambat">
-                            <span class="dp-switch" aria-hidden="true"></span>
-                          </label>
-                        </div>
-                      </div>
-
-                      <div class="dp-row" data-dp-leaf="rawanpidana" data-dp-has-map="1">
-                        <span class="dp-kind-icon" style="background:#faf5ff;color:#7e22ce"><i class="fa-solid fa-user-secret"></i></span>
-                        <div class="dp-info">
-                          <b>Rawan Tindak Pidana <span id="gisCountRawanPidana" class="dp-pin-badge">0</span></b>
-                          <small id="dpSumRawanPidana">9 lokasi · patroli ekstra malam</small>
-                        </div>
-                        <div class="dp-row-actions">
-                          <button type="button" class="dp-detail-btn" data-primary-detail="rawanpidana">Detail <i class="fa-solid fa-arrow-right"></i></button>
-                          <label class="dp-check" title="Tampilkan titik Rawan Tindak Pidana di peta">
-                            <input type="checkbox" id="gisRawanPidana">
-                            <span class="dp-switch" aria-hidden="true"></span>
-                          </label>
-                        </div>
-                      </div>
-
-                      <div class="dp-row" data-dp-leaf="rawanbencana" data-dp-has-map="1">
-                        <span class="dp-kind-icon" style="background:#f0f9ff;color:#0369a1"><i class="fa-solid fa-cloud-showers-heavy"></i></span>
-                        <div class="dp-info">
-                          <b>Rawan Bencana <span id="gisCountRawanBencana" class="dp-pin-badge">0</span></b>
-                          <small id="dpSumRawanBencana">11 titik · genangan &amp; longsor</small>
-                        </div>
-                        <div class="dp-row-actions">
-                          <button type="button" class="dp-detail-btn" data-primary-detail="rawanbencana">Detail <i class="fa-solid fa-arrow-right"></i></button>
-                          <label class="dp-check" title="Tampilkan titik Rawan Bencana di peta">
-                            <input type="checkbox" id="gisRawanBencana">
-                            <span class="dp-switch" aria-hidden="true"></span>
-                          </label>
                         </div>
                       </div>
                     </div>
@@ -969,6 +952,16 @@
               </div>
             </aside>
 
+            <div id="gangguanRawanToggleStore" class="hidden-section" aria-hidden="true">
+              <input type="checkbox" id="gisBlackspot">
+              <input type="checkbox" id="gisMacet">
+              <input type="checkbox" id="gisRawanLaka">
+              <input type="checkbox" id="gisRawanLanggar">
+              <input type="checkbox" id="gisRawanLambat">
+              <input type="checkbox" id="gisRawanPidana">
+              <input type="checkbox" id="gisRawanBencana">
+            </div>
+
             <aside id="newsFeedPanel" class="news-feed-panel" aria-label="Berita dan Kampanye IRSMM Korlantas" aria-hidden="true">
               <div class="nf-head">
                 <div class="nf-head-title">
@@ -1020,6 +1013,8 @@
                 </div>
               </div>
             </div>
+
+            <aside id="polresSplitPanel" class="polres-split-panel" role="region" aria-label="Rincian Wilayah Polres" aria-hidden="true"></aside>
 
             <div id="irsmmTicker" class="irsmm-ticker" role="region" aria-label="News Update: Zero Accident, Edukasi Visual &amp; Kampanye Musiman">
               <button type="button" id="irsmmBrandBtn" class="irsmm-ticker-brand" title="Klik untuk buka/tutup panel Berita &amp; Kampanye" aria-expanded="false">
