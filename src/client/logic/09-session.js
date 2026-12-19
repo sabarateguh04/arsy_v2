@@ -73,6 +73,7 @@ document.getElementById("accountLogout").addEventListener("click", () => {
   users = [];
   mapFitToken = "";
   surveyReports = [];
+  if (typeof strategicObjects !== "undefined") strategicObjects = [];
   forgetSession();
   fetch("/api/logout", { method: "POST" }).catch(() => undefined);
   setAccountMenu(false);
@@ -86,7 +87,10 @@ async function enterSession(found) {
   if (!menuGrants) menuGrants = buildDefaultGrants();
   session = found;
   mapFitToken = "";
+  if (typeof resetMapHudLive === "function") resetMapHudLive();
   document.querySelectorAll("#drawerTabRingkasan input[type=\"checkbox\"]").forEach((box) => { box.checked = false; });
+  const legendOpBox = document.getElementById("legendLayerOperator");
+  if (legendOpBox) legendOpBox.checked = false;
   if (typeof closePoint === "function") closePoint();
   await loadCatalog();
   try {
@@ -96,6 +100,10 @@ async function enterSession(found) {
       if (Array.isArray(data.reports)) {
         surveyReports = data.reports;
         if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
+      }
+      if (Array.isArray(data.strategicObjects) && typeof strategicObjects !== "undefined") {
+        strategicObjects = data.strategicObjects;
+        if (typeof refreshStrategicConsumers === "function") refreshStrategicConsumers();
       }
       if (data.grants && typeof data.grants === "object") applySavedGrants(data.grants);
     }
@@ -219,6 +227,10 @@ const stateReady = fetch("/api/state", { credentials: "same-origin" }).then(asyn
   if (Array.isArray(data.reports)) {
     surveyReports = data.reports;
     if (typeof paintOperatorReportMarkers === "function") paintOperatorReportMarkers();
+  }
+  if (Array.isArray(data.strategicObjects) && typeof strategicObjects !== "undefined") {
+    strategicObjects = data.strategicObjects;
+    if (typeof refreshStrategicConsumers === "function") refreshStrategicConsumers();
   }
   if (data.grants && typeof data.grants === "object") applySavedGrants(data.grants);
   if (data.user && data.user.id) bootUser = data.user;

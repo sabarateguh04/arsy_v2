@@ -7,6 +7,7 @@ const master = require("../master");
 const publicContent = require("../publicContent");
 const documents = require("../documents");
 const reportStore = require("../reports");
+const strategicStore = require("../strategicObjects");
 const lse = require("../lse");
 const iku = require("../iku");
 
@@ -453,15 +454,21 @@ router.get("/state", async (req, res) => {
     grants = data.grants;
   }
   let reports = [];
+  let strategicObjects = [];
   let user = null;
   try {
     user = await users.currentPublicUser(req);
-    const rows = await reportStore.list();
-    reports = user ? rows.filter((row) => users.reportVisible(user, row)) : [];
+    const [reportRows, strategicRows] = await Promise.all([
+      reportStore.list(),
+      strategicStore.list().catch(() => [])
+    ]);
+    reports = user ? reportRows.filter((row) => users.reportVisible(user, row)) : [];
+    strategicObjects = user ? strategicRows.filter((row) => users.reportVisible(user, row)) : [];
   } catch (error) {
     reports = [];
+    strategicObjects = [];
   }
-  res.json({ reports, grants, user });
+  res.json({ reports, strategicObjects, grants, user });
 });
 
 router.put("/grants", async (req, res) => {
@@ -556,6 +563,163 @@ router.delete("/reports/:id", async (req, res) => {
   }
   if (!removed) {
     res.status(404).json({ error: "Laporan tidak ditemukan." });
+    return;
+  }
+  (removed.photos || []).forEach((photo) => removePhoto(photo.url));
+  res.json({ ok: true });
+});
+
+router.get("/strategic-objects", async (req, res) => {
+  const user = await users.currentPublicUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Masuk dulu." });
+    return;
+  }
+  try {
+    const rows = await strategicStore.list();
+    res.json({ items: rows.filter((row) => users.reportVisible(user, row)) });
+  } catch (error) {
+    res.status(500).json({ error: "Data objek strategis belum bisa dimuat." });
+  }
+});
+
+function parseStrategicPayload(body) {
+  const kategori = strategicStore.normalizeCategory(body && body.kategori);
+  const namaObjek = text(body && body.namaObjek, 180);
+  const jenisFasilitas = text(body && body.jenisFasilitas, 120);
+  const road = text(body && body.road, 220);
+  const coord = text(body && body.coord, 80);
+  const tanggalData = dateYmd(body && body.tanggalData) || todayYmd();
+  return {
+    kategori,
+    namaObjek,
+    jenisFasilitas,
+    statusPantau: text(body && body.statusPantau, 60) || "Aktif Normal",
+    tanggalData,
+    jamOperasional: text(body && body.jamOperasional, 80),
+    kapasitasOrang: body && body.kapasitasOrang,
+    kapasitasParkir: body && body.kapasitasParkir,
+    pengelola: text(body && body.pengelola, 140),
+    kontakPengelola: text(body && body.kontakPengelola, 60),
+    road,
+    coord,
+    detail: text(body && body.detail, 2000)
+  };
+}
+
+router.post("/strategic-objects", async (req, res) => {
+  const user = await users.currentPublicUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Masuk dulu." });
+    return;
+  }
+  if (user.role !== "Operator") {
+    res.status(403).json({ error: "Input objek strategis hanya untuk akun Operator." });
+    return;
+  }
+  const body = req.body || {};
+  const parsed = parseStrategicPayload(body);
+  if (!parsed.kategori || !parsed.namaObjek || !parsed.jenisFasilitas || !parsed.road || !parsed.coord) {
+    res.status(400).json({ error: "Lengkapi kategori, nama objek, jenis fasilitas, alamat jalan, dan koordinat." });
+    return;
+  }
+  const rawPhotos = Array.isArray(body.photos) ? body.photos.slice(0, 3) : [];
+  const saved = rawPhotos.map(savePhoto);
+  if (saved.some((photo) => !photo)) {
+    saved.forEach((photo) => photo && removePhoto(photo.url));
+    res.status(400).json({ error: "Foto dokumentasi tidak bisa disimpan." });
+    return;
+  }
+  try {
+    const created = await strategicStore.create(Object.assign({}, parsed, {
+      userId: user.id,
+      officer: user.name,
+      polda: text(body.polda, 120),
+      polres: text(body.polres, 120),
+      poldaKey: user.polda || text(body.poldaKey, 80),
+      kota: user.kota || text(body.kota, 120),
+      photos: saved
+    }));
+    res.status(201).json(created);
+  } catch (error) {
+    saved.forEach((photo) => photo && removePhoto(photo.url));
+    res.status(500).json({ error: "Data objek strategis belum tersimpan." });
+  }
+});
+
+router.put("/strategic-objects/:id", async (req, res) => {
+  const user = await users.currentPublicUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Masuk dulu." });
+    return;
+  }
+  if (user.role !== "Operator") {
+    res.status(403).json({ error: "Perubahan objek strategis hanya untuk akun Operator." });
+    return;
+  }
+  const id = Number(req.params.id);
+  const found = await strategicStore.findById(id);
+  if (!found || !users.reportVisible(user, found)) {
+    res.status(404).json({ error: "Data objek strategis tidak ditemukan." });
+    return;
+  }
+  const body = req.body || {};
+  const parsed = parseStrategicPayload(body);
+  if (!parsed.kategori || !parsed.namaObjek || !parsed.jenisFasilitas || !parsed.road || !parsed.coord) {
+    res.status(400).json({ error: "Lengkapi kategori, nama objek, jenis fasilitas, alamat jalan, dan koordinat." });
+    return;
+  }
+  let nextPhotos;
+  let newlySaved = [];
+  if (Array.isArray(body.photos) || Array.isArray(body.keepUrls)) {
+    const keepSet = new Set(Array.isArray(body.keepUrls) ? body.keepUrls.map((u) => String(u || "")) : []);
+    const kept = (found.photos || []).filter((p) => keepSet.has(p.url));
+    const slots = Math.max(0, 3 - kept.length);
+    const incoming = Array.isArray(body.photos) ? body.photos.slice(0, slots) : [];
+    newlySaved = incoming.map(savePhoto);
+    if (newlySaved.some((photo) => !photo)) {
+      newlySaved.forEach((photo) => photo && removePhoto(photo.url));
+      res.status(400).json({ error: "Foto dokumentasi tidak bisa disimpan." });
+      return;
+    }
+    nextPhotos = kept.concat(newlySaved);
+  }
+  try {
+    const updated = await strategicStore.update(id, Object.assign({}, parsed, nextPhotos ? { photos: nextPhotos } : {}));
+    if (nextPhotos) {
+      const nextSet = new Set(nextPhotos.map((p) => p.url));
+      (found.photos || []).forEach((p) => { if (!nextSet.has(p.url)) removePhoto(p.url); });
+    }
+    res.json(updated);
+  } catch (error) {
+    newlySaved.forEach((photo) => photo && removePhoto(photo.url));
+    res.status(500).json({ error: "Data objek strategis belum tersimpan." });
+  }
+});
+
+router.delete("/strategic-objects/:id", async (req, res) => {
+  const user = await users.currentPublicUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Masuk dulu." });
+    return;
+  }
+  if (user.role !== "Operator" && user.role !== "Admin") {
+    res.status(403).json({ error: "Hapus objek strategis hanya untuk Operator atau Admin." });
+    return;
+  }
+  const id = Number(req.params.id);
+  let removed = null;
+  try {
+    const found = await strategicStore.findById(id);
+    if (found && users.reportVisible(user, found)) {
+      removed = await strategicStore.remove(id);
+    }
+  } catch (error) {
+    res.status(500).json({ error: "Data objek strategis belum terhapus." });
+    return;
+  }
+  if (!removed) {
+    res.status(404).json({ error: "Data objek strategis tidak ditemukan." });
     return;
   }
   (removed.photos || []).forEach((photo) => removePhoto(photo.url));

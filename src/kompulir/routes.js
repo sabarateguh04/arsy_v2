@@ -1,7 +1,7 @@
 const express = require('express');
 const { query, ensureInfo, mapDbError } = require('./db');
 const { CATEGORIES, LEVELS, isVisibleCategory, kompulirScopeSql } = require('./categories');
-const { loadSourceSummary, loadSourceDetail, loadPeriodRows, loadMapHudSummary, loadMapHudPins, loadWilayahCatalog, SOURCES } = require('./sources');
+const { loadSourceSummary, loadSourceDetail, loadPeriodRows, loadMapHudSummary, loadMapHudPins, loadMapLakaPins, loadMapLakaPinDetail, loadWilayahCatalog, resolveRoadNameFromCoords, SOURCES } = require('./sources');
 const { PERIODS, periodOf, filtersFor } = require('./periode');
 
 const router = express.Router();
@@ -423,6 +423,58 @@ router.get('/kompulir/map-summary', asyncRoute(async (req, res) => {
   });
 }));
 
+router.get('/kompulir/laka-pins', asyncRoute(async (req, res) => {
+  const year = String(req.query.year || '').trim();
+  const month = String(req.query.month || 'all').trim() || 'all';
+  const polda = String(req.query.polda || 'all').trim() || 'all';
+  const polres = String(req.query.polres || 'all').trim() || 'all';
+  const range = mapFilterRange(year, month);
+  if (!range) {
+    return res.status(400).json({
+      error: 'Parameter tahun/bulan tidak valid',
+      detail: 'Gunakan year=YYYY dan month=all atau 1–12.',
+    });
+  }
+  const payload = await cachedSource(
+    `laka-pins|${range.start}|${range.end}|${polda}|${polres}`,
+    () => loadMapLakaPins({
+      start: range.start,
+      end: range.end,
+      polda,
+      polres,
+    })
+  );
+  res.json({
+    ...payload,
+    year: Number(year),
+    month,
+    polda,
+    polres,
+  });
+}));
+
+router.get('/kompulir/road-name', asyncRoute(async (req, res) => {
+  const lat = Number(req.query.lat);
+  const lng = Number(req.query.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) < 0.000001 || Math.abs(lng) < 0.000001) {
+    return res.status(400).json({ error: 'Koordinat tidak valid' });
+  }
+  const result = await resolveRoadNameFromCoords(lat, lng);
+  res.json({ ok: true, road: result.road || '', source: result.source || '' });
+}));
+
+router.get('/kompulir/laka-pin/:id', asyncRoute(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id) || id <= 0) {
+    return res.status(400).json({ error: 'ID titik laka tidak valid' });
+  }
+  const detail = await cachedSource(`laka-pin|${id}`, () => loadMapLakaPinDetail(id));
+  if (!detail) {
+    return res.status(404).json({ error: 'Titik kecelakaan tidak ditemukan' });
+  }
+  res.json({ ok: true, detail });
+}));
+
 router.get('/kompulir/map-pins', asyncRoute(async (req, res) => {
   const year = String(req.query.year || '').trim();
   const month = String(req.query.month || 'all').trim() || 'all';
@@ -451,6 +503,48 @@ router.get('/kompulir/map-pins', asyncRoute(async (req, res) => {
     polda,
     polres,
   });
+}));
+
+router.get('/kompulir/laka-pins', asyncRoute(async (req, res) => {
+  const year = String(req.query.year || '').trim();
+  const month = String(req.query.month || 'all').trim() || 'all';
+  const polda = String(req.query.polda || 'all').trim() || 'all';
+  const polres = String(req.query.polres || 'all').trim() || 'all';
+  const range = mapFilterRange(year, month);
+  if (!range) {
+    return res.status(400).json({
+      error: 'Parameter tahun/bulan tidak valid',
+      detail: 'Gunakan year=YYYY dan month=all atau 1–12.',
+    });
+  }
+  const payload = await cachedSource(
+    `laka-pins|${range.start}|${range.end}|${polda}|${polres}`,
+    () => loadMapLakaPins({
+      start: range.start,
+      end: range.end,
+      polda,
+      polres,
+    })
+  );
+  res.json({
+    ...payload,
+    year: Number(year),
+    month,
+    polda,
+    polres,
+  });
+}));
+
+router.get('/kompulir/laka-pin/:id', asyncRoute(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isFinite(id) || id <= 0) {
+    return res.status(400).json({ error: 'ID titik laka tidak valid' });
+  }
+  const detail = await cachedSource(`laka-pin|${id}`, () => loadMapLakaPinDetail(id));
+  if (!detail) {
+    return res.status(404).json({ error: 'Titik kecelakaan tidak ditemukan' });
+  }
+  res.json({ ok: true, detail });
 }));
 
 router.get('/kompulir/sumber', asyncRoute(async (req, res) => {

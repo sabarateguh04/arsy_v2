@@ -208,6 +208,7 @@
                 <button type="button" data-map-theme="dark" class="is-on">Gelap</button>
                 <button type="button" data-map-theme="satellite">Satelit</button>
                 <button type="button" data-map-theme="route">Route Maps</button>
+                <button type="button" data-map-theme="tactical" class="is-tactical-btn"><span class="tactical-dot" aria-hidden="true"></span>Live Tactical</button>
               </div>
               <button type="button" id="map3dToggle" class="map-3d-btn" aria-pressed="false" title="Aktifkan atau matikan tampilan peta 3D">
                 <i class="fa-solid fa-cubes"></i>
@@ -224,7 +225,7 @@
               </button>
               <button type="button" id="mapDrawerToggle" class="map-drawer-btn" aria-expanded="false">
                 <i class="fa-solid fa-layer-group"></i>
-                <span>Data Wilayah</span>
+                <span>Master Data</span>
               </button>
             </div>
 
@@ -333,7 +334,7 @@
               </div>
             </div>
 
-            <aside id="mapDrawer" class="map-drawer" aria-label="Data Wilayah: Data Summary dan Data Primary" aria-hidden="true">
+            <aside id="mapDrawer" class="map-drawer" aria-label="Master Data: Data Summary dan Data Primary" aria-hidden="true">
               <div class="map-drawer-head">
                 <div>
                   <p id="hudPeriod" class="map-drawer-kicker">2026 · Semua bulan</p>
@@ -353,15 +354,15 @@
                 <div class="drawer-demo-wrap">
                   <div class="drawer-demo-strip" aria-label="Profil demografi dan mobilitas wilayah">
                     <div class="drawer-demo-item" id="hudSumPeopleBox" title="Total penduduk">
-                      <span>Penduduk</span>
+                      <span><i class="fa-solid fa-users" style="color:#4f46e5"></i> Penduduk</span>
                       <strong id="hudSumPeople">—</strong>
                     </div>
                     <div class="drawer-demo-item" id="hudSumVehiclesBox" title="Total kendaraan terdaftar">
-                      <span>Kendaraan</span>
+                      <span><i class="fa-solid fa-car-side" style="color:#0284c7"></i> Kendaraan</span>
                       <strong id="hudSumVehicles">—</strong>
                     </div>
                     <div class="drawer-demo-item" id="hudSumDriversBox" title="Total pengemudi aktif">
-                      <span>Pengemudi</span>
+                      <span><i class="fa-solid fa-id-card" style="color:#0d9488"></i> Pengemudi</span>
                       <strong id="hudSumDrivers">—</strong>
                     </div>
                   </div>
@@ -372,7 +373,7 @@
 
                 <div class="drawer-kpi-grid" aria-label="Ringkasan total data 4K">
                   <div class="drawer-kpi-wrap">
-                    <button type="button" class="drawer-kpi-tile" data-hud-view="viewKeamanan" id="hudSumBlackspotBox" title="Buka detail Kinerja Keamanan">
+                    <button type="button" class="drawer-kpi-tile is-blue" data-hud-view="viewKeamanan" id="hudSumBlackspotBox" title="Buka detail Kinerja Keamanan">
                       <span class="drawer-tile-head"><i class="tile-dot bg-blue-500"></i>Blackspot</span>
                       <strong id="hudSumBlackspot">—</strong>
                       <em id="hudSumBlackspotSub">—</em>
@@ -382,7 +383,7 @@
                     </button>
                   </div>
                   <div class="drawer-kpi-wrap">
-                    <button type="button" class="drawer-kpi-tile" data-hud-view="viewKeselamatan" id="hudSumCrashBox" title="Buka detail Kinerja Keselamatan">
+                    <button type="button" class="drawer-kpi-tile is-orange" data-hud-view="viewKeselamatan" id="hudSumCrashBox" title="Buka detail Kinerja Keselamatan">
                       <span class="drawer-tile-head"><i class="tile-dot bg-orange-500"></i>Laka &amp; MD</span>
                       <strong id="hudSumCrash">—</strong>
                       <em id="hudSumCrashSub">—</em>
@@ -392,7 +393,7 @@
                     </button>
                   </div>
                   <div class="drawer-kpi-wrap">
-                    <button type="button" class="drawer-kpi-tile" data-hud-view="viewKetertiban" id="hudSumViolBox" title="Buka detail Kinerja Ketertiban">
+                    <button type="button" class="drawer-kpi-tile is-emerald" data-hud-view="viewKetertiban" id="hudSumViolBox" title="Buka detail Kinerja Ketertiban">
                       <span class="drawer-tile-head"><i class="tile-dot bg-emerald-500"></i>Pelanggaran</span>
                       <strong id="hudSumViol">—</strong>
                       <em id="hudSumViolSub">—</em>
@@ -402,7 +403,7 @@
                     </button>
                   </div>
                   <div class="drawer-kpi-wrap">
-                    <button type="button" class="drawer-kpi-tile" data-primary-detail="troublespot" id="hudSumFlowBox" title="Buka detail TroubleSpot">
+                    <button type="button" class="drawer-kpi-tile is-amber" data-primary-detail="troublespot" id="hudSumFlowBox" title="Buka detail TroubleSpot">
                       <span class="drawer-tile-head"><i class="tile-dot bg-amber-500"></i>TroubleSpot</span>
                       <strong id="hudSumFlow">—</strong>
                       <em id="hudSumFlowSub">—</em>
@@ -413,22 +414,24 @@
                   </div>
                 </div>
 
-                <div class="summary-viz-card">
-                  <button type="button" id="summaryVizToggle" class="summary-viz-head" aria-expanded="true">
+                <div class="summary-viz-card is-collapsed">
+                  <button type="button" id="summaryVizToggle" class="summary-viz-head" aria-expanded="false">
                     <span class="summary-viz-title"><i class="fa-solid fa-palette"></i> Visualisasi Peta</span>
                     <span class="summary-viz-meta">
                       <em id="summaryVizState">Keamanan</em>
                       <i class="fa-solid fa-chevron-down summary-viz-chev"></i>
                     </span>
                   </button>
-                  <div id="summaryVizBody" class="summary-viz-body">
+                  <div id="summaryVizBody" class="summary-viz-body hidden-section">
                     <div class="supp-choro-wrap">
-                      <label class="supp-row">
-                        <input type="checkbox" id="suppChoropleth" checked>
-                        <span class="supp-box"><i class="fa-solid fa-check"></i></span>
+                      <label class="viz-choro-row">
                         <span id="suppChoroDot" class="supp-dot" style="background:#3b82f6"></span>
                         <span class="supp-text"><b>Batas &amp; Warna Wilayah</b><small id="suppChoroDesc">Zona Keamanan · 38 Polda</small></span>
                         <span class="supp-badge">38</span>
+                        <span class="dp-check viz-choro-switch">
+                          <input type="checkbox" id="suppChoropleth" checked>
+                          <span class="dp-switch" aria-hidden="true"></span>
+                        </span>
                       </label>
                       <div id="suppChoroChips" class="supp-choro-chips" role="group" aria-label="Pilih warna kinerja wilayah">
                         <button type="button" data-choro-pillar="aman" class="is-on"><i style="background:#3b82f6"></i>Keamanan</button>
@@ -440,84 +443,95 @@
                   </div>
                 </div>
 
-                <div class="map-drawer-subbar">
-                  <span id="hudAmanTitle">Peringkat Wilayah</span>
-                  <div class="map-aman-sort" role="group" aria-label="Urutan wilayah">
-                    <button type="button" data-hud-sort="high" class="is-on">Tertinggi</button>
-                    <button type="button" data-hud-sort="low">Terbaik</button>
+                <section class="drawer-rank-card">
+                  <div class="map-drawer-subbar">
+                    <span id="hudAmanTitle">Peringkat Wilayah</span>
+                    <div class="map-aman-sort" role="group" aria-label="Urutan wilayah">
+                      <button type="button" data-hud-sort="high" class="is-on">Tertinggi</button>
+                      <button type="button" data-hud-sort="low">Terbaik</button>
+                    </div>
                   </div>
-                </div>
-                <div class="drawer-rank-pills" role="tablist" aria-label="Pilih kinerja peringkat wilayah">
-                  <button type="button" data-hud-pillar="aman" class="is-on" role="tab" aria-selected="true">Keamanan</button>
-                  <button type="button" data-hud-pillar="tertib" role="tab" aria-selected="false">Ketertiban</button>
-                  <button type="button" data-hud-pillar="selamat" role="tab" aria-selected="false">Keselamatan</button>
-                  <button type="button" data-hud-pillar="lancar" role="tab" aria-selected="false">Kelancaran</button>
-                </div>
-                <div class="drawer-rank-meta">
-                  <span id="hudRankMetricDesc">Risiko Terlibat Laka</span>
-                  <button type="button" class="drawer-inline-help" data-hud-help="rankMetric" aria-label="Penjelasan indikator peringkat" title="Apa arti nilai ini?">
-                    <i class="fa-solid fa-question"></i>
-                  </button>
-                </div>
-                <table class="map-aman-table">
-                  <thead>
-                    <tr><th id="hudWilayahUnit">Polda</th><th id="hudWilayahMetric">Skor Laka</th><th>Status</th></tr>
-                  </thead>
-                  <tbody id="hudWilayah"></tbody>
-                </table>
+                  <div class="drawer-rank-pills" role="tablist" aria-label="Pilih kinerja peringkat wilayah">
+                    <button type="button" data-hud-pillar="aman" class="is-on" role="tab" aria-selected="true">Keamanan</button>
+                    <button type="button" data-hud-pillar="tertib" role="tab" aria-selected="false">Ketertiban</button>
+                    <button type="button" data-hud-pillar="selamat" role="tab" aria-selected="false">Keselamatan</button>
+                    <button type="button" data-hud-pillar="lancar" role="tab" aria-selected="false">Kelancaran</button>
+                  </div>
+                  <div class="drawer-rank-meta">
+                    <span id="hudRankMetricDesc">Risiko Terlibat Laka</span>
+                    <button type="button" class="drawer-inline-help" data-hud-help="rankMetric" aria-label="Penjelasan indikator peringkat" title="Apa arti nilai ini?">
+                      <i class="fa-solid fa-question"></i>
+                    </button>
+                  </div>
+                  <table class="map-aman-table">
+                    <thead>
+                      <tr><th id="hudWilayahUnit">Polda</th><th id="hudWilayahMetric">Skor Laka</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="hudWilayah"></tbody>
+                  </table>
+                </section>
               </div>
 
               <div id="drawerTabRingkasan" class="map-drawer-pane hidden-section">
                 <div class="dp-sticky-bar">
-                  <div class="supp-toolbar">
-                    <span class="supp-count"><i class="fa-solid fa-location-dot"></i> <b id="hudSuppActiveCount">0 layer</b> titik aktif</span>
-                    <div class="supp-actions">
-                      <button type="button" id="suppCheckAll" title="Tampilkan semua titik data di peta">Semua Titik</button>
-                      <button type="button" id="suppClearAll" title="Bersihkan semua titik data dari peta">Bersihkan</button>
+                  <div class="dp-toolbar">
+                    <span class="dp-active-pill"><i class="fa-solid fa-layer-group"></i> <b id="hudSuppActiveCount">0 aktif</b></span>
+                    <div class="dp-actions">
+                      <button type="button" id="suppCheckAll" title="Tampilkan semua titik data di peta"><i class="fa-solid fa-eye"></i> Semua</button>
+                      <button type="button" id="suppClearAll" title="Matikan semua layer titik di peta"><i class="fa-solid fa-eye-slash"></i> Bersihkan</button>
+                      <button type="button" id="dpToggleAllGroups" data-dp-expand-action="open" title="Buka atau tutup seluruh grup menu">Buka Semua</button>
                     </div>
                   </div>
                   <div class="dp-search-row">
                     <label class="dp-search-box">
                       <i class="fa-solid fa-magnifying-glass"></i>
-                      <input type="search" id="dpSearch" placeholder="Cari data atau kategori..." aria-label="Cari Data Primary">
+                      <input type="search" id="dpSearch" placeholder="Cari layer atau menu..." aria-label="Cari Data Primary">
+                      <button type="button" id="dpSearchClear" class="dp-search-clear hidden-section" aria-label="Hapus pencarian"><i class="fa-solid fa-xmark"></i></button>
                     </label>
                     <select id="dpCategoryFilter" class="dp-cat-select" aria-label="Filter kategori Data Primary">
-                      <option value="all">Semua Kategori (9)</option>
-                      <option value="gangguan">Data Gangguan (Operator)</option>
+                      <option value="all">Semua Kategori (8)</option>
+                      <option value="gangguan">Data Gangguan</option>
                       <option value="sdc">Safety Driving Center</option>
                       <option value="eri">ERI (Kendaraan)</option>
                       <option value="tmc">Traffic Management Center</option>
                       <option value="ssc">Safety &amp; Security Center</option>
                       <option value="media">Manajemen Media</option>
-                      <option value="obv">Objek Vital</option>
                       <option value="monitor">Monitoring Data</option>
                       <option value="penduduk">Data Penduduk</option>
                     </select>
                   </div>
+                  <div class="dp-mode-pills" role="group" aria-label="Mode tampilan Data Primary">
+                    <button type="button" data-dp-mode="all" class="is-on">Semua</button>
+                    <button type="button" data-dp-mode="map"><i class="fa-solid fa-location-dot"></i> Ada Pin Peta</button>
+                    <button type="button" data-dp-mode="active"><i class="fa-solid fa-toggle-on"></i> Layer Aktif</button>
+                  </div>
                 </div>
 
                 <div class="dp-groups">
-                  <!-- 0. Data Gangguan (Inputan Real Operator) -->
-                  <section class="dp-group" data-dp-group="gangguan">
-                    <button type="button" class="dp-group-head" data-dp-toggle="gangguan" aria-expanded="false">
+                  <!-- 1. Data Gangguan (Gangguan, Obvit, Tempat Wisata, Tempat Ibadah) -->
+                  <section class="dp-group is-open" data-dp-group="gangguan">
+                    <button type="button" class="dp-group-head" data-dp-toggle="gangguan" aria-expanded="true">
                       <span class="dp-group-icon" style="background:#fff7ed;color:#ea580c"><i class="fa-solid fa-triangle-exclamation"></i></span>
-                      <span class="dp-group-label"><b>Data Gangguan</b><small>Laporan real lapangan operator (PG · AG · GN)</small></span>
-                      <span id="dpGroupCountGangguan" class="dp-group-count">0</span>
+                      <span class="dp-group-label"><b>Data Gangguan</b><small>Gangguan · Obvit · Tempat Wisata · Tempat Ibadah</small></span>
+                      <span class="dp-group-active hidden-section" data-dp-group-active></span>
+                      <span id="dpGroupCountGangguan" class="dp-group-count">4</span>
                       <i class="fa-solid fa-chevron-down dp-group-chev"></i>
                     </button>
                     <div class="dp-group-body">
                       <div class="supp-jpl-wrap" data-dp-has-map="1">
                         <div class="dp-row" data-dp-leaf="mobile" data-dp-has-map="1">
-                          <label class="dp-check" title="Tampilkan titik real Data Gangguan Operator di peta">
-                            <input type="checkbox" id="gisGangguan">
-                            <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                            <span class="supp-dot" style="background:#f97316"></span>
-                          </label>
+                          <span class="dp-kind-icon" style="background:#fff7ed;color:#f97316"><i class="fa-solid fa-tower-broadcast"></i></span>
                           <div class="dp-info">
                             <b>Data Gangguan <span id="gisCountGangguan" class="dp-pin-badge">0</span></b>
                             <small id="dpSumGangguan">0 laporan real · 0 PG · 0 AG · 0 GN</small>
                           </div>
-                          <button type="button" class="dp-detail-btn" data-primary-detail="mobile">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <div class="dp-row-actions">
+                            <button type="button" class="dp-detail-btn" data-primary-detail="mobile">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                            <label class="dp-check" title="Tampilkan pin Data Gangguan di peta">
+                              <input type="checkbox" id="gisGangguan">
+                              <span class="dp-switch" aria-hidden="true"></span>
+                            </label>
+                          </div>
                         </div>
                         <div id="suppGangguanChips" class="supp-jpl-chips hidden-section">
                           <button type="button" data-op-tingkat="PG" class="is-on"><i style="background:#f97316"></i>PG <b id="opCountPG">0</b></button>
@@ -525,14 +539,60 @@
                           <button type="button" data-op-tingkat="GN" class="is-on"><i style="background:#e11d48"></i>GN <b id="opCountGN">0</b></button>
                         </div>
                       </div>
+
+                      <div class="dp-row" data-dp-leaf="obv" data-dp-has-map="1">
+                        <span class="dp-kind-icon" style="background:#fff7ed;color:#ea580c"><i class="fa-solid fa-building-shield"></i></span>
+                        <div class="dp-info">
+                          <b>Data Obvit <span id="gisCountObv" class="dp-pin-badge">0</span></b>
+                          <small id="dpSumObv">Objek vital, terminal, pelabuhan &amp; stasiun</small>
+                        </div>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="obv">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan pin Data Obvit di peta">
+                            <input type="checkbox" id="gisObv">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <div class="dp-row" data-dp-leaf="wisata" data-dp-has-map="1">
+                        <span class="dp-kind-icon" style="background:#f0f9ff;color:#0284c7"><i class="fa-solid fa-umbrella-beach"></i></span>
+                        <div class="dp-info">
+                          <b>Data Tempat Wisata <span id="gisCountWisata" class="dp-pin-badge">0</span></b>
+                          <small id="dpSumWisata">Wisata alam, belanja, hiburan &amp; religi</small>
+                        </div>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="wisata">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan pin Data Tempat Wisata di peta">
+                            <input type="checkbox" id="gisWisata">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <div class="dp-row" data-dp-leaf="ibadah" data-dp-has-map="1">
+                        <span class="dp-kind-icon" style="background:#ecfdf5;color:#059669"><i class="fa-solid fa-mosque"></i></span>
+                        <div class="dp-info">
+                          <b>Data Tempat Ibadah <span id="gisCountIbadah" class="dp-pin-badge">0</span></b>
+                          <small id="dpSumIbadah">Masjid, gereja, pura, vihara &amp; klenteng</small>
+                        </div>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="ibadah">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan pin Data Tempat Ibadah di peta">
+                            <input type="checkbox" id="gisIbadah">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
+                      </div>
                     </div>
                   </section>
 
-                  <!-- 1. Safety Driving Center -->
+                  <!-- 2. Safety Driving Center -->
                   <section class="dp-group" data-dp-group="sdc">
                     <button type="button" class="dp-group-head" data-dp-toggle="sdc" aria-expanded="false">
                       <span class="dp-group-icon" style="background:#eff6ff;color:#2563eb"><i class="fa-solid fa-car-side"></i></span>
                       <span class="dp-group-label"><b>Safety Driving Center</b><small>Surat Izin Mengemudi (SIM)</small></span>
+                      <span class="dp-group-active hidden-section" data-dp-group-active></span>
                       <span class="dp-group-count">1</span>
                       <i class="fa-solid fa-chevron-down dp-group-chev"></i>
                     </button>
@@ -543,16 +603,20 @@
                           <b>Surat Izin Mengemudi (SIM)</b>
                           <small id="dpSumSim">1,84 jt aktif · baru &amp; perpanjang</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="sim">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <span class="dp-nomap-tag">Ringkasan</span>
+                          <button type="button" class="dp-detail-btn" data-primary-detail="sim">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
                       </div>
                     </div>
                   </section>
 
-                  <!-- 2. Electronic Registration & Identification -->
+                  <!-- 3. Electronic Registration & Identification -->
                   <section class="dp-group" data-dp-group="eri">
                     <button type="button" class="dp-group-head" data-dp-toggle="eri" aria-expanded="false">
                       <span class="dp-group-icon" style="background:#f0f9ff;color:#0284c7"><i class="fa-solid fa-id-card"></i></span>
                       <span class="dp-group-label"><b>Electronic Registration &amp; Identification</b><small>Registrasi &amp; identitas kendaraan (ERI)</small></span>
+                      <span class="dp-group-active hidden-section" data-dp-group-active></span>
                       <span class="dp-group-count">1</span>
                       <i class="fa-solid fa-chevron-down dp-group-chev"></i>
                     </button>
@@ -563,121 +627,140 @@
                           <b>Registrasi &amp; Identifikasi (ERI)</b>
                           <small id="dpSumEri">145 jt unit · STNK terverifikasi</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="eri">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <span class="dp-nomap-tag">Ringkasan</span>
+                          <button type="button" class="dp-detail-btn" data-primary-detail="eri">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
                       </div>
                     </div>
                   </section>
 
-                  <!-- 3. Traffic Management Center -->
+                  <!-- 4. Traffic Management Center -->
                   <section class="dp-group" data-dp-group="tmc">
                     <button type="button" class="dp-group-head" data-dp-toggle="tmc" aria-expanded="false">
                       <span class="dp-group-icon" style="background:#f0fdfa;color:#0d9488"><i class="fa-solid fa-traffic-light"></i></span>
                       <span class="dp-group-label"><b>Traffic Management Center</b><small>Mobilitas · Lalu Lintas · Kontingensi · Operasional</small></span>
+                      <span class="dp-group-active hidden-section" data-dp-group-active></span>
                       <span class="dp-group-count">4</span>
                       <i class="fa-solid fa-chevron-down dp-group-chev"></i>
                     </button>
                     <div class="dp-group-body">
                       <div class="dp-row" data-dp-leaf="mobilitas" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Mobilitas di peta">
-                          <input type="checkbox" id="gisMobilitas">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#0ea5e9"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#f0f9ff;color:#0ea5e9"><i class="fa-solid fa-route"></i></span>
                         <div class="dp-info">
                           <b>Mobilitas Pengguna Jalan <span id="gisCountMobilitas" class="dp-pin-badge">0</span></b>
                           <small id="dpSumMobilitas">2,4 jt perjalanan · koridor utama</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="mobilitas">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="mobilitas">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik Mobilitas di peta">
+                            <input type="checkbox" id="gisMobilitas">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="dp-row" data-dp-leaf="lalulintas" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik CCTV & Data Lalu Lintas di peta">
-                          <input type="checkbox" id="gisCctv">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#2563eb"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#eff6ff;color:#2563eb"><i class="fa-solid fa-video"></i></span>
                         <div class="dp-info">
                           <b>Data Lalu Lintas <span id="gisCountCctv" class="dp-pin-badge">0</span></b>
                           <small id="dpSumLalulintas">148 ruas · 98% kamera online</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="lalulintas">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="lalulintas">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik CCTV &amp; Data Lalu Lintas di peta">
+                            <input type="checkbox" id="gisCctv">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="dp-row" data-dp-leaf="kontingensi" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Layanan Kontingensi di peta">
-                          <input type="checkbox" id="gisContingency">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#ef4444"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#fef2f2;color:#ef4444"><i class="fa-solid fa-bolt"></i></span>
                         <div class="dp-info">
                           <b>Layanan Kontingensi <span id="gisCountContingency" class="dp-pin-badge">0</span></b>
                           <small id="dpSumKontingensi">9 skenario · 14 unit siaga</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="kontingensi">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="kontingensi">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik Layanan Kontingensi di peta">
+                            <input type="checkbox" id="gisContingency">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="dp-row" data-dp-leaf="operasional" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Petugas & Operasional di peta">
-                          <input type="checkbox" id="gisPetugas">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#0d9488"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#f0fdfa;color:#0d9488"><i class="fa-solid fa-user-shield"></i></span>
                         <div class="dp-info">
                           <b>Operasional &amp; Pengendalian <span id="gisCountPetugas" class="dp-pin-badge">0</span></b>
                           <small id="dpSumOperasional">42 petugas · 48 simpang prioritas</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="operasional">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="operasional">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik Petugas &amp; Operasional di peta">
+                            <input type="checkbox" id="gisPetugas">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
                     </div>
                   </section>
 
-                  <!-- 4. Safety & Security Center -->
+                  <!-- 5. Safety & Security Center -->
                   <section class="dp-group" data-dp-group="ssc">
                     <button type="button" class="dp-group-head" data-dp-toggle="ssc" aria-expanded="false">
                       <span class="dp-group-icon" style="background:#fff1f2;color:#e11d48"><i class="fa-solid fa-shield-halved"></i></span>
                       <span class="dp-group-label"><b>Safety &amp; Security Center</b><small>Laka · Langgar · Jalan · BlackSpot · Rawan</small></span>
+                      <span class="dp-group-active hidden-section" data-dp-group-active></span>
                       <span class="dp-group-count">10</span>
                       <i class="fa-solid fa-chevron-down dp-group-chev"></i>
                     </button>
                     <div class="dp-group-body">
                       <div class="dp-row" data-dp-leaf="laka" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Kecelakaan di peta">
-                          <input type="checkbox" id="gisLaka">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#dc2626"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#fef2f2;color:#dc2626"><i class="fa-solid fa-car-burst"></i></span>
                         <div class="dp-info">
                           <b>Kecelakaan <span id="gisCountLaka" class="dp-pin-badge">0</span></b>
                           <small id="dpSumLaka">— kejadian · — MD</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="laka">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="laka">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik Kecelakaan di peta">
+                            <input type="checkbox" id="gisLaka">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="dp-row" data-dp-leaf="langgar" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Penindakan Pelanggaran di peta">
-                          <input type="checkbox" id="gisLanggar">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#10b981"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#ecfdf5;color:#10b981"><i class="fa-solid fa-gavel"></i></span>
                         <div class="dp-info">
                           <b>Penindakan Pelanggaran <span id="gisCountLanggar" class="dp-pin-badge">0</span></b>
                           <small id="dpSumLanggar">— berisiko · ETLE &amp; petugas</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="langgar">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="langgar">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik Penindakan Pelanggaran di peta">
+                            <input type="checkbox" id="gisLanggar">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="supp-jpl-wrap" data-dp-has-map="1">
                         <div class="dp-row" data-dp-leaf="jalan" data-dp-has-map="1">
-                          <label class="dp-check" title="Tampilkan titik Data Jalan & JPL KA di peta">
-                            <input type="checkbox" id="gisJpl">
-                            <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                            <span class="supp-dot" style="background:#9333ea"></span>
-                          </label>
+                          <span class="dp-kind-icon" style="background:#faf5ff;color:#9333ea"><i class="fa-solid fa-road"></i></span>
                           <div class="dp-info">
                             <b>Data Jalan <span id="gisCountJpl" class="dp-pin-badge">0</span></b>
                             <small id="dpSumJalan">1.126 ruas · 139 perlintasan KA</small>
                           </div>
-                          <button type="button" class="dp-detail-btn" data-primary-detail="jalan">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <div class="dp-row-actions">
+                            <button type="button" class="dp-detail-btn" data-primary-detail="jalan">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                            <label class="dp-check" title="Tampilkan titik Data Jalan &amp; JPL KA di peta">
+                              <input type="checkbox" id="gisJpl">
+                              <span class="dp-switch" aria-hidden="true"></span>
+                            </label>
+                          </div>
                         </div>
                         <div id="suppJplChips" class="supp-jpl-chips hidden-section">
                           <button type="button" data-jpl-status="aktif" class="is-on"><i style="background:#22c55e"></i>Aktif <b id="jplCountAktif">0</b></button>
@@ -689,103 +772,118 @@
                       </div>
 
                       <div class="dp-row" data-dp-leaf="blackspot" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik BlackSpot di peta">
-                          <input type="checkbox" id="gisBlackspot">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#e11d48"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#fff1f2;color:#e11d48"><i class="fa-solid fa-burst"></i></span>
                         <div class="dp-info">
                           <b>BlackSpot <span id="gisCountBlackspot" class="dp-pin-badge">0</span></b>
                           <small id="dpSumBlackspot">— titik · laka berulang 3 th</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="blackspot">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="blackspot">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik BlackSpot di peta">
+                            <input type="checkbox" id="gisBlackspot">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="dp-row" data-dp-leaf="troublespot" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik TroubleSpot di peta">
-                          <input type="checkbox" id="gisMacet">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#f59e0b"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#fffbeb;color:#f59e0b"><i class="fa-solid fa-traffic-light"></i></span>
                         <div class="dp-info">
                           <b>TroubleSpot <span id="gisCountMacet" class="dp-pin-badge">0</span></b>
                           <small id="dpSumTroublespot">— titik · macet &amp; konflik arus</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="troublespot">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="troublespot">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik TroubleSpot di peta">
+                            <input type="checkbox" id="gisMacet">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="dp-row" data-dp-leaf="rawanlaka" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Rawan Laka di peta">
-                          <input type="checkbox" id="gisRawanLaka">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#b91c1c"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#fef2f2;color:#b91c1c"><i class="fa-solid fa-triangle-exclamation"></i></span>
                         <div class="dp-info">
                           <b>Rawan Laka <span id="gisCountRawanLaka" class="dp-pin-badge">0</span></b>
                           <small id="dpSumRawanLaka">15 ruas · skor di atas ambang</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="rawanlaka">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="rawanlaka">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik Rawan Laka di peta">
+                            <input type="checkbox" id="gisRawanLaka">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="dp-row" data-dp-leaf="rawanlanggar" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Rawan Langgar di peta">
-                          <input type="checkbox" id="gisRawanLanggar">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#f97316"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#fff7ed;color:#f97316"><i class="fa-solid fa-ban"></i></span>
                         <div class="dp-info">
                           <b>Rawan Langgar <span id="gisCountRawanLanggar" class="dp-pin-badge">0</span></b>
                           <small id="dpSumRawanLanggar">22 titik · helm &amp; kecepatan</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="rawanlanggar">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="rawanlanggar">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik Rawan Langgar di peta">
+                            <input type="checkbox" id="gisRawanLanggar">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="dp-row" data-dp-leaf="rawanlambat" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Rawan Perlambatan di peta">
-                          <input type="checkbox" id="gisRawanLambat">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#d97706"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#fffbeb;color:#d97706"><i class="fa-solid fa-hourglass-half"></i></span>
                         <div class="dp-info">
                           <b>Rawan Perlambatan <span id="gisCountRawanLambat" class="dp-pin-badge">0</span></b>
                           <small id="dpSumRawanLambat">12 ruas · &lt; 20 km/j jam sibuk</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="rawanlambat">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="rawanlambat">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik Rawan Perlambatan di peta">
+                            <input type="checkbox" id="gisRawanLambat">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="dp-row" data-dp-leaf="rawanpidana" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Rawan Tindak Pidana di peta">
-                          <input type="checkbox" id="gisRawanPidana">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#7e22ce"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#faf5ff;color:#7e22ce"><i class="fa-solid fa-user-secret"></i></span>
                         <div class="dp-info">
                           <b>Rawan Tindak Pidana <span id="gisCountRawanPidana" class="dp-pin-badge">0</span></b>
                           <small id="dpSumRawanPidana">9 lokasi · patroli ekstra malam</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="rawanpidana">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="rawanpidana">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik Rawan Tindak Pidana di peta">
+                            <input type="checkbox" id="gisRawanPidana">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="dp-row" data-dp-leaf="rawanbencana" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Rawan Bencana di peta">
-                          <input type="checkbox" id="gisRawanBencana">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#0369a1"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#f0f9ff;color:#0369a1"><i class="fa-solid fa-cloud-showers-heavy"></i></span>
                         <div class="dp-info">
                           <b>Rawan Bencana <span id="gisCountRawanBencana" class="dp-pin-badge">0</span></b>
                           <small id="dpSumRawanBencana">11 titik · genangan &amp; longsor</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="rawanbencana">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="rawanbencana">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik Rawan Bencana di peta">
+                            <input type="checkbox" id="gisRawanBencana">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
                     </div>
                   </section>
 
-                  <!-- 5. Manajemen Media -->
+                  <!-- 6. Manajemen Media -->
                   <section class="dp-group" data-dp-group="media">
                     <button type="button" class="dp-group-head" data-dp-toggle="media" aria-expanded="false">
                       <span class="dp-group-icon" style="background:#f5f3ff;color:#7c3aed"><i class="fa-solid fa-photo-film"></i></span>
                       <span class="dp-group-label"><b>Manajemen Media</b><small>Aktifitas · publikasi &amp; kabar operasional</small></span>
+                      <span class="dp-group-active hidden-section" data-dp-group-active></span>
                       <span class="dp-group-count">1</span>
                       <i class="fa-solid fa-chevron-down dp-group-chev"></i>
                     </button>
@@ -796,31 +894,10 @@
                           <b>Aktifitas</b>
                           <small id="dpSumAktifitas">3 terbit · 1 draf · 18 rb jangkauan</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="aktifitas">Detail <i class="fa-solid fa-arrow-right"></i></button>
-                      </div>
-                    </div>
-                  </section>
-
-                  <!-- 6. Objek Vital -->
-                  <section class="dp-group" data-dp-group="obv">
-                    <button type="button" class="dp-group-head" data-dp-toggle="obv" aria-expanded="false">
-                      <span class="dp-group-icon" style="background:#fff7ed;color:#ea580c"><i class="fa-solid fa-building-shield"></i></span>
-                      <span class="dp-group-label"><b>Objek Vital</b><small>Bandara, pelabuhan, kilang &amp; stasiun</small></span>
-                      <span class="dp-group-count">1</span>
-                      <i class="fa-solid fa-chevron-down dp-group-chev"></i>
-                    </button>
-                    <div class="dp-group-body">
-                      <div class="dp-row" data-dp-leaf="obv" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Objek Vital di peta">
-                          <input type="checkbox" id="gisObv">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#ea580c"></span>
-                        </label>
-                        <div class="dp-info">
-                          <b>Objek Vital <span id="gisCountObv" class="dp-pin-badge">0</span></b>
-                          <small id="dpSumObv">28 objek siaga · bandara &amp; pelabuhan</small>
+                        <div class="dp-row-actions">
+                          <span class="dp-nomap-tag">Ringkasan</span>
+                          <button type="button" class="dp-detail-btn" data-primary-detail="aktifitas">Detail <i class="fa-solid fa-arrow-right"></i></button>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="obv">Detail <i class="fa-solid fa-arrow-right"></i></button>
                       </div>
                     </div>
                   </section>
@@ -830,6 +907,7 @@
                     <button type="button" class="dp-group-head" data-dp-toggle="monitor" aria-expanded="false">
                       <span class="dp-group-icon" style="background:#f0fdfa;color:#0f766e"><i class="fa-solid fa-database"></i></span>
                       <span class="dp-group-label"><b>Monitoring Data</b><small>Kompulir Data · Dokumen Manajemen</small></span>
+                      <span class="dp-group-active hidden-section" data-dp-group-active></span>
                       <span class="dp-group-count">2</span>
                       <i class="fa-solid fa-chevron-down dp-group-chev"></i>
                     </button>
@@ -840,7 +918,10 @@
                           <b>Kompulir Data</b>
                           <small id="dpSumKompulir">8 sumber hidup · 99,2% lengkap</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="kompulir">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <span class="dp-nomap-tag">Ringkasan</span>
+                          <button type="button" class="dp-detail-btn" data-primary-detail="kompulir">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
                       </div>
                       <div class="dp-row" data-dp-leaf="dokumen" data-dp-has-map="0">
                         <span class="dp-kind-icon" style="background:#ecfeff;color:#0891b2"><i class="fa-solid fa-folder-open"></i></span>
@@ -848,7 +929,10 @@
                           <b>Dokumen Manajemen</b>
                           <small id="dpSumDokumen">UU, peraturan &amp; dokumen kerja</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="dokumen">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <span class="dp-nomap-tag">Ringkasan</span>
+                          <button type="button" class="dp-detail-btn" data-primary-detail="dokumen">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
                       </div>
                     </div>
                   </section>
@@ -858,26 +942,29 @@
                     <button type="button" class="dp-group-head" data-dp-toggle="penduduk" aria-expanded="false">
                       <span class="dp-group-icon" style="background:#eef2ff;color:#4f46e5"><i class="fa-solid fa-users"></i></span>
                       <span class="dp-group-label"><b>Data Penduduk</b><small>Basis populasi &amp; titik kab/kota</small></span>
+                      <span class="dp-group-active hidden-section" data-dp-group-active></span>
                       <span class="dp-group-count">1</span>
                       <i class="fa-solid fa-chevron-down dp-group-chev"></i>
                     </button>
                     <div class="dp-group-body">
                       <div class="dp-row" data-dp-leaf="populasi" data-dp-has-map="1">
-                        <label class="dp-check" title="Tampilkan titik Kabupaten / Kota populasi di peta">
-                          <input type="checkbox" id="gisKota">
-                          <span class="supp-box"><i class="fa-solid fa-check"></i></span>
-                          <span class="supp-dot" style="background:#4f46e5"></span>
-                        </label>
+                        <span class="dp-kind-icon" style="background:#eef2ff;color:#4f46e5"><i class="fa-solid fa-users"></i></span>
                         <div class="dp-info">
                           <b>Data Penduduk <span id="gisCountKota" class="dp-pin-badge">0</span></b>
                           <small id="dpSumPenduduk">— jiwa · sebaran kab/kota</small>
                         </div>
-                        <button type="button" class="dp-detail-btn" data-primary-detail="populasi">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                        <div class="dp-row-actions">
+                          <button type="button" class="dp-detail-btn" data-primary-detail="populasi">Detail <i class="fa-solid fa-arrow-right"></i></button>
+                          <label class="dp-check" title="Tampilkan titik Kabupaten / Kota populasi di peta">
+                            <input type="checkbox" id="gisKota">
+                            <span class="dp-switch" aria-hidden="true"></span>
+                          </label>
+                        </div>
                       </div>
                     </div>
                   </section>
 
-                  <p id="dpEmptyState" class="dp-empty hidden-section">Tidak ada data primary yang cocok dengan pencarian Anda.</p>
+                  <p id="dpEmptyState" class="dp-empty hidden-section">Tidak ada data primary yang cocok dengan filter Anda.</p>
                 </div>
               </div>
             </aside>

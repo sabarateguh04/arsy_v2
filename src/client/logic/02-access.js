@@ -46,7 +46,7 @@
       accessRoles().forEach((role) => { grants[role] = {}; });
       menuCatalog().forEach((item) => {
         accessRoles().forEach((role) => {
-          if (item.key === "mobile") {
+          if (item.key === "mobile" || item.key === "strategis") {
             grants[role][item.key] = true;
           } else if (role === "Eksekutif 1") grants[role][item.key] = (item.group !== "Data Master" && item.key !== "aktifitas") || item.key === "dokumen";
           else if (role === "Eksekutif 2") grants[role][item.key] = ["viewMap", "viewIku", "viewKeselamatan", "viewKetertiban", "viewKelancaran", "dokumen"].includes(item.key) || item.group === "Data Sekunder";
@@ -67,10 +67,11 @@
         if (role === "Admin") return;
         defaults[role] = Object.assign(defaults[role] || {}, saved[role] || {});
       });
-      // Data Gangguan list accessible by all roles (Operator adds/inputs; Exec 1/2/3 monitor scoped list)
+      // Data Gangguan & Objek Strategis accessible by all roles (Operator inputs; Exec 1/2/3 monitor scoped list)
       Object.keys(defaults).forEach((role) => {
         if (defaults[role]) {
           defaults[role].mobile = true;
+          defaults[role].strategis = true;
           if (defaults[role].viewIku === undefined) defaults[role].viewIku = true;
         }
       });
@@ -80,10 +81,11 @@
     function canOpen(key) {
       if (!session) return false;
       if (key === "profile") return true;
-      if (key === "viewSurvey" || key === "mobile") return true;
+      if (key === "viewSurvey" || key === "mobile" || key === "viewStrategic" || key === "strategis") return true;
       if (key === "viewUsers" || key === "viewMenuAdmin" || key === "viewPublicAdmin" || key === "users" || key === "mrole" || key === "mjabatan" || key === "mprovinsi" || key === "mkota") return session.role === "Admin";
       if (key === "viewKompulir") key = "kompulir";
       if (key === "viewDokumen") key = "dokumen";
+      if (key === "wisata" || key === "ibadah") key = "obv";
       if (session.role === "Admin") return true;
       return !!(menuGrants && menuGrants[session.role] && menuGrants[session.role][key]);
     }
@@ -124,10 +126,12 @@
         if (toggle.parentElement && toggle.parentElement.tagName === "LI") setShown(toggle.parentElement, visible);
       });
       document.querySelectorAll("[data-primary-detail]").forEach((btn) => {
+        if (btn.classList.contains("drawer-kpi-tile")) return;
         const key = btn.getAttribute("data-primary-detail");
         setShown(btn, canOpen(key));
       });
       setShown(document.getElementById("accountSurvey"), !!session);
+      setShown(document.getElementById("accountStrategic"), !!session);
       setShown(document.getElementById("accountUsers"), admin);
     }
 

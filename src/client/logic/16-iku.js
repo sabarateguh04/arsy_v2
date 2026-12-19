@@ -208,8 +208,8 @@
       const monthNames = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
       const scopeParts = [];
       if (month !== "all") scopeParts.push(monthNames[Number(month)] || month);
-      if (polres !== "all") scopeParts.push(polres);
-      else if (polda !== "all") scopeParts.push(polda);
+      if (polres !== "all") scopeParts.push(displayPolresName(polres));
+      else if (polda !== "all") scopeParts.push(displayPoldaName(polda));
       const periodSuffix = scopeParts.length ? (" (" + scopeParts.join(" · ") + ")") : "";
       setEl("mapIkuTargetYear", "Target IKU (KAMSEL) " + year + periodSuffix);
 
@@ -278,7 +278,7 @@
         const pct = Math.max(18, Math.min(100, Math.round((row.val / (row.max || 1)) * 100)));
         return "<div class=\"iku-rank-row\">"
           + "<span class=\"iku-rank-num\">" + (i + 1) + "</span>"
-          + "<span class=\"iku-rank-polda\">" + esc(row.polda) + "</span>"
+          + "<span class=\"iku-rank-polda\">" + esc(displayPoldaName(row.polda)) + "</span>"
           + "<span class=\"iku-rank-val\">" + esc(row.text) + "</span>"
           + "<div class=\"iku-rank-bar-track\"><div class=\"iku-rank-bar-fill\" style=\"width:" + pct + "%\"></div></div>"
           + "</div>";
@@ -535,7 +535,7 @@
       const filters = (live && live.filters) || {};
       const periodText = (filters.bulan && filters.bulan !== "all" ? ("Bulan " + filters.bulan + " ") : "")
         + (filters.tahun || "2026")
-        + (filters.polres && filters.polres !== "all" ? (" · " + filters.polres) : (filters.polda && filters.polda !== "all" ? (" · " + filters.polda) : " · Nasional"));
+        + (filters.polres && filters.polres !== "all" ? (" · " + displayPolresName(filters.polres)) : (filters.polda && filters.polda !== "all" ? (" · " + displayPoldaName(filters.polda)) : " · Nasional"));
 
       let kicker = "Informasi & Rumus IKU";
       let title = "Penjelasan Data";

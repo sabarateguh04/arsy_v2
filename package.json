@@ -7,6 +7,7 @@
   "scripts": {
     "build": "vite build",
     "db:setup": "node src/db.js",
+    "dev": "vite build && node src/server.js",
     "start": "node src/server.js"
   },
   "engines": {
