@@ -168,6 +168,9 @@
     let strategicPhotoBusyTimer = 0;
     let strategicKeepUrls = [];
     let strategicDetailActiveId = null;
+    let strategicPage = 1;
+    let strategicPageSize = 25;
+    let strategicFacilityExpanded = false;
 
     const strategicFilterState = {
       kategori: "all",
@@ -211,9 +214,14 @@
       const poldaEl = document.getElementById("strategicPolda");
       const polresEl = document.getElementById("strategicPolres");
       const officerEl = document.getElementById("strategicOfficer");
+      const scopeBadge = document.getElementById("strategicHeroScope");
       if (poldaEl) poldaEl.value = poldaName;
       if (polresEl) polresEl.value = polresName;
       if (officerEl) officerEl.value = session.name + " · " + session.id;
+      if (scopeBadge) {
+        const label = level === "kota" && polresName ? ("Polres " + polresName + " · " + poldaName) : (level === "provinsi" ? ("Polda " + poldaName) : "Nasional · 34 Polda · 500 Polres");
+        scopeBadge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> ${esc(label)}`;
+      }
     }
 
     function syncStrategicSubKategoriOptions(selectedSub, selectedJenis) {
@@ -426,6 +434,7 @@
       strategicFilterState.polres = "all";
       strategicFilterState.status = "all";
       strategicFilterState.date = "";
+      strategicPage = 1;
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       setVal("strategicFilterSearch", "");
       setVal("strategicFilterKategori", "all");
@@ -518,16 +527,39 @@
           strategicFilterState.kategori = btn.getAttribute("data-st-tab") || "all";
           strategicFilterState.subKategori = "all";
           strategicFilterState.jenis = "all";
+          strategicPage = 1;
           syncStrategicTabStyles();
           renderStrategicTable();
         });
       });
       document.getElementById("strategicFacilityStrip")?.addEventListener("click", (event) => {
+        const moreBtn = event.target.closest("[data-st-fac-more]");
+        if (moreBtn) {
+          strategicFacilityExpanded = !strategicFacilityExpanded;
+          renderStrategicTable();
+          return;
+        }
         const pill = event.target.closest("[data-st-fac]");
         if (!pill) return;
         const fac = pill.getAttribute("data-st-fac") || "all";
         strategicFilterState.jenis = (fac === "all" || strategicFilterState.jenis === fac) ? "all" : fac;
+        strategicPage = 1;
         renderStrategicTable();
+      });
+      document.getElementById("strategicPageSize")?.addEventListener("change", (event) => {
+        strategicPageSize = Math.max(10, Number(event.target.value) || 25);
+        strategicPage = 1;
+        renderStrategicTable();
+      });
+      document.getElementById("strategicPageBtns")?.addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-st-page]");
+        if (!btn) return;
+        const nextP = Number(btn.getAttribute("data-st-page"));
+        if (Number.isFinite(nextP) && nextP >= 1) {
+          strategicPage = nextP;
+          renderStrategicTable();
+          document.getElementById("strategicResult")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
       });
       const onChange = (id, key, after) => {
         const el = document.getElementById(id);
@@ -535,6 +567,7 @@
         const ev = el.tagName === "INPUT" && el.type === "search" ? "input" : "change";
         el.addEventListener(ev, () => {
           strategicFilterState[key] = el.value;
+          strategicPage = 1;
           if (typeof after === "function") after();
           renderStrategicTable();
         });
@@ -581,11 +614,24 @@
         wisata: scopedRows.filter((r) => r.kategori === "wisata").length,
         ibadah: scopedRows.filter((r) => r.kategori === "ibadah").length
       };
-      const setCount = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
-      setCount("stTabCountAll", countByCat.all);
-      setCount("stTabCountObvit", countByCat.obvit);
-      setCount("stTabCountWisata", countByCat.wisata);
-      setCount("stTabCountIbadah", countByCat.ibadah);
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+      const fmtNum = (n) => Number(n || 0).toLocaleString("id-ID");
+      const pctOf = (n) => countByCat.all ? (Math.round((n / countByCat.all) * 1000) / 10).toFixed(1).replace(".0", "") + "%" : "0%";
+      setText("stTabCountAll", fmtNum(countByCat.all));
+      setText("stTabCountObvit", fmtNum(countByCat.obvit));
+      setText("stTabCountWisata", fmtNum(countByCat.wisata));
+      setText("stTabCountIbadah", fmtNum(countByCat.ibadah));
+      setText("stTabShareAll", "100% cakupan");
+      setText("stTabShareObvit", pctOf(countByCat.obvit));
+      setText("stTabShareWisata", pctOf(countByCat.wisata));
+      setText("stTabShareIbadah", pctOf(countByCat.ibadah));
+      const setBar = (id, n) => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = (countByCat.all ? Math.round((n / countByCat.all) * 100) : 0) + "%";
+      };
+      setBar("stTabBarObvit", countByCat.obvit);
+      setBar("stTabBarWisata", countByCat.wisata);
+      setBar("stTabBarIbadah", countByCat.ibadah);
 
       const stripEl = document.getElementById("strategicFacilityStrip");
       const baseForStrip = scopedRows.filter((r) => {
@@ -607,14 +653,24 @@
         const sortedFac = [...facCounts.entries()].sort((a, b) => b[1].count - a[1].count);
         if (sortedFac.length) {
           stripEl.classList.remove("hidden");
+          const MAX_COLLAPSED = 10;
+          let visibleFac = strategicFacilityExpanded ? sortedFac : sortedFac.slice(0, MAX_COLLAPSED);
+          if (!strategicFacilityExpanded && strategicFilterState.jenis !== "all" && !visibleFac.some(([jf]) => jf === strategicFilterState.jenis)) {
+            const activeEntry = sortedFac.find(([jf]) => jf === strategicFilterState.jenis);
+            if (activeEntry) visibleFac = [...visibleFac, activeEntry];
+          }
+          const hiddenCount = Math.max(0, sortedFac.length - visibleFac.length);
           const allAct = strategicFilterState.jenis === "all";
-          stripEl.innerHTML = `<span class="mr-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Satuan Fasilitas:</span>`
-            + `<button type="button" data-st-fac="all" class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${allAct ? "border-brand-blue bg-brand-blue text-white" : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"}">Semua (${baseForStrip.length})</button>`
-            + sortedFac.map(([jf, info]) => {
+          stripEl.innerHTML = `<span class="mr-1 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-tags text-[9px]"></i> Fasilitas:</span>`
+            + `<button type="button" data-st-fac="all" class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${allAct ? "border-[#0b1f4a] bg-[#0b1f4a] text-white shadow-xs" : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"}">Semua <span class="tabular-nums opacity-80">${fmtNum(baseForStrip.length)}</span></button>`
+            + visibleFac.map(([jf, info]) => {
               const fm = strategicFacilityMeta(jf, info.kategori);
               const on = strategicFilterState.jenis === jf;
-              return `<button type="button" data-st-fac="${esc(jf)}" class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${on ? "border-brand-blue bg-[#eef4ff] text-brand-blue ring-1 ring-brand-blue/30" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"}"><i class="fa-solid ${fm.icon} text-[10px]" style="color:${(STRATEGIC_META[info.kategori] || STRATEGIC_META.obvit).color}"></i>${esc(jf)} <span class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-slate-600">${info.count}</span></button>`;
-            }).join("");
+              return `<button type="button" data-st-fac="${esc(jf)}" class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${on ? "border-brand-blue bg-[#eef4ff] text-brand-blue ring-1 ring-brand-blue/30" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"}"><i class="fa-solid ${fm.icon} text-[10px]" style="color:${(STRATEGIC_META[info.kategori] || STRATEGIC_META.obvit).color}"></i>${esc(jf)} <span class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-slate-600">${fmtNum(info.count)}</span></button>`;
+            }).join("")
+            + (sortedFac.length > MAX_COLLAPSED
+              ? `<button type="button" data-st-fac-more="1" class="inline-flex items-center gap-1 rounded-full border border-dashed border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:border-brand-blue hover:text-brand-blue">${strategicFacilityExpanded ? `<i class="fa-solid fa-chevron-up text-[9px]"></i> Ringkas` : `<i class="fa-solid fa-plus text-[9px]"></i> ${hiddenCount} lainnya`}</button>`
+              : "");
         } else {
           stripEl.classList.add("hidden");
           stripEl.innerHTML = "";
@@ -623,21 +679,16 @@
 
       const rows = scopedRows.filter(strategicMatchesFilter);
       const mode = surveyRoleMode();
-      const cols = mode === "exec1"
-        ? ["polda", "polres", "kategori", "nama", "lokasi", "kapasitas", "status", "petugas", "action"]
-        : mode === "exec2"
-          ? ["polres", "kategori", "nama", "lokasi", "kapasitas", "status", "petugas", "action"]
-          : ["kategori", "nama", "lokasi", "kapasitas", "status", "petugas", "action"];
+      const cols = (mode === "exec1" || mode === "exec2")
+        ? ["wilayah", "objek", "lokasi", "status_kapasitas", "petugas", "action"]
+        : ["objek", "lokasi", "status_kapasitas", "petugas", "action"];
       const colLabels = {
-        polda: "Polda",
-        polres: "Polres",
-        kategori: "Kategori",
-        nama: "Objek & Fasilitas",
-        lokasi: "Lokasi / Jalan",
-        kapasitas: "Kapasitas & Jam",
-        status: "Status Pantau",
-        petugas: "Petugas / Log",
-        action: "Action"
+        wilayah: "Wilayah",
+        objek: "Objek & Kategori",
+        lokasi: "Lokasi & Koordinat",
+        status_kapasitas: "Status & Kapasitas",
+        petugas: "Pendataan / Log",
+        action: "Aksi"
       };
 
       const isOperator = isOperatorRole(session);
@@ -652,30 +703,39 @@
       const body = document.getElementById("strategicRows");
       const count = document.getElementById("strategicCount");
       const tally = document.getElementById("strategicTally");
+      const pagBar = document.getElementById("strategicPaginationBar");
+      const pagInfo = document.getElementById("strategicPageInfo");
+      const pagBtns = document.getElementById("strategicPageBtns");
       if (!body) return;
 
       if (addBtn) addBtn.classList.toggle("hidden", !isOperator);
       if (addEmpty) addEmpty.classList.toggle("hidden", !isOperator || strategicHasActiveFilter());
 
       if (head) {
-        head.innerHTML = `<tr class="border-b border-slate-100 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">${cols.map((col) => `<th class="px-4 py-3 font-semibold${col === "action" ? " text-right" : ""}">${esc(colLabels[col] || col)}</th>`).join("")}</tr>`;
+        head.innerHTML = `<tr class="border-b border-slate-200/80 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">${cols.map((col, idx) => `<th class="py-3 px-3 font-bold${idx === 0 ? " pl-4 sm:pl-5" : ""}${col === "action" ? " pr-4 sm:pr-5 text-right" : ""}">${esc(colLabels[col] || col)}</th>`).join("")}</tr>`;
       }
 
       const total = rows.length;
       const filtered = strategicHasActiveFilter();
       const scoped = session && roleLevel(session) !== "nasional";
+      const totalPages = Math.max(1, Math.ceil(total / strategicPageSize));
+      if (strategicPage > totalPages) strategicPage = totalPages;
+      if (strategicPage < 1) strategicPage = 1;
+      const startIdx = total ? (strategicPage - 1) * strategicPageSize : 0;
+      const pageRows = rows.slice(startIdx, startIdx + strategicPageSize);
+
       count.textContent = total
         ? (filtered
-          ? total + " dari " + scopedRows.length + " objek sesuai filter"
-          : total + " objek strategis" + (scoped ? " pada cakupan akun ini" : ""))
+          ? `${fmtNum(total)} dari ${fmtNum(scopedRows.length)} objek sesuai filter`
+          : `${fmtNum(total)} objek strategis` + (scoped ? " pada cakupan akun ini" : " seluruh Indonesia"))
         : (filtered
           ? "Tidak ada objek yang cocok dengan filter."
           : "Belum ada objek strategis pada cakupan wilayah ini.");
       tally.innerHTML = total
         ? [
-            `<span class="rounded-full bg-amber-100 px-2.5 py-1 text-amber-800">Obvit ${rows.filter((r) => r.kategori === "obvit").length}</span>`,
-            `<span class="rounded-full bg-sky-100 px-2.5 py-1 text-sky-800">Wisata ${rows.filter((r) => r.kategori === "wisata").length}</span>`,
-            `<span class="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800">Ibadah ${rows.filter((r) => r.kategori === "ibadah").length}</span>`
+            `<span class="rounded-full bg-amber-100 px-2.5 py-1 text-amber-800">Obvit ${fmtNum(rows.filter((r) => r.kategori === "obvit").length)}</span>`,
+            `<span class="rounded-full bg-sky-100 px-2.5 py-1 text-sky-800">Wisata ${fmtNum(rows.filter((r) => r.kategori === "wisata").length)}</span>`,
+            `<span class="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800">Ibadah ${fmtNum(rows.filter((r) => r.kategori === "ibadah").length)}</span>`
           ].join("")
         : "";
 
@@ -688,54 +748,91 @@
 
       empty.classList.toggle("hidden", total > 0);
       wrap.classList.toggle("hidden", total === 0);
+      if (pagBar) pagBar.classList.toggle("hidden", total === 0);
 
-      body.innerHTML = rows.map((row) => {
+      body.innerHTML = pageRows.map((row) => {
         const meta = STRATEGIC_META[row.kategori] || STRATEGIC_META.obvit;
         const subKat = strategicInferSubKategori(row.kategori, row.subKategori, row.jenisFasilitas);
         const fMeta = strategicFacilityMeta(row.jenisFasilitas, row.kategori);
         const stStyle = STRATEGIC_STATUS_STYLE[row.statusPantau] || "bg-slate-100 text-slate-700";
+        const dotColor = row.statusPantau === "Siaga Pengamanan" ? "bg-amber-500" : (row.statusPantau === "Prioritas Pengaturan" ? "bg-orange-500" : "bg-emerald-500");
+        const iconTileBg = row.kategori === "ibadah" ? "bg-emerald-50 ring-emerald-200/70" : (row.kategori === "wisata" ? "bg-sky-50 ring-sky-200/70" : "bg-amber-50 ring-amber-200/70");
         const capParts = [];
         if (row.kapasitasOrang != null) capParts.push(Number(row.kapasitasOrang).toLocaleString("id-ID") + " org");
         if (row.kapasitasParkir != null) capParts.push(Number(row.kapasitasParkir).toLocaleString("id-ID") + " parkir");
         const cellHtml = {
-          polda: `<td class="whitespace-nowrap px-4 py-3 font-medium text-[#0b1f4a]">${esc(surveyRowPoldaName(row))}</td>`,
-          polres: `<td class="whitespace-nowrap px-4 py-3 font-medium text-[#0b1f4a]">${esc(surveyRowPolresName(row))}</td>`,
-          kategori: `<td class="whitespace-nowrap px-4 py-3">
-            <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${meta.badgeClass}"><i class="fa-solid ${meta.icon} text-[10px]"></i> ${esc(meta.short)}</span>
-            <p class="mt-1 text-[11px] font-medium text-slate-500">${esc(subKat)}</p>
+          wilayah: `<td class="px-3 py-3 pl-4 sm:pl-5 align-top">
+            <p class="font-semibold leading-snug text-[#0b1f4a]">${esc(surveyRowPolresName(row))}</p>
+            ${mode === "exec1" ? `<p class="mt-0.5 text-[11px] font-medium leading-tight text-slate-500">${esc(surveyRowPoldaName(row))}</p>` : ""}
           </td>`,
-          nama: `<td class="px-4 py-3">
-            <p class="font-semibold text-[#0b1f4a]">${esc(row.namaObjek || "—")}</p>
-            <span class="mt-1 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700"><i class="fa-solid ${fMeta.icon} text-[10px]" style="color:${meta.color}"></i> ${esc(row.jenisFasilitas || "—")}</span>
+          objek: `<td class="px-3 py-3 align-top${cols[0] === "objek" ? " pl-4 sm:pl-5" : ""}">
+            <div class="flex items-start gap-3">
+              <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl ring-1 ${iconTileBg}">
+                <i class="fa-solid ${fMeta.icon} text-sm" style="color:${meta.color}"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="line-clamp-2 max-w-[18rem] font-bold leading-snug text-[#0b1f4a]">${esc(row.namaObjek || "—")}</p>
+                <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${meta.badgeClass}">${esc(meta.short)}</span>
+                  <span class="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-700">${esc(row.jenisFasilitas || "—")}</span>
+                  <span class="text-[11px] text-slate-500">${esc(subKat)}</span>
+                </div>
+              </div>
+            </div>
           </td>`,
-          lokasi: `<td class="px-4 py-3">
-            <p class="max-w-[14rem] font-medium text-[#0b1f4a]">${esc(row.road || "—")}</p>
-            ${row.coord ? `<p class="text-[11px] text-slate-400 tabular-nums">${esc(row.coord)}</p>` : ""}
+          lokasi: `<td class="px-3 py-3 align-top">
+            <p class="line-clamp-2 max-w-[15rem] font-medium leading-snug text-slate-700">${esc(row.road || "—")}</p>
+            ${row.coord ? `<p class="mt-1 inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10.5px] text-slate-600 tabular-nums"><i class="fa-solid fa-location-dot text-[9px] text-slate-400"></i> ${esc(row.coord)}</p>` : ""}
           </td>`,
-          kapasitas: `<td class="px-4 py-3">
-            <p class="text-xs font-semibold text-[#0b1f4a]">${esc(capParts.join(" · ") || "—")}</p>
-            ${row.jamOperasional ? `<p class="text-xs text-slate-500">${esc(row.jamOperasional)}</p>` : ""}
+          status_kapasitas: `<td class="px-3 py-3 align-top">
+            <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${stStyle}">
+              <span class="h-1.5 w-1.5 rounded-full ${dotColor}"></span>
+              ${esc(row.statusPantau || "Aktif Normal")}
+            </span>
+            <p class="mt-1 text-[11.5px] font-semibold leading-tight text-[#0b1f4a]">${esc(capParts.join(" · ") || "—")}</p>
+            ${row.jamOperasional ? `<p class="mt-0.5 text-[11px] text-slate-500"><i class="fa-regular fa-clock mr-1 text-[9.5px] text-slate-400"></i>${esc(row.jamOperasional)}</p>` : ""}
           </td>`,
-          status: `<td class="whitespace-nowrap px-4 py-3">
-            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${stStyle}">${esc(row.statusPantau || "Aktif Normal")}</span>
-          </td>`,
-          petugas: `<td class="px-4 py-3">
-            <p class="font-medium text-[#0b1f4a]">${esc(row.officer || "—")}</p>
-            <p class="text-xs text-slate-500">${esc(surveyKegiatanShort(row.tanggalData) || surveyWhen(row.at).day)}</p>
-            ${row.updatedByName ? `<p class="mt-0.5 text-[11px] font-medium text-amber-700"><i class="fa-solid fa-pen-nib mr-1 text-[9px]"></i>Update: ${esc(row.updatedByName)}</p>` : ""}
+          petugas: `<td class="px-3 py-3 align-top">
+            <p class="font-medium leading-snug text-[#0b1f4a]">${esc(row.officer || "—")}</p>
+            <p class="mt-0.5 text-[11px] text-slate-500">${esc(surveyKegiatanShort(row.tanggalData) || surveyWhen(row.at).day)}</p>
+            ${row.updatedByName ? `<p class="mt-0.5 text-[10.5px] font-medium leading-tight text-amber-700"><i class="fa-solid fa-pen-nib mr-1 text-[9px]"></i>Update: ${esc(row.updatedByName)}</p>` : ""}
           </td>`,
           action: (() => {
             const canEditRow = typeof canEditSurveyRow === "function" ? canEditSurveyRow(row) : canEdit;
             const canDeleteRow = Boolean(session && (session.role === "Admin" || (isOperator && (!row.userId || row.userId === session.id))));
-            return `<td class="whitespace-nowrap px-4 py-3 text-right">
-            <button type="button" data-st-open="${row.id}" class="inline-flex items-center gap-1 rounded-lg bg-[#eef4ff] px-2.5 py-1 text-xs font-semibold text-brand-blue transition hover:bg-[#dce8ff]"><i class="fa-regular fa-file-lines text-[11px]"></i> Detail</button>
-            ${canEditRow ? `<button type="button" data-st-edit="${row.id}" class="ml-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">Ubah</button>` : ""}
-            ${canDeleteRow ? `<button type="button" data-st-del="${row.id}" class="ml-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 transition hover:bg-red-50 hover:text-red-600">Hapus</button>` : ""}
+            return `<td class="whitespace-nowrap px-3 py-3 pr-4 sm:pr-5 text-right align-top">
+            <button type="button" data-st-open="${row.id}" class="inline-flex items-center gap-1.5 rounded-xl bg-[#eef4ff] px-3 py-1.5 text-xs font-semibold text-brand-blue transition hover:bg-[#dce8ff]"><i class="fa-regular fa-file-lines text-[11px]"></i> Detail</button>
+            ${canEditRow ? `<button type="button" data-st-edit="${row.id}" class="ml-1 rounded-xl bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-100">Ubah</button>` : ""}
+            ${canDeleteRow ? `<button type="button" data-st-del="${row.id}" class="ml-1 rounded-xl px-2 py-1.5 text-xs font-semibold text-slate-400 transition hover:bg-red-50 hover:text-red-600">Hapus</button>` : ""}
           </td>`;
           })()
         };
-        return `<tr class="border-b border-[#eef3f8] align-top hover:bg-slate-50/80">${cols.map((c) => cellHtml[c]).join("")}</tr>`;
+        return `<tr class="border-b border-slate-100 align-top transition-colors hover:bg-[#f6f9ff]">${cols.map((c) => cellHtml[c]).join("")}</tr>`;
       }).join("");
+
+      if (pagInfo && total > 0) {
+        const endIdx = Math.min(total, startIdx + pageRows.length);
+        pagInfo.textContent = `Menampilkan ${fmtNum(startIdx + 1)}–${fmtNum(endIdx)} dari ${fmtNum(total)} objek (Halaman ${fmtNum(strategicPage)} / ${fmtNum(totalPages)})`;
+      }
+      if (pagBtns && total > 0) {
+        const pages = [];
+        const addP = (p) => { if (!pages.includes(p)) pages.push(p); };
+        addP(1);
+        for (let p = Math.max(1, strategicPage - 1); p <= Math.min(totalPages, strategicPage + 1); p++) addP(p);
+        addP(totalPages);
+        pages.sort((a, b) => a - b);
+        const btnCls = "grid h-8 min-w-[2rem] place-items-center rounded-lg border px-2 text-xs font-semibold transition";
+        let html = `<button type="button" data-st-page="${Math.max(1, strategicPage - 1)}" ${strategicPage <= 1 ? "disabled" : ""} class="${btnCls} ${strategicPage <= 1 ? "border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100"}"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>`;
+        let prev = 0;
+        for (const p of pages) {
+          if (prev && p - prev > 1) html += `<span class="px-1 text-xs text-slate-400">…</span>`;
+          const act = p === strategicPage;
+          html += `<button type="button" data-st-page="${p}" class="${btnCls} ${act ? "border-[#0b1f4a] bg-[#0b1f4a] text-white shadow-xs" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"}">${fmtNum(p)}</button>`;
+          prev = p;
+        }
+        html += `<button type="button" data-st-page="${Math.min(totalPages, strategicPage + 1)}" ${strategicPage >= totalPages ? "disabled" : ""} class="${btnCls} ${strategicPage >= totalPages ? "border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100"}"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`;
+        pagBtns.innerHTML = html;
+      }
     }
 
     function paintStrategic() {

@@ -1,122 +1,232 @@
-<section id="viewSurvey" data-view class="absolute inset-0 hidden-section overflow-auto bg-slate-100 p-4 pb-28 md:p-6">
-          <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p class="text-sm font-semibold text-brand-orange">Data Lapangan</p>
-              <h2 class="text-2xl font-semibold text-slate-900">Data Gangguan</h2>
-              <p class="mt-1 max-w-2xl text-sm text-slate-500">Laporan PG, AG, dan GN dari petugas di lapangan. Data mengikuti akun yang sedang masuk.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" data-back-map class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-                <i class="fa-solid fa-house"></i> Kembali ke Beranda
-              </button>
-              <button type="button" id="surveyAddBtn" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-orange px-4 py-2.5 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg">
-                <i class="fa-solid fa-plus"></i> Tambah laporan
-              </button>
-            </div>
-          </div>
-          <p id="surveyDone" class="mb-4 hidden rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Laporan masuk ke tabel.</p>
-          <section id="surveyResult" class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5">
-              <div>
-                <h3 class="text-sm font-semibold text-slate-900">Hasil laporan</h3>
-                <p id="surveyCount" class="mt-0.5 text-xs text-slate-500">Belum ada laporan di sesi ini.</p>
-              </div>
-              <div id="surveyTally" class="flex gap-1.5 text-[11px] font-semibold"></div>
-            </div>
-            <div id="surveyFilterBar" class="border-b border-slate-100 bg-slate-50/80 px-4 py-3.5 sm:px-5">
-              <div class="flex flex-wrap items-end gap-2.5">
-                <label class="min-w-[14rem] flex-1">
-                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cari</span>
-                  <div class="relative mt-1">
-                    <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                    <input id="surveyFilterSearch" type="search" placeholder="Cari lokasi, petugas, penyebab..." class="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
+<section id="viewSurvey" data-view class="absolute inset-0 hidden-section overflow-y-auto overflow-x-hidden bg-[#f4f7fb] p-3 pb-28 sm:p-5 md:p-6">
+          <div class="mx-auto max-w-[1600px] space-y-4">
+            <!-- Executive Command Banner -->
+            <div class="relative overflow-hidden rounded-2xl border border-[#19366d]/30 bg-[linear-gradient(112deg,#071433_0%,#0d275c_58%,#16408f_100%)] px-5 py-5 text-white shadow-[0_12px_32px_rgba(7,20,51,0.16)] sm:px-6">
+              <div class="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-[#38bdf8]/15 blur-3xl"></div>
+              <div class="pointer-events-none absolute bottom-0 right-24 h-32 w-32 rounded-full bg-[#f97316]/15 blur-3xl"></div>
+              <div class="relative flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-[#f97316]/20 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[#fdba74] ring-1 ring-[#f97316]/35">
+                      <i class="fa-solid fa-triangle-exclamation text-[9px]"></i> Data Lapangan
+                    </span>
+                    <span id="surveyHeroScope" class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-100 ring-1 ring-white/15">
+                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Nasional
+                    </span>
                   </div>
-                </label>
-                <label id="surveyFilterPoldaWrap" class="hidden min-w-[10.5rem] flex-1 sm:max-w-[14rem]">
-                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Polda</span>
-                  <select id="surveyFilterPolda" class="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
-                    <option value="all">Semua Polda</option>
-                  </select>
-                </label>
-                <label id="surveyFilterPolresWrap" class="hidden min-w-[10.5rem] flex-1 sm:max-w-[14rem]">
-                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Polres</span>
-                  <select id="surveyFilterPolres" class="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
-                    <option value="all">Semua Polres</option>
-                  </select>
-                </label>
-                <label class="w-full sm:w-44 shrink-0">
-                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Tanggal</span>
-                  <input id="surveyFilterDate" type="date" class="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
-                </label>
-                <button type="button" id="surveyFilterReset" class="inline-flex h-9 w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 shadow-xs transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900">
-                  <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset Filter
+                  <h2 class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-[26px]">Data Gangguan &amp; Kerawanan</h2>
+                  <p class="mt-1 max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-[13px]">Pemantauan terpadu laporan <strong class="font-semibold text-white">PG (Potensi)</strong>, <strong class="font-semibold text-white">AG (Ambang)</strong>, dan <strong class="font-semibold text-white">GN (Gangguan Nyata)</strong> meliputi Black Spot, Trouble Spot, dan titik rawan di seluruh wilayah hukum.</p>
+                </div>
+                <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+                  <button type="button" data-back-map class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 sm:text-sm">
+                    <i class="fa-solid fa-house text-xs"></i> Kembali ke Beranda
+                  </button>
+                  <button type="button" id="surveyAddBtn" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#f97316] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(249,115,22,0.35)] transition hover:-translate-y-0.5 hover:bg-[#ea580c] sm:text-sm">
+                    <i class="fa-solid fa-plus text-xs"></i> Tambah Laporan
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p id="surveyDone" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-xs">Laporan masuk ke tabel.</p>
+
+            <!-- 4 KPI Level Cards -->
+            <div id="surveyLevelTabs" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <button type="button" data-sv-tab="all" class="is-on group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#dbe5f1] border-t-[3px] border-t-[#0b1f4a] bg-white p-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eef3ff] text-[#0b1f4a]"><i class="fa-solid fa-shield-halved"></i></span>
+                    <div>
+                      <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Semua Tingkat</p>
+                      <p class="mt-0.5 text-sm font-bold text-[#0b1f4a]">Total Laporan</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <strong id="svTabCountAll" class="block text-2xl font-extrabold leading-none tabular-nums text-[#0b1f4a]">0</strong>
+                    <span id="svTabShareAll" class="mt-1 inline-block text-[11px] font-semibold text-slate-400">100%</span>
+                  </div>
+                </div>
+                <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div class="h-full w-full rounded-full bg-[#0b1f4a]"></div>
+                </div>
+              </button>
+
+              <button type="button" data-sv-tab="PG" class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#dbe5f1] border-t-[3px] border-t-sky-500 bg-white p-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-600"><i class="fa-solid fa-eye"></i></span>
+                    <div>
+                      <p class="text-[10.5px] font-bold uppercase tracking-wider text-sky-600/80">Tingkat PG</p>
+                      <p class="mt-0.5 text-sm font-bold text-[#0b1f4a]">Potensi Gangguan</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <strong id="svTabCountPG" class="block text-2xl font-extrabold leading-none tabular-nums text-sky-600">0</strong>
+                    <span id="svTabSharePG" class="mt-1 inline-block text-[11px] font-semibold text-slate-400">0%</span>
+                  </div>
+                </div>
+                <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div id="svTabBarPG" class="h-full rounded-full bg-sky-500 transition-all duration-300" style="width:0%"></div>
+                </div>
+              </button>
+
+              <button type="button" data-sv-tab="AG" class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#dbe5f1] border-t-[3px] border-t-amber-500 bg-white p-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    <div>
+                      <p class="text-[10.5px] font-bold uppercase tracking-wider text-amber-600/80">Tingkat AG</p>
+                      <p class="mt-0.5 text-sm font-bold text-[#0b1f4a]">Ambang Gangguan</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <strong id="svTabCountAG" class="block text-2xl font-extrabold leading-none tabular-nums text-amber-600">0</strong>
+                    <span id="svTabShareAG" class="mt-1 inline-block text-[11px] font-semibold text-slate-400">0%</span>
+                  </div>
+                </div>
+                <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div id="svTabBarAG" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width:0%"></div>
+                </div>
+              </button>
+
+              <button type="button" data-sv-tab="GN" class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#dbe5f1] border-t-[3px] border-t-rose-500 bg-white p-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-50 text-rose-600"><i class="fa-solid fa-burst"></i></span>
+                    <div>
+                      <p class="text-[10.5px] font-bold uppercase tracking-wider text-rose-600/80">Tingkat GN</p>
+                      <p class="mt-0.5 text-sm font-bold text-[#0b1f4a]">Gangguan Nyata</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <strong id="svTabCountGN" class="block text-2xl font-extrabold leading-none tabular-nums text-rose-600">0</strong>
+                    <span id="svTabShareGN" class="mt-1 inline-block text-[11px] font-semibold text-slate-400">0%</span>
+                  </div>
+                </div>
+                <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div id="svTabBarGN" class="h-full rounded-full bg-rose-500 transition-all duration-300" style="width:0%"></div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Compact Status Kerawanan Chips -->
+            <div id="surveyStatusStrip" class="hidden w-full max-w-full flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#dbe5f1] bg-white px-4 py-3 shadow-xs"></div>
+
+            <!-- Main Data Card -->
+            <section id="surveyResult" class="w-full max-w-full overflow-hidden rounded-2xl border border-[#dbe5f1] bg-white shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
+                <div>
+                  <h3 class="text-base font-bold text-[#0b1f4a]">Hasil Laporan Data Gangguan</h3>
+                  <p id="surveyCount" class="mt-0.5 text-xs text-slate-500">Belum ada laporan di sesi ini.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div id="surveyTally" class="flex flex-wrap gap-1.5 text-[11px] font-semibold"></div>
+                  <label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+                    <span>Tampil</span>
+                    <select id="surveyPageSize" class="bg-transparent font-bold text-[#0b1f4a] outline-none">
+                      <option value="25" selected>25</option>
+                      <option value="50">50</option>
+                      <option value="100">100</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <div id="surveyFilterBar" class="min-w-0 max-w-full border-b border-slate-100 bg-slate-50/70 px-4 py-3.5 sm:px-5">
+                <div class="flex flex-wrap items-end gap-2.5">
+                  <label class="min-w-0 w-full flex-1 sm:min-w-[14rem]">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Cari Lokasi / Petugas</span>
+                    <div class="relative mt-1">
+                      <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                      <input id="surveyFilterSearch" type="search" placeholder="Cari lokasi, petugas, penyebab..." class="h-9 w-full min-w-0 rounded-xl border border-slate-200 bg-white pl-8 pr-3 text-xs text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
+                    </div>
+                  </label>
+                  <label id="surveyFilterPoldaWrap" class="hidden min-w-0 w-full sm:w-auto sm:min-w-[10rem] sm:flex-1 sm:max-w-[13.5rem]">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Polda</span>
+                    <select id="surveyFilterPolda" class="mt-1 h-9 w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
+                      <option value="all">Semua Polda</option>
+                    </select>
+                  </label>
+                  <label id="surveyFilterPolresWrap" class="hidden min-w-0 w-full sm:w-auto sm:min-w-[10rem] sm:flex-1 sm:max-w-[13.5rem]">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Polres</span>
+                    <select id="surveyFilterPolres" class="mt-1 h-9 w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
+                      <option value="all">Semua Polres</option>
+                    </select>
+                  </label>
+                  <label class="w-full sm:w-40 shrink-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Tanggal Giat</span>
+                    <input id="surveyFilterDate" type="date" class="mt-1 h-9 w-full rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
+                  </label>
+                  <button type="button" id="surveyFilterReset" class="inline-flex h-9 w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 shadow-xs transition hover:border-slate-300 hover:bg-slate-100 hover:text-[#0b1f4a]">
+                    <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset
+                  </button>
+                </div>
+                <div class="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                  <label class="min-w-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Jenis Giat</span>
+                    <select id="surveyFilterGiat" class="mt-1 h-9 w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
+                      <option value="all">Semua Jenis Giat</option>
+                    </select>
+                  </label>
+                  <label class="min-w-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Status Gangguan</span>
+                    <select id="surveyFilterStatus" class="mt-1 h-9 w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
+                      <option value="all">Semua Status</option>
+                      <option>Rawan Laka</option>
+                      <option>Rawan Perlambatan</option>
+                      <option>Rawan Langgar</option>
+                      <option>Rawan Tindak Pidana</option>
+                      <option>Rawan Bencana</option>
+                      <option>Black Spot</option>
+                      <option>Trouble Spot</option>
+                    </select>
+                  </label>
+                  <label class="min-w-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Faktor Gangguan</span>
+                    <select id="surveyFilterFaktor" class="mt-1 h-9 w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
+                      <option value="all">Semua Faktor</option>
+                    </select>
+                  </label>
+                  <label class="min-w-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Penyebab Gangguan</span>
+                    <select id="surveyFilterPenyebab" class="mt-1 h-9 w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
+                      <option value="all">Semua Penyebab</option>
+                    </select>
+                  </label>
+                  <label class="min-w-0">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Tingkat Gangguan</span>
+                    <select id="surveyFilterTingkat" class="mt-1 h-9 w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
+                      <option value="all">Semua Tingkat</option>
+                      <option value="PG">PG · Potensi Gangguan</option>
+                      <option value="AG">AG · Ambang Gangguan</option>
+                      <option value="GN">GN · Gangguan Nyata</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <div id="surveyEmpty" class="px-5 py-16 text-center">
+                <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-400">
+                  <i class="fa-solid fa-folder-open text-lg"></i>
+                </span>
+                <p id="surveyEmptyTitle" class="text-sm font-bold text-[#0b1f4a]">Belum ada laporan</p>
+                <p id="surveyEmptyDesc" class="mx-auto mt-1 max-w-md text-xs text-slate-500">Tambah laporan baru untuk mengisi form.</p>
+                <button type="button" id="surveyAddEmpty" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-orange px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-600">
+                  <i class="fa-solid fa-plus"></i> Tambah laporan
                 </button>
               </div>
-              <div class="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                <label class="min-w-0">
-                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Jenis Giat</span>
-                  <select id="surveyFilterGiat" class="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
-                    <option value="all">Semua Jenis Giat</option>
-                  </select>
-                </label>
-                <label class="min-w-0">
-                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Status Gangguan</span>
-                  <select id="surveyFilterStatus" class="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
-                    <option value="all">Semua Status</option>
-                    <option>Rawan Laka</option>
-                    <option>Rawan Perlambatan</option>
-                    <option>Rawan Langgar</option>
-                    <option>Rawan Tindak Pidana</option>
-                    <option>Rawan Bencana</option>
-                    <option>Black Spot</option>
-                    <option>Trouble Spot</option>
-                  </select>
-                </label>
-                <label class="min-w-0">
-                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Faktor Gangguan</span>
-                  <select id="surveyFilterFaktor" class="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
-                    <option value="all">Semua Faktor</option>
-                  </select>
-                </label>
-                <label class="min-w-0">
-                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Penyebab Gangguan</span>
-                  <select id="surveyFilterPenyebab" class="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
-                    <option value="all">Semua Penyebab</option>
-                  </select>
-                </label>
-                <label class="min-w-0">
-                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Tingkat Gangguan</span>
-                  <select id="surveyFilterTingkat" class="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 shadow-xs outline-none transition focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/15">
-                    <option value="all">Semua Tingkat</option>
-                    <option value="PG">PG · Potensi Gangguan</option>
-                    <option value="AG">AG · Ambang Gangguan</option>
-                    <option value="GN">GN · Gangguan Nyata</option>
-                  </select>
-                </label>
+
+              <div id="surveyTableWrap" class="hidden w-full max-w-full overflow-x-auto arsy-table-wrap">
+                <table class="w-full border-collapse text-left text-[13px] arsy-data-table arsy-survey-table">
+                  <thead id="surveyTableHead"></thead>
+                  <tbody id="surveyRows"></tbody>
+                </table>
               </div>
-            </div>
-            <div id="surveyEmpty" class="px-5 py-14 text-center">
-              <p id="surveyEmptyTitle" class="text-sm font-semibold text-slate-900">Belum ada laporan</p>
-              <p id="surveyEmptyDesc" class="mt-1 text-xs text-slate-500">Tambah laporan baru untuk mengisi form.</p>
-              <button type="button" id="surveyAddEmpty" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-orange px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-600">
-                <i class="fa-solid fa-plus"></i> Tambah laporan
-              </button>
-            </div>
-            <div id="surveyTableWrap" class="hidden overflow-x-auto">
-              <table class="w-full min-w-[56rem] text-left text-sm">
-                <thead id="surveyTableHead">
-                  <tr class="border-b border-slate-100 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    <th class="px-4 py-3 font-semibold">Tanggal</th>
-                    <th class="px-4 py-3 font-semibold">Petugas</th>
-                    <th class="px-4 py-3 font-semibold">Lokasi</th>
-                    <th class="px-4 py-3 font-semibold">Penyebab</th>
-                    <th class="px-4 py-3 font-semibold">Status</th>
-                    <th class="px-4 py-3 font-semibold">Tingkat</th>
-                    <th class="px-4 py-3 text-right font-semibold">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="surveyRows"></tbody>
-              </table>
-            </div>
-          </section>
+
+              <div id="surveyPaginationBar" class="hidden flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-4 py-3 sm:px-5">
+                <p id="surveyPageInfo" class="text-xs font-medium text-slate-500"></p>
+                <div id="surveyPageBtns" class="flex flex-wrap items-center gap-1"></div>
+              </div>
+            </section>
+          </div>
         </section>
