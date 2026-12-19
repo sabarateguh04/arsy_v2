@@ -6759,7 +6759,10 @@
             }
           }
           const statusOn = kind !== "jpl" || !item.gisStatus || gisStatusOn[item.gisStatus] !== false;
-          const show = !!(map && allowed && layerOn && statusOn && mapTheme !== "tactical");
+          const opRowOk = !(typeof isPolresSplitActive === "function" && isPolresSplitActive()
+            && item.gisPoint && item.gisPoint.opRow && typeof polresSplitAllowsTingkat === "function")
+            || polresSplitAllowsTingkat(item.gisPoint.opRow.tingkat === "GN" ? "GN" : item.gisPoint.opRow.tingkat === "AG" ? "AG" : "PG");
+          const show = !!(map && allowed && layerOn && statusOn && opRowOk && mapTheme !== "tactical");
           item.visible = show;
           if (show) {
             activeGisEntries.push({
@@ -10400,16 +10403,6 @@
         const name = btn.getAttribute("data-rank-polres");
         btn.addEventListener("mouseenter", () => {
           hoveredMapPolres = nfKinerja.polda + "::" + name;
-          styleMapBorders();
-          syncRankHover();
-        });
-        btn.addEventListener("mouseleave", () => {
-          hoveredMapPolres = "";
-          styleMapBorders();
-          syncRankHover();
-        });
-        btn.addEventListener("click", () => {
-          const polSel = document.getElementById("mapPolres");
           if (!polSel || polSel.disabled) return;
           if (![...polSel.options].some((option) => option.value === name)) return;
           polSel.value = name;
@@ -11218,12 +11211,11 @@
     ];
 
     const POLRES_SPLIT_CATS = [
-      { key: "gangguan", label: "Data Gangguan", badge: "Gangguan", color: "#f97316", icon: "fa-triangle-exclamation", kinds: ["operator"] },
+      { key: "gangguan", label: "Data Gangguan", badge: "Gangguan", color: "#f97316", icon: "fa-triangle-exclamation", kinds: ["operator", ...POLRES_SPLIT_ALL_RAWAN_KEYS] },
       { key: "obvit", label: "Objek Vital", badge: "Objek Vital", color: "#3b82f6", icon: "fa-shield-halved", kinds: ["obv"] },
       { key: "wisata", label: "Tempat Wisata", badge: "Wisata", color: "#0ea5e9", icon: "fa-umbrella-beach", kinds: ["wisata"] },
       { key: "ibadah", label: "Tempat Ibadah", badge: "Ibadah", color: "#10b981", icon: "fa-mosque", kinds: ["ibadah"] },
-      { key: "laka", label: "Kecelakaan", badge: "Laka", color: "#ef4444", icon: "fa-car-burst", kinds: ["laka"] },
-      { key: "rawan", label: "BS / TS / Rawan", badge: "BS / TS / Rawan", color: "#e11d48", icon: "fa-burst", kinds: POLRES_SPLIT_ALL_RAWAN_KEYS }
+      { key: "laka", label: "Kecelakaan", badge: "Laka", color: "#ef4444", icon: "fa-car-burst", kinds: ["laka"] }
     ];
     const POLRES_SPLIT_ALL_KEYS = POLRES_SPLIT_CATS.map((c) => c.key);
     const POLRES_SPLIT_ALL_KINDS = new Set(POLRES_SPLIT_CATS.reduce((acc, c) => acc.concat(c.kinds), []));
@@ -11267,29 +11259,20 @@
       if (!fromCheckbox && polresSplitIsAll()) {
         polresSplitCats = new Set([key]);
         polresSplitGangguanSub = key === "gangguan" ? new Set(["PG", "AG", "GN"]) : new Set();
-        polresSplitRawanSub = key === "rawan" ? new Set(POLRES_SPLIT_ALL_RAWAN_KEYS) : new Set();
-        return;
-      }
-      if (!fromCheckbox && polresSplitCats.size === 1 && polresSplitCats.has(key)
-        && (key !== "gangguan" || polresSplitGangguanSub.size === 3)
-        && (key !== "rawan" || polresSplitRawanSub.size === POLRES_SPLIT_ALL_RAWAN_KEYS.length)) {
-        polresSplitResetAllCats();
+        polresSplitRawanSub = key === "gangguan" ? new Set(POLRES_SPLIT_ALL_RAWAN_KEYS) : new Set();
         return;
       }
       if (key === "gangguan") {
-        if (polresSplitCats.has("gangguan") && polresSplitGangguanSub.size === 3) {
+        const isFullGangguan = polresSplitCats.has("gangguan")
+          && polresSplitGangguanSub.size === 3
+          && polresSplitRawanSub.size === POLRES_SPLIT_ALL_RAWAN_KEYS.length;
+        if (isFullGangguan) {
           polresSplitCats.delete("gangguan");
           polresSplitGangguanSub.clear();
+          polresSplitRawanSub.clear();
         } else {
           polresSplitCats.add("gangguan");
           polresSplitGangguanSub = new Set(["PG", "AG", "GN"]);
-        }
-      } else if (key === "rawan") {
-        if (polresSplitCats.has("rawan") && polresSplitRawanSub.size === POLRES_SPLIT_ALL_RAWAN_KEYS.length) {
-          polresSplitCats.delete("rawan");
-          polresSplitRawanSub.clear();
-        } else {
-          polresSplitCats.add("rawan");
           polresSplitRawanSub = new Set(POLRES_SPLIT_ALL_RAWAN_KEYS);
         }
       } else if (polresSplitCats.has(key)) {
@@ -11301,18 +11284,30 @@
 
     function polresSplitToggleGangguanSub(tier, fromCheckbox) {
       if (!tier) return;
-      if (!fromCheckbox && polresSplitIsAll()) {
-        polresSplitCats = new Set(["gangguan"]);
-        polresSplitGangguanSub = new Set([tier]);
-        polresSplitRawanSub.clear();
-        return;
+      if (!fromCheckbox) {
+        if (polresSplitIsAll()) {
+          polresSplitCats = new Set(["gangguan"]);
+          polresSplitGangguanSub = new Set([tier]);
+          polresSplitRawanSub = new Set(POLRES_SPLIT_ALL_RAWAN_KEYS);
+          return;
+        }
+        if (!polresSplitCats.has("gangguan") || polresSplitGangguanSub.size === 3) {
+          polresSplitCats.add("gangguan");
+          polresSplitGangguanSub = new Set([tier]);
+          if (polresSplitRawanSub.size === 0) polresSplitRawanSub = new Set(POLRES_SPLIT_ALL_RAWAN_KEYS);
+          return;
+        }
       }
       if (polresSplitCats.has("gangguan") && polresSplitGangguanSub.has(tier)) {
         polresSplitGangguanSub.delete(tier);
-        if (polresSplitGangguanSub.size === 0) polresSplitCats.delete("gangguan");
+        if (polresSplitGangguanSub.size === 0) {
+          polresSplitCats.delete("gangguan");
+          polresSplitRawanSub.clear();
+        }
       } else {
         polresSplitCats.add("gangguan");
         polresSplitGangguanSub.add(tier);
+        if (polresSplitRawanSub.size === 0) polresSplitRawanSub = new Set(POLRES_SPLIT_ALL_RAWAN_KEYS);
       }
     }
 
@@ -11321,19 +11316,31 @@
       const groupKeys = rKey === "_rawanOther"
         ? ["rawanlaka", "rawanlambat", "rawanlanggar", "rawanpidana", "rawanbencana"]
         : [rKey];
-      if (!fromCheckbox && polresSplitIsAll()) {
-        polresSplitCats = new Set(["rawan"]);
-        polresSplitGangguanSub.clear();
-        polresSplitRawanSub = new Set(groupKeys);
-        return;
+      if (!fromCheckbox) {
+        if (polresSplitIsAll()) {
+          polresSplitCats = new Set(["gangguan"]);
+          polresSplitGangguanSub = new Set(["PG", "AG", "GN"]);
+          polresSplitRawanSub = new Set(groupKeys);
+          return;
+        }
+        if (!polresSplitCats.has("gangguan") || polresSplitRawanSub.size === POLRES_SPLIT_ALL_RAWAN_KEYS.length) {
+          polresSplitCats.add("gangguan");
+          polresSplitRawanSub = new Set(groupKeys);
+          if (polresSplitGangguanSub.size === 0) polresSplitGangguanSub = new Set(["PG", "AG", "GN"]);
+          return;
+        }
       }
-      const allIn = groupKeys.every((k) => polresSplitCats.has("rawan") && polresSplitRawanSub.has(k));
+      const allIn = groupKeys.every((k) => polresSplitCats.has("gangguan") && polresSplitRawanSub.has(k));
       if (allIn) {
         groupKeys.forEach((k) => polresSplitRawanSub.delete(k));
-        if (polresSplitRawanSub.size === 0) polresSplitCats.delete("rawan");
+        if (polresSplitRawanSub.size === 0) {
+          polresSplitCats.delete("gangguan");
+          polresSplitGangguanSub.clear();
+        }
       } else {
-        polresSplitCats.add("rawan");
+        polresSplitCats.add("gangguan");
         groupKeys.forEach((k) => polresSplitRawanSub.add(k));
+        if (polresSplitGangguanSub.size === 0) polresSplitGangguanSub = new Set(["PG", "AG", "GN"]);
       }
     }
 
@@ -11364,13 +11371,13 @@
       if (!isPolresSplitActive()) return Boolean(defaultChecked);
       if (polresSplitPinsCleared) return false;
       if (GANGGUAN_RAWAN_SET.has(kind)) {
-        return polresSplitCats.has("rawan") && polresSplitRawanSub.has(kind);
+        return polresSplitCats.has("gangguan") && polresSplitGangguanSub.size > 0 && polresSplitRawanSub.has(kind);
       }
       if (kind === "operator") {
-        return polresSplitCats.has("gangguan") && polresSplitGangguanSub.size > 0;
+        return polresSplitCats.has("gangguan") && polresSplitGangguanSub.size > 0 && polresSplitRawanSub.size > 0;
       }
       if (!polresSplitIsAll()) {
-        return POLRES_SPLIT_CATS.some((c) => c.key !== "gangguan" && c.key !== "rawan" && polresSplitCats.has(c.key) && c.kinds.includes(kind));
+        return POLRES_SPLIT_CATS.some((c) => c.key !== "gangguan" && polresSplitCats.has(c.key) && c.kinds.includes(kind));
       }
       if (POLRES_SPLIT_ALL_KINDS.has(kind)) return true;
       return Boolean(defaultChecked);
@@ -11572,9 +11579,10 @@
       if (!item) return false;
       if (polresSplitIsAll()) return true;
       if (item.cat === "gangguan") {
-        const matchTier = polresSplitCats.has("gangguan") && polresSplitGangguanSub.has(item.tingkat);
-        const matchRawan = polresSplitCats.has("rawan") && item.rawanKind && polresSplitRawanSub.has(item.rawanKind);
-        return Boolean(matchTier || matchRawan);
+        if (!polresSplitCats.has("gangguan")) return false;
+        const matchTier = polresSplitGangguanSub.has(item.tingkat);
+        const matchRawan = !item.rawanKind || polresSplitRawanSub.has(item.rawanKind);
+        return matchTier && matchRawan;
       }
       return polresSplitCats.has(item.cat);
     }
@@ -11588,20 +11596,31 @@
       return sum;
     }
 
+    function polresSplitGangguanFilterSuffix() {
+      const parts = [];
+      if (polresSplitGangguanSub.size > 0 && polresSplitGangguanSub.size < 3) {
+        parts.push([...polresSplitGangguanSub].join("/"));
+      }
+      if (polresSplitRawanSub.size > 0 && polresSplitRawanSub.size < POLRES_SPLIT_ALL_RAWAN_KEYS.length) {
+        parts.push(
+          polresSplitRawanSub.size <= 2
+            ? [...polresSplitRawanSub].map((rk) => (GANGGUAN_RAWAN_KINDS.find((r) => r.key === rk) || {}).short || rk).join("/")
+            : (polresSplitRawanSub.size + " Status")
+        );
+      }
+      return parts.length ? (" (" + parts.join(" · ") + ")") : "";
+    }
+
     function polresSplitFilterSummaryText(data) {
       if (!data) return "Semua (0)";
       const totalShown = countDisplayedPolresMapPoints(data);
       if (polresSplitIsAll()) return "Semua (" + hudNum(data.total) + ")";
+      if (polresSplitCats.size === 0) return "Pilih Kategori (0)";
       if (polresSplitCats.size === 1) {
         const only = [...polresSplitCats][0];
-        if (only === "gangguan" && polresSplitGangguanSub.size < 3) {
-          return "Gangguan " + [...polresSplitGangguanSub].join("+") + " (" + hudNum(totalShown) + ")";
-        }
-        if (only === "rawan" && polresSplitRawanSub.size > 0 && polresSplitRawanSub.size < POLRES_SPLIT_ALL_RAWAN_KEYS.length) {
-          const rLabel = polresSplitRawanSub.size === 1
-            ? ((GANGGUAN_RAWAN_KINDS.find((r) => r.key === [...polresSplitRawanSub][0]) || {}).label || "Status")
-            : (polresSplitRawanSub.size + " Status");
-          return rLabel + " (" + hudNum(totalShown) + ")";
+        if (only === "gangguan") {
+          const suf = polresSplitGangguanFilterSuffix();
+          return "Gangguan" + (suf ? suf : "") + " (" + hudNum(totalShown) + ")";
         }
         const meta = POLRES_SPLIT_CATS.find((c) => c.key === only);
         return (meta ? meta.label : "1 Kategori") + " (" + hudNum(totalShown) + ")";
@@ -11619,13 +11638,14 @@
       const shown = countDisplayedPolresMapPoints(data);
       const catLabel = polresSplitIsAll()
         ? ""
-        : (" · " + [...polresSplitCats].map((k) => {
-          if (k === "gangguan" && polresSplitGangguanSub.size < 3) return "Gangguan (" + [...polresSplitGangguanSub].join("/") + ")";
-          if (k === "rawan" && polresSplitRawanSub.size < POLRES_SPLIT_ALL_RAWAN_KEYS.length) {
-            return [...polresSplitRawanSub].map((rk) => (GANGGUAN_RAWAN_KINDS.find((r) => r.key === rk) || {}).short || rk).join("/");
-          }
-          return (POLRES_SPLIT_CATS.find((c) => c.key === k) || {}).badge || k;
-        }).join(" + "));
+        : polresSplitCats.size === 0
+          ? " · Tidak ada kategori dipilih"
+          : (" · " + [...polresSplitCats].map((k) => {
+            if (k === "gangguan") {
+              return "Gangguan" + polresSplitGangguanFilterSuffix();
+            }
+            return (POLRES_SPLIT_CATS.find((c) => c.key === k) || {}).badge || k;
+          }).join(" + "));
       counterEl.textContent = hudNum(shown) + " titik tampil di peta" + catLabel;
     }
 
@@ -11635,13 +11655,12 @@
       let offset = 0;
       const segs = [];
       const isAll = polresSplitIsAll();
-      const donutCats = POLRES_SPLIT_CATS.filter((c) => c.key !== "rawan");
       if (total > 0) {
-        donutCats.forEach((cat) => {
+        POLRES_SPLIT_CATS.forEach((cat) => {
           const val = counts[cat.key] || 0;
           if (!val) return;
           const len = (val / total) * circ;
-          const active = isAll || polresSplitCats.has(cat.key) || (cat.key === "gangguan" && polresSplitCats.has("rawan"));
+          const active = isAll || polresSplitCats.has(cat.key);
           segs.push(
             '<circle cx="42" cy="42" r="' + radius + '" fill="none" stroke="' + cat.color + '" stroke-width="10" '
             + 'stroke-dasharray="' + len.toFixed(2) + ' ' + circ.toFixed(2) + '" '
@@ -11675,9 +11694,14 @@
       const maxDom = 200;
       const shownRows = filtered.slice(0, maxDom);
       if (!shownRows.length) {
+        const emptyMsg = polresSplitSearch
+          ? ('Tidak ada data yang cocok dengan pencarian "' + esc(polresSplitSearch) + '".')
+          : polresSplitCats.size === 0
+            ? 'Belum ada kategori yang dipilih. Pilih kategori di atas atau klik "Semua" untuk menampilkan titik.'
+            : ('Belum ada titik koordinat untuk kategori ini di ' + esc(place) + '.');
         return '<tr><td colspan="5" class="psp-empty">'
           + '<i class="fa-regular fa-map" style="display:block;font-size:1.3rem;margin-bottom:0.35rem;opacity:.6"></i>'
-          + (polresSplitSearch ? 'Tidak ada data yang cocok dengan pencarian "' + esc(polresSplitSearch) + '".' : ('Belum ada titik koordinat untuk kategori ini di ' + esc(place) + '.'))
+          + emptyMsg
           + '</td></tr>';
       }
       const rowsHtml = shownRows.map((it, idx) => {
@@ -11741,8 +11765,9 @@
       const isAll = polresSplitIsAll();
       const tiers = data.gangguanTiers || { PG: 0, AG: 0, GN: 0 };
       const rCounts = data.rawanCounts || {};
-      const gangguanParentChk = polresSplitCats.has("gangguan") && polresSplitGangguanSub.size === 3;
-      const rawanParentChk = polresSplitCats.has("rawan") && polresSplitRawanSub.size === POLRES_SPLIT_ALL_RAWAN_KEYS.length;
+      const gangguanParentChk = polresSplitCats.has("gangguan")
+        && polresSplitGangguanSub.size === 3
+        && polresSplitRawanSub.size === POLRES_SPLIT_ALL_RAWAN_KEYS.length;
       const multiMenuOpts = ''
         + '<label class="psp-multi-opt" data-psp-mopt="all">'
         + '  <span class="psp-multi-opt-l"><input type="checkbox" data-psp-mchk="all"' + (isAll ? " checked" : "") + '><span>Semua Kategori</span></span>'
@@ -11750,26 +11775,25 @@
         + '</label>'
         + '<div class="psp-multi-sep"></div>'
         + POLRES_SPLIT_CATS.map((c) => {
-          const chk = c.key === "gangguan"
-            ? gangguanParentChk
-            : (c.key === "rawan" ? rawanParentChk : polresSplitCats.has(c.key));
+          const chk = c.key === "gangguan" ? gangguanParentChk : polresSplitCats.has(c.key);
           let subRows = "";
           if (c.key === "gangguan") {
-            subRows = POLRES_SPLIT_GANGGUAN_TIERS.map((tr) => {
+            const tierRows = POLRES_SPLIT_GANGGUAN_TIERS.map((tr) => {
               const sChk = polresSplitCats.has("gangguan") && polresSplitGangguanSub.has(tr.key);
               return '<label class="psp-multi-opt is-sub" data-psp-mopt="gsub:' + tr.key + '">'
                 + '<span class="psp-multi-opt-l"><input type="checkbox" data-psp-gsubchk="' + tr.key + '"' + (sChk ? " checked" : "") + '><i class="psp-multi-dot" style="background:' + tr.color + '"></i><span>' + esc(tr.label) + '</span></span>'
                 + '<b>' + hudNum(tiers[tr.key] || 0) + '</b>'
                 + '</label>';
             }).join("");
-          } else if (c.key === "rawan") {
-            subRows = GANGGUAN_RAWAN_KINDS.map((rk) => {
-              const rChk = polresSplitCats.has("rawan") && polresSplitRawanSub.has(rk.key);
+            const rawanRows = GANGGUAN_RAWAN_KINDS.map((rk) => {
+              const rChk = polresSplitCats.has("gangguan") && polresSplitRawanSub.has(rk.key);
               return '<label class="psp-multi-opt is-sub" data-psp-mopt="rsub:' + rk.key + '">'
                 + '<span class="psp-multi-opt-l"><input type="checkbox" data-psp-rsubchk="' + rk.key + '"' + (rChk ? " checked" : "") + '><i class="psp-multi-dot" style="background:' + rk.color + '"></i><span>' + esc(rk.label) + '</span></span>'
                 + '<b>' + hudNum(rCounts[rk.key] || 0) + '</b>'
                 + '</label>';
             }).join("");
+            subRows = '<div class="psp-multi-subhead">Tingkat Gangguan</div>' + tierRows
+              + '<div class="psp-multi-subhead">Status Gangguan</div>' + rawanRows;
           }
           return '<label class="psp-multi-opt" data-psp-mopt="' + c.key + '">'
             + '<span class="psp-multi-opt-l"><input type="checkbox" data-psp-mchk="' + c.key + '"' + (chk ? " checked" : "") + '><i class="psp-multi-dot" style="background:' + c.color + '"></i><span>' + esc(c.label) + '</span></span>'
@@ -11783,31 +11807,37 @@
         const val = data.counts[c.key] || 0;
         const pct = val > 0 ? Math.max(6, Math.round((val / maxBar) * 100)) : 0;
         const isActive = !isAll && polresSplitCats.has(c.key);
-        let subLine = "";
         if (c.key === "gangguan") {
-          subLine = '<div class="psp-bar-sub">'
-            + POLRES_SPLIT_GANGGUAN_TIERS.map((tr) => {
-              const tierOn = !isAll && polresSplitCats.has("gangguan") && polresSplitGangguanSub.has(tr.key);
-              return '<em class="' + (tierOn ? "is-on" : "") + '" data-psp-gsub="' + tr.key + '" title="Filter ' + esc(tr.label) + '">' + tr.short + " " + hudNum(tiers[tr.key] || 0) + '</em>';
-            }).join("")
-            + '</div>';
-        } else if (c.key === "rawan") {
           const bsCnt = rCounts.blackspot || 0;
           const tsCnt = rCounts.macet || 0;
-          const rwCnt = val - bsCnt - tsCnt;
-          const bsOn = !isAll && polresSplitCats.has("rawan") && polresSplitRawanSub.has("blackspot");
-          const tsOn = !isAll && polresSplitCats.has("rawan") && polresSplitRawanSub.has("macet");
-          const rwOn = !isAll && polresSplitCats.has("rawan") && ["rawanlaka", "rawanlambat", "rawanlanggar", "rawanpidana", "rawanbencana"].some((k) => polresSplitRawanSub.has(k));
-          subLine = '<div class="psp-bar-sub">'
-            + '<em class="' + (bsOn ? "is-on" : "") + '" data-psp-rsub="blackspot" title="Filter Black Spot">BS ' + hudNum(bsCnt) + '</em>'
-            + '<em class="' + (tsOn ? "is-on" : "") + '" data-psp-rsub="macet" title="Filter Trouble Spot">TS ' + hudNum(tsCnt) + '</em>'
-            + '<em class="' + (rwOn ? "is-on" : "") + '" data-psp-rsub="_rawanOther" title="Filter Zona Rawan">Rawan ' + hudNum(Math.max(0, rwCnt)) + '</em>'
-            + '</div>';
+          const rwCnt = Math.max(0, val - bsCnt - tsCnt);
+          const bsOn = !isAll && polresSplitCats.has("gangguan") && polresSplitRawanSub.size < POLRES_SPLIT_ALL_RAWAN_KEYS.length && polresSplitRawanSub.has("blackspot");
+          const tsOn = !isAll && polresSplitCats.has("gangguan") && polresSplitRawanSub.size < POLRES_SPLIT_ALL_RAWAN_KEYS.length && polresSplitRawanSub.has("macet");
+          const rwOn = !isAll && polresSplitCats.has("gangguan") && polresSplitRawanSub.size < POLRES_SPLIT_ALL_RAWAN_KEYS.length && ["rawanlaka", "rawanlambat", "rawanlanggar", "rawanpidana", "rawanbencana"].some((k) => polresSplitRawanSub.has(k));
+          const tierPills = POLRES_SPLIT_GANGGUAN_TIERS.map((tr) => {
+            const tierOn = !isAll && polresSplitCats.has("gangguan") && polresSplitGangguanSub.size < 3 && polresSplitGangguanSub.has(tr.key);
+            return '<em class="psp-pill is-tier' + (tierOn ? " is-on" : "") + '" style="--pill-c:' + tr.color + '" data-psp-gsub="' + tr.key + '" title="Filter ' + esc(tr.label) + '">' + tr.short + " " + hudNum(tiers[tr.key] || 0) + '</em>';
+          }).join("");
+          const statusPills = ''
+            + '<em class="psp-pill is-status' + (bsOn ? " is-on" : "") + '" style="--pill-c:#e11d48" data-psp-rsub="blackspot" title="Filter Black Spot">BS ' + hudNum(bsCnt) + '</em>'
+            + '<em class="psp-pill is-status' + (tsOn ? " is-on" : "") + '" style="--pill-c:#f59e0b" data-psp-rsub="macet" title="Filter Trouble Spot">TS ' + hudNum(tsCnt) + '</em>'
+            + '<em class="psp-pill is-status' + (rwOn ? " is-on" : "") + '" style="--pill-c:#38bdf8" data-psp-rsub="_rawanOther" title="Filter Zona Rawan">Rawan ' + hudNum(rwCnt) + '</em>';
+          return '<button type="button" class="psp-bar-btn is-gangguan-hero' + (isActive ? " is-active" : "") + '" data-psp-cat="gangguan" style="--psp-c:' + c.color + '" title="Klik untuk filter semua Data Gangguan">'
+            + '<div class="psp-bar-top">'
+            + '  <span><i class="fa-solid ' + c.icon + '" style="color:' + c.color + ';margin-right:5px"></i>Data Gangguan <small class="psp-bar-tag">BS · TS · Rawan</small></span>'
+            + '  <b>' + hudNum(val) + '</b>'
+            + '</div>'
+            + '<div class="psp-bar-track"><div class="psp-bar-fill" style="width:' + pct + '%"></div></div>'
+            + '<div class="psp-bar-sub is-unified">'
+            + '  <span class="psp-sub-grp"><label>Tingkat</label>' + tierPills + '</span>'
+            + '  <span class="psp-sub-sep" aria-hidden="true"></span>'
+            + '  <span class="psp-sub-grp"><label>Status</label>' + statusPills + '</span>'
+            + '</div>'
+            + '</button>';
         }
         return '<button type="button" class="psp-bar-btn' + (isActive ? " is-active" : "") + '" data-psp-cat="' + c.key + '" style="--psp-c:' + c.color + '" title="Klik untuk filter ' + esc(c.label) + '">'
           + '<div class="psp-bar-top"><span><i class="fa-solid ' + c.icon + '" style="color:' + c.color + ';margin-right:4px"></i>' + esc(c.label) + '</span><b>' + hudNum(val) + '</b></div>'
           + '<div class="psp-bar-track"><div class="psp-bar-fill" style="width:' + pct + '%"></div></div>'
-          + subLine
           + '</button>';
       }).join("");
 
