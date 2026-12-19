@@ -88,7 +88,7 @@
     }
 
     function ikuCacheKey(year, month, polda, polres) {
-      const y = Number(year) || 2026;
+      const y = Number(year) || Math.max(2026, new Date().getFullYear());
       const m = month && month !== "all" ? String(month) : "all";
       const p = polda && polda !== "all" ? String(polda) : "all";
       const r = polres && polres !== "all" ? String(polres) : "all";
@@ -96,7 +96,7 @@
     }
 
     async function fetchIkuFromApi(year, month, polda, polres) {
-      const y = Number(year) || 2026;
+      const y = Number(year) || Math.max(2026, new Date().getFullYear());
       const m = month && month !== "all" ? String(month) : "all";
       const p = polda && polda !== "all" ? String(polda) : "all";
       const r = polres && polres !== "all" ? String(polres) : "all";
@@ -805,6 +805,7 @@
     }
 
     function initIkuUi() {
+      if (typeof arsyPopulateYearSelects === "function") arsyPopulateYearSelects();
       paintIkuMapCard();
       if (document.body && document.body.dataset.ikuHelpBound !== "1") {
         document.body.dataset.ikuHelpBound = "1";

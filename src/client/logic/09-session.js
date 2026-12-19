@@ -428,6 +428,7 @@ if (recenterMap) {
 }
 const mapFilters = document.getElementById("mapFilters");
 if (mapFilters) {
+  if (typeof arsyPopulateYearSelects === "function") arsyPopulateYearSelects();
   if (typeof bindMapFilterCombos === "function") bindMapFilterCombos();
   if (typeof bindMapHud === "function") bindMapHud();
   if (typeof paintMapHud === "function") paintMapHud();

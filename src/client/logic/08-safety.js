@@ -143,6 +143,7 @@
     }
 
     function syncSafeFiltersFromMap() {
+      if (typeof arsyPopulateYearSelects === "function") arsyPopulateYearSelects();
       ensurePoldaOptions();
       copySelectValue("mapYear", "safeYear");
       copySelectValue("mapMonth", "safeMonth");
@@ -151,13 +152,22 @@
       copySelectValue("mapPolres", "safePolres");
     }
 
+    function safeYearMul(year) {
+      const y = Number(year) || Math.max(2026, new Date().getFullYear());
+      if (y >= 2026) return 1;
+      if (y === 2025) return 1.12;
+      if (y === 2024) return 1.2;
+      return 1.24 + Math.max(0, 2023 - y) * 0.04;
+    }
+
     function safeScope() {
       const hud = typeof mapHudScope === "function" ? mapHudScope() : null;
-      const year = hud ? hud.year : Number((document.getElementById("mapYear") || document.getElementById("safeYear") || {}).value || 2026);
+      const defY = Math.max(2026, new Date().getFullYear());
+      const year = hud ? hud.year : Number((document.getElementById("mapYear") || document.getElementById("safeYear") || {}).value || defY);
       const month = hud ? hud.month : ((document.getElementById("mapMonth") || document.getElementById("safeMonth") || {}).value || "all");
       const polda = hud ? hud.polda : ((document.getElementById("mapPolda") || document.getElementById("safePolda") || {}).value || "all");
       const polres = hud ? hud.polres : ((document.getElementById("mapPolres") || document.getElementById("safePolres") || {}).value || "all");
-      const yearFactor = hud ? hud.yearFactor : (year === 2026 ? 1 : year === 2025 ? 1.12 : 1.2);
+      const yearFactor = hud ? hud.yearFactor : safeYearMul(year);
       const monthFactor = hud ? hud.monthFactor : (month === "all" ? 1 : Number(month) / 12);
       let share = hud ? hud.share : 1;
       if (!hud) {
@@ -350,7 +360,8 @@
 
     function safeTableMonth(scope) {
       if (scope.month && scope.month !== "all") return Number(scope.month);
-      if (scope.year === 2026) return 11;
+      const nowY = new Date().getFullYear();
+      if (scope.year === nowY) return Math.max(1, Math.min(12, new Date().getMonth() + 1));
       return 12;
     }
 
@@ -395,13 +406,13 @@
     }
 
     function safePoldaYearSlice(row, year) {
-      const yearFactor = year === 2026 ? 1 : year === 2025 ? 1.12 : 1.2;
+      const yearFactor = safeYearMul(year);
       return { md: row.md * yearFactor, laka: row.laka * yearFactor };
     }
 
     function safePoldaSlice(row, year, month, ignorePolres) {
       if (!safePoldaInScope(row)) return { md: 0, laka: 0 };
-      const yearFactor = year === 2026 ? 1 : year === 2025 ? 1.12 : 1.2;
+      const yearFactor = safeYearMul(year);
       const seed = row.name.length;
       const waveMd = 0.74 + 0.42 * (0.5 + 0.5 * Math.sin((month + seed) * 0.62));
       const waveLaka = 0.8 + 0.34 * (0.5 + 0.5 * Math.sin((month + seed) * 0.47 + 1.1));
@@ -711,7 +722,7 @@
       const tab = SAFE_TABS.cfr;
       const perPeople = stats.people ? stats.deaths / stats.people * 100000 : 0;
       const perVehicles = stats.vehicles ? stats.deaths / stats.vehicles * 10000 : 0;
-      const reduction = scope.year === 2026 ? 18 : scope.year === 2025 ? 9 : 4;
+      const reduction = scope.year >= 2026 ? 18 : scope.year === 2025 ? 9 : 4;
       const setText = (id, text) => {
         const el = document.getElementById(id);
         if (el) el.textContent = text;
