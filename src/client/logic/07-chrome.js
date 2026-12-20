@@ -3,8 +3,10 @@
     function renderSidebar() {
       const aside = document.getElementById("sidebar");
       const backdrop = document.getElementById("sidebarBackdrop");
-      const admin = typeof isAdminUser === "function" ? isAdminUser() : !!(session && session.role === "Admin");
-      if (!admin) {
+      const canSidebar = typeof canUseSidebar === "function"
+        ? canUseSidebar()
+        : (typeof isAdminUser === "function" ? isAdminUser() : !!(session && session.role === "Admin"));
+      if (!canSidebar) {
         sidebarOpen = false;
         if (aside) aside.style.display = "none";
         if (backdrop) backdrop.classList.add("hidden");
@@ -30,7 +32,8 @@
     }
 
     function openSidebar() {
-      if (typeof isAdminUser === "function" && !isAdminUser()) return;
+      const canSidebar = typeof canUseSidebar === "function" ? canUseSidebar() : (typeof isAdminUser === "function" && isAdminUser());
+      if (!canSidebar) return;
       sidebarOpen = true;
       renderSidebar();
     }
@@ -41,7 +44,8 @@
     }
 
     function toggleSidebar() {
-      if (typeof isAdminUser === "function" && !isAdminUser()) return;
+      const canSidebar = typeof canUseSidebar === "function" ? canUseSidebar() : (typeof isAdminUser === "function" && isAdminUser());
+      if (!canSidebar) return;
       sidebarOpen = !sidebarOpen;
       renderSidebar();
     }

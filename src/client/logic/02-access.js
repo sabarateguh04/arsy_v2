@@ -2,6 +2,11 @@
       return Boolean(user && String(user.role || "").trim().toLowerCase().includes("operator"));
     }
 
+    function isExecutiveRole(user) {
+      const target = user || session;
+      return Boolean(target && ["Eksekutif 1", "Eksekutif 2", "Eksekutif 3"].includes(String(target.role || "").trim()));
+    }
+
     function roleLevel(user) {
       if (!user) return "nasional";
       if (user.cakupan) return user.cakupan;
@@ -54,9 +59,9 @@
         accessRoles().forEach((role) => {
           if (item.key === "mobile" || item.key === "strategis") {
             grants[role][item.key] = true;
-          } else if (role === "Eksekutif 1") grants[role][item.key] = (item.group !== "Data Master" && item.key !== "aktifitas") || item.key === "dokumen";
-          else if (role === "Eksekutif 2") grants[role][item.key] = ["viewMap", "viewIku", "viewKeselamatan", "viewKetertiban", "viewKelancaran", "dokumen"].includes(item.key) || item.group === "Data Sekunder";
-          else if (role === "Eksekutif 3") grants[role][item.key] = ["viewMap", "viewIku", "viewKeselamatan", "viewKeamanan", "dokumen"].includes(item.key);
+          } else if (role === "Eksekutif 1") grants[role][item.key] = (item.group !== "Data Master" && item.key !== "aktifitas") || item.key === "dokumen" || item.key === "kompulir";
+          else if (role === "Eksekutif 2") grants[role][item.key] = ["viewMap", "viewIku", "viewKeselamatan", "viewKetertiban", "viewKelancaran", "dokumen", "kompulir"].includes(item.key) || item.group === "Data Sekunder";
+          else if (role === "Eksekutif 3") grants[role][item.key] = ["viewMap", "viewIku", "viewKeselamatan", "viewKeamanan", "dokumen", "kompulir"].includes(item.key);
           else if (role === "Operator" || String(role || "").toLowerCase().includes("operator")) grants[role][item.key] = item.key === "viewMap" || item.key === "viewIku" || item.key === "viewKeselamatan" || item.key === "dokumen";
           else grants[role][item.key] = false;
         });
@@ -87,9 +92,11 @@
     function canOpen(key) {
       if (!session) return false;
       if (key === "profile") return true;
-      if (key === "viewSurvey" || key === "mobile" || key === "viewStrategic" || key === "strategis") return true;
+      if (key === "viewSurvey" || key === "mobile" || key === "viewStrategic" || key === "strategis" || key === "viewAccident" || key === "laka") return true;
       if (key === "viewUsers" || key === "viewMenuAdmin" || key === "viewPublicAdmin" || key === "users" || key === "mrole" || key === "mjabatan" || key === "mprovinsi" || key === "mkota") return session.role === "Admin";
-      if (key === "viewKompulir") key = "kompulir";
+      if (key === "viewKompulir" || key === "kompulir") {
+        return session.role === "Admin" || isExecutiveRole(session) || !!(menuGrants && menuGrants[session.role] && menuGrants[session.role].kompulir);
+      }
       if (key === "viewDokumen") key = "dokumen";
       if (key === "wisata" || key === "ibadah") key = "obv";
       if (session.role === "Admin") return true;
@@ -104,12 +111,17 @@
       return !!(session && session.role === "Admin");
     }
 
+    function canUseSidebar() {
+      return isAdminUser() || isExecutiveRole(session);
+    }
+
     function applyMenuAccess() {
       const admin = isAdminUser();
-      setShown(document.getElementById("toggleSidebar"), admin);
+      const allowSidebar = canUseSidebar();
+      setShown(document.getElementById("toggleSidebar"), allowSidebar);
       const sidebar = document.getElementById("sidebar");
       const backdrop = document.getElementById("sidebarBackdrop");
-      if (!admin) {
+      if (!allowSidebar) {
         if (typeof sidebarOpen !== "undefined") sidebarOpen = false;
         if (sidebar) sidebar.style.display = "none";
         if (backdrop) backdrop.classList.add("hidden");
@@ -138,6 +150,7 @@
       });
       setShown(document.getElementById("accountSurvey"), !!session);
       setShown(document.getElementById("accountStrategic"), !!session);
+      setShown(document.getElementById("accountKompulir"), canOpen("kompulir"));
       setShown(document.getElementById("accountUsers"), admin);
     }
 

@@ -27,6 +27,10 @@
             <span id="opsClock" class="text-sm font-semibold tabular-nums">—</span>
             <span id="opsDate" class="text-[11px] text-white/55">—</span>
           </div>
+          <button type="button" id="headerAiBtn" class="hidden items-center gap-1.5 rounded-full border border-indigo-400/35 bg-indigo-500/20 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-500/35" aria-expanded="false" aria-label="Buka Alesha AI" title="Buka Alesha AI (Chat Bot & Avatar Kiosk)">
+            <i class="fa-solid fa-robot text-[11px] text-[#fb923c]"></i>
+            <span class="hidden sm:inline">Alesha AI</span>
+          </button>
           <div class="relative">
             <button type="button" id="langBtn" class="lang-btn" aria-label="Pilih bahasa / Select language" aria-haspopup="menu" aria-expanded="false" title="Bahasa / Language">
               <span id="langBtnFlag" class="lang-flag"></span>
@@ -97,6 +101,13 @@
                   <span class="min-w-0">
                     <span class="block text-sm font-semibold text-[#0b1f4a]">Objek Strategis</span>
                     <span class="block text-xs text-slate-500">Object Vital, Wisata &amp; Tempat Ibadah</span>
+                  </span>
+                </button>
+                <button type="button" id="accountKompulir" data-account="kompulir" class="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left hover:bg-[#f4f7fb]">
+                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#eff6ff] text-[#1d4ed8]"><i class="fa-solid fa-chart-column text-sm"></i></span>
+                  <span class="min-w-0">
+                    <span class="block text-sm font-semibold text-[#0b1f4a]">Kompulir Data</span>
+                    <span class="block text-xs text-slate-500">Monitoring Data &amp; Rincian Sumber</span>
                   </span>
                 </button>
                 <button type="button" id="accountUsers" data-account="users" class="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left hover:bg-[#f4f7fb]">

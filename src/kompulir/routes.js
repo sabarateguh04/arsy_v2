@@ -1,7 +1,8 @@
 const express = require('express');
+const users = require('../users');
 const { query, ensureInfo, mapDbError } = require('./db');
 const { CATEGORIES, LEVELS, isVisibleCategory, kompulirScopeSql } = require('./categories');
-const { loadSourceSummary, loadSourceDetail, loadPeriodRows, loadMapHudSummary, loadMapHudPins, loadMapLakaPins, loadMapLakaPinDetail, loadWilayahCatalog, resolveRoadNameFromCoords, SOURCES } = require('./sources');
+const { loadSourceSummary, loadSourceDetail, loadPeriodRows, loadMapHudSummary, loadMapHudPins, loadMapLakaPins, loadMapLakaPinDetail, loadIrsmsAccidentDetails, loadIrsmsAccidentCrosstab, loadIrsmsPolaOptions, loadWilayahCatalog, resolveRoadNameFromCoords, SOURCES } = require('./sources');
 const { PERIODS, periodOf, filtersFor } = require('./periode');
 
 const router = express.Router();
@@ -475,6 +476,148 @@ router.get('/kompulir/laka-pin/:id', asyncRoute(async (req, res) => {
   res.json({ ok: true, detail });
 }));
 
+async function resolveAccidentScope(req) {
+  let polda = String(req.query.polda || 'all').trim() || 'all';
+  let polres = String(req.query.polres || 'all').trim() || 'all';
+  const user = await users.currentPublicUser(req).catch(() => null);
+  let scopeLevel = 'nasional';
+  if (user && user.role !== 'Admin' && user.cakupan !== 'nasional') {
+    if (user.cakupan === 'provinsi') {
+      scopeLevel = 'provinsi';
+      polda = user.polda || user.provinsi || polda;
+    } else {
+      scopeLevel = 'kota';
+      polda = user.polda || user.provinsi || polda;
+      polres = user.kota || polres;
+    }
+  }
+  return { polda, polres, scopeLevel };
+}
+
+router.get('/kompulir/laka-details', asyncRoute(async (req, res) => {
+  const nowYear = String(new Date().getFullYear());
+  const year = String(req.query.year || nowYear).trim();
+  const month = String(req.query.month || 'all').trim() || 'all';
+  const tingkat = String(req.query.tingkat || 'all').trim().toLowerCase() || 'all';
+  const search = String(req.query.search || '').trim();
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const pageSize = Math.min(100, Math.max(5, Number(req.query.pageSize) || 5));
+
+  const range = mapFilterRange(year, month);
+  if (!range) {
+    return res.status(400).json({
+      error: 'Parameter tahun/bulan tidak valid',
+      detail: 'Gunakan year=YYYY dan month=all atau 1–12.',
+    });
+  }
+
+  const { polda, polres, scopeLevel } = await resolveAccidentScope(req);
+
+  const cacheKey = `laka-details|${range.start}|${range.end}|${polda}|${polres}|${tingkat}|${search}|${page}|${pageSize}`;
+  const payload = await cachedSource(cacheKey, () => loadIrsmsAccidentDetails({
+    start: range.start,
+    end: range.end,
+    polda,
+    polres,
+    tingkat,
+    search,
+    page,
+    pageSize,
+  }));
+
+  res.json({
+    ...payload,
+    year: Number(year),
+    month,
+    polda,
+    polres,
+    tingkat,
+    search,
+    scope: {
+      level: scopeLevel,
+      polda,
+      polres,
+    },
+  });
+}));
+
+router.get('/kompulir/laka-crosstab', asyncRoute(async (req, res) => {
+  const nowYear = String(new Date().getFullYear());
+  const year = String(req.query.year || nowYear).trim();
+  const month = String(req.query.month || 'all').trim() || 'all';
+  const rawStart = String(req.query.startDate || '').trim();
+  const rawEnd = String(req.query.endDate || '').trim();
+  const tingkat = String(req.query.tingkat || 'all').trim().toLowerCase() || 'all';
+  const rowDim = String(req.query.rowDim || 'usia').trim();
+  const colDim = String(req.query.colDim || 'jenis_kelamin').trim();
+  const ageMin = String(req.query.ageMin || '').trim();
+  const ageMax = String(req.query.ageMax || '').trim();
+  const gender = String(req.query.gender || 'all').trim() || 'all';
+  const vehicle = String(req.query.vehicle || 'all').trim() || 'all';
+  const sim = String(req.query.sim || 'all').trim() || 'all';
+  const pola = String(req.query.pola || '').trim();
+
+  let range = null;
+  if (rawStart || rawEnd) {
+    const s = rawStart || rawEnd;
+    const e = rawEnd || rawStart;
+    if (!isValidDate(s) || !isValidDate(e)) {
+      return res.status(400).json({
+        error: 'Range tanggal tidak valid',
+        detail: 'Gunakan format YYYY-MM-DD pada startDate dan endDate.',
+      });
+    }
+    range = s <= e ? { start: s, end: e } : { start: e, end: s };
+  } else {
+    range = mapFilterRange(year, month);
+    if (!range) {
+      return res.status(400).json({
+        error: 'Parameter tahun/bulan tidak valid',
+        detail: 'Gunakan year=YYYY dan month=all atau 1–12.',
+      });
+    }
+  }
+
+  const { polda, polres, scopeLevel } = await resolveAccidentScope(req);
+  const cacheKey = `laka-crosstab|${range.start}|${range.end}|${polda}|${polres}|${tingkat}|${rowDim}|${colDim}|${ageMin}|${ageMax}|${gender}|${vehicle}|${sim}|${pola}`;
+  const payload = await cachedSource(cacheKey, () => loadIrsmsAccidentCrosstab({
+    start: range.start,
+    end: range.end,
+    polda,
+    polres,
+    tingkat,
+    rowDim,
+    colDim,
+    ageMin,
+    ageMax,
+    gender,
+    vehicle,
+    sim,
+    pola,
+  }));
+
+  res.json({
+    ...payload,
+    year: Number(year),
+    month,
+    startDate: range.start,
+    endDate: range.end,
+    polda,
+    polres,
+    tingkat,
+    scope: {
+      level: scopeLevel,
+      polda,
+      polres,
+    },
+  });
+}));
+
+router.get('/kompulir/laka-pola', asyncRoute(async (_req, res) => {
+  const payload = await cachedSource('laka-pola-options', loadIrsmsPolaOptions);
+  res.json(payload);
+}));
+
 router.get('/kompulir/map-pins', asyncRoute(async (req, res) => {
   const year = String(req.query.year || '').trim();
   const month = String(req.query.month || 'all').trim() || 'all';
@@ -503,48 +646,6 @@ router.get('/kompulir/map-pins', asyncRoute(async (req, res) => {
     polda,
     polres,
   });
-}));
-
-router.get('/kompulir/laka-pins', asyncRoute(async (req, res) => {
-  const year = String(req.query.year || '').trim();
-  const month = String(req.query.month || 'all').trim() || 'all';
-  const polda = String(req.query.polda || 'all').trim() || 'all';
-  const polres = String(req.query.polres || 'all').trim() || 'all';
-  const range = mapFilterRange(year, month);
-  if (!range) {
-    return res.status(400).json({
-      error: 'Parameter tahun/bulan tidak valid',
-      detail: 'Gunakan year=YYYY dan month=all atau 1–12.',
-    });
-  }
-  const payload = await cachedSource(
-    `laka-pins|${range.start}|${range.end}|${polda}|${polres}`,
-    () => loadMapLakaPins({
-      start: range.start,
-      end: range.end,
-      polda,
-      polres,
-    })
-  );
-  res.json({
-    ...payload,
-    year: Number(year),
-    month,
-    polda,
-    polres,
-  });
-}));
-
-router.get('/kompulir/laka-pin/:id', asyncRoute(async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isFinite(id) || id <= 0) {
-    return res.status(400).json({ error: 'ID titik laka tidak valid' });
-  }
-  const detail = await cachedSource(`laka-pin|${id}`, () => loadMapLakaPinDetail(id));
-  if (!detail) {
-    return res.status(404).json({ error: 'Titik kecelakaan tidak ditemukan' });
-  }
-  res.json({ ok: true, detail });
 }));
 
 router.get('/kompulir/sumber', asyncRoute(async (req, res) => {
