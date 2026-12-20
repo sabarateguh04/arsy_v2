@@ -183,6 +183,12 @@
         paintMenu(id, "crud");
         return;
       }
+      if (id === "laka" && !crud) {
+        if (typeof openAccidentView === "function") openAccidentView(true);
+        else switchOperatorView("viewAccident");
+        paintMenu(id, "show");
+        return;
+      }
       if (id === "obv" || id === "wisata" || id === "ibadah") {
         const mapKat = { obv: "obvit", wisata: "wisata", ibadah: "ibadah" }[id];
         if (typeof openStrategicCategory === "function") openStrategicCategory(mapKat);
@@ -237,12 +243,13 @@
 
     function switchOperatorView(viewId) {
       if (session && viewId !== "viewProfile" && viewId !== "viewConstruction" && viewId !== "viewMaster" && viewId !== "viewKompulir" && viewId !== "viewDokumen" && viewId !== "viewPrimer" && !canOpen(viewId)) return;
-      const live = viewId === "viewMap" || viewId === "viewIku" || viewId === "viewKeselamatan" || viewId === "viewKeamanan" || viewId === "viewKetertiban" || viewId === "viewKelancaran" || viewId === "viewProfile" || viewId === "viewUsers" || viewId === "viewMenuAdmin" || viewId === "viewPublicAdmin" || viewId === "viewSurvey" || viewId === "viewStrategic" || viewId === "viewMaster" || viewId === "viewKompulir" || viewId === "viewDokumen" || viewId === "viewPrimer";
+      const live = viewId === "viewMap" || viewId === "viewIku" || viewId === "viewKeselamatan" || viewId === "viewKeamanan" || viewId === "viewKetertiban" || viewId === "viewKelancaran" || viewId === "viewProfile" || viewId === "viewUsers" || viewId === "viewMenuAdmin" || viewId === "viewPublicAdmin" || viewId === "viewSurvey" || viewId === "viewStrategic" || viewId === "viewAccident" || viewId === "viewMaster" || viewId === "viewKompulir" || viewId === "viewDokumen" || viewId === "viewPrimer";
       const shown = live ? viewId : "viewConstruction";
       activeView = viewId;
       document.querySelectorAll("[data-view]").forEach((section) => {
         section.classList.toggle("hidden-section", section.id !== shown);
       });
+      if (typeof syncAleshaDock === "function") syncAleshaDock(shown);
       if (!live) {
         const side = document.querySelector(`[data-side="${viewId}"] span`);
         if (side) document.getElementById("constructTitle").textContent = side.textContent.trim();

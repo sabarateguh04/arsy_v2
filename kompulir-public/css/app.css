@@ -1611,7 +1611,7 @@ body.is-loading .source-panel::after {
 .source-scroll { max-height: 420px; }
 .source-scroll table { min-width: 640px; }
 .source-scroll th,
-.source-scroll td { overflow-wrap: anywhere; }
+.source-scroll td { white-space: nowrap; }
 .source-scroll td.num,
 .source-scroll th.num {
   font-variant-numeric: tabular-nums;

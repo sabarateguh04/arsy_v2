@@ -63,6 +63,32 @@ function activeAleshaSession() {
   return aleshaUi.sessions.find((item) => item.id === aleshaUi.activeId) || null;
 }
 
+function syncAleshaDock(viewId) {
+  const active = viewId || (typeof activeView !== "undefined" ? activeView : "viewMap");
+  const dockInHeader = Boolean(active && active !== "viewMap");
+  const root = document.getElementById("aleshaRoot");
+  const toggle = document.getElementById("aiToggle");
+  const tip = document.getElementById("aiTip");
+  const menu = document.getElementById("aiMenu");
+  const headerBtn = document.getElementById("headerAiBtn");
+  if (headerBtn) {
+    const canShow = dockInHeader && root && !root.hidden;
+    headerBtn.classList.toggle("hidden", !canShow);
+    headerBtn.classList.toggle("inline-flex", Boolean(canShow));
+  }
+  if (toggle) toggle.classList.toggle("hidden", dockInHeader);
+  if (tip) tip.classList.toggle("hidden", dockInHeader);
+  if (root) {
+    root.style.top = dockInHeader ? "4.5rem" : "";
+    root.style.bottom = dockInHeader ? "auto" : "";
+  }
+  if (menu) {
+    menu.style.top = dockInHeader ? "0px" : "";
+    menu.style.bottom = dockInHeader ? "auto" : "";
+    menu.style.marginBottom = dockInHeader ? "0px" : "";
+  }
+}
+
 function syncAleshaVisibility(visible) {
   const root = document.getElementById("aleshaRoot");
   if (!root) return;
@@ -72,6 +98,7 @@ function syncAleshaVisibility(visible) {
     setAleshaChat(false);
     setAleshaKiosk(false);
   }
+  syncAleshaDock();
 }
 
 function setAleshaMenu(open) {
@@ -79,6 +106,8 @@ function setAleshaMenu(open) {
   document.getElementById("aiMenuBackdrop").hidden = !open;
   document.getElementById("aleshaRoot").classList.toggle("is-open", open);
   document.getElementById("aiToggle").setAttribute("aria-expanded", open ? "true" : "false");
+  const headerBtn = document.getElementById("headerAiBtn");
+  if (headerBtn) headerBtn.setAttribute("aria-expanded", open ? "true" : "false");
   document.getElementById("aiToggleIcon").className = open ? "fa-solid fa-xmark text-xl" : "fa-solid fa-comment-dots text-xl";
 }
 
@@ -1009,6 +1038,9 @@ function stopAleshaRecording(cancel) {
 }
 
 document.getElementById("aiToggle").addEventListener("click", () => {
+  setAleshaMenu(document.getElementById("aiMenu").hidden);
+});
+document.getElementById("headerAiBtn")?.addEventListener("click", () => {
   setAleshaMenu(document.getElementById("aiMenu").hidden);
 });
 document.getElementById("aiMenuBackdrop").addEventListener("click", () => setAleshaMenu(false));

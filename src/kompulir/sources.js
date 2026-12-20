@@ -216,16 +216,43 @@ const SOURCES = [
     table: 'tbl_import_data_kecelakaan_irsms',
     where: `is_delete::text = '0' AND is_valid = 1 AND tanggal_kejadian BETWEEN $1::date AND $2::date`,
     reportAggregate: 'count(*)',
-    group: ['tanggal_kejadian', 'polda', 'polres', 'tingkat_kecelakaan'],
+    group: [
+      'tanggal_kejadian',
+      'polda',
+      'polres',
+      'tingkat_kecelakaan',
+      'tipe_kecelakaan',
+      'cuaca',
+      'kecelakaan_menonjol',
+      'fungsi_jalan',
+      'kelas_jalan',
+      'tipe_jalan',
+      'kemiringan_jalan',
+      'status_jalan',
+      'kondisi_permukaan_jalan',
+      'bentuk_geometri',
+    ],
     columns: [
       dateColumn('tanggal_kejadian', 'Tanggal kejadian'),
       column('polda', 'Polda', 'polda'),
       column('polres', 'Polres', 'polres'),
-      column('tingkat_kecelakaan', 'Tingkat kecelakaan', 'tingkat_kecelakaan'),
-      column('jumlah_laka', 'Jumlah laka', 'count(*)::int AS jumlah_laka', true),
+      column('total_laka', 'Total laka', 'count(*)::int AS total_laka', true),
       column('meninggal', 'Meninggal', 'sum(jumlah_md)::float8 AS meninggal', true),
       column('luka_berat', 'Luka berat', 'sum(jumlah_lb)::float8 AS luka_berat', true),
       column('luka_ringan', 'Luka ringan', 'sum(jumlah_lr)::float8 AS luka_ringan', true),
+      column('kermat_non_kendaraan', 'Kermat non kendaraan', 'sum(kerugian_material_non_kendaraan)::float8 AS kermat_non_kendaraan', true),
+      column('kermat_kendaraan', 'Kermat kendaraan', 'sum(kerugian_material_kendaraan)::float8 AS kermat_kendaraan', true),
+      column('tingkat_kecelakaan', 'Tingkat kecelakaan', 'tingkat_kecelakaan'),
+      column('tipe_kecelakaan', 'Tipe kecelakaan', 'tipe_kecelakaan'),
+      column('cuaca', 'Cuaca', 'cuaca'),
+      column('kecelakaan_menonjol', 'Kecelakaan menonjol', 'kecelakaan_menonjol'),
+      column('fungsi_jalan', 'Fungsi jalan', 'fungsi_jalan'),
+      column('kelas_jalan', 'Kelas jalan', 'kelas_jalan'),
+      column('tipe_jalan', 'Tipe jalan', 'tipe_jalan'),
+      column('kemiringan_jalan', 'Kemiringan jalan', 'kemiringan_jalan'),
+      column('status_jalan', 'Status jalan', 'status_jalan'),
+      column('kondisi_permukaan_jalan', 'Kondisi permukaan jalan', 'kondisi_permukaan_jalan'),
+      column('bentuk_geometri', 'Bentuk geometri', 'bentuk_geometri'),
     ],
   },
   {
@@ -329,7 +356,7 @@ function measureExpr(column) {
 }
 
 function totalExpr(source) {
-  const jumlah = source.columns.find((item) => item.key === 'jumlah_data' || item.key === 'jumlah_laka');
+  const jumlah = source.columns.find((item) => item.key === 'jumlah_data' || item.key === 'jumlah_laka' || item.key === 'total_laka');
   if (jumlah) return measureExpr(jumlah);
   return source.columns.filter((item) => item.numeric).map(measureExpr).join(' + ');
 }
@@ -1529,6 +1556,522 @@ async function loadMapLakaPinDetail(rowid) {
   };
 }
 
+async function loadIrsmsAccidentDetails({
+  start,
+  end,
+  polda = 'all',
+  polres = 'all',
+  tingkat = 'all',
+  search = '',
+  page = 1,
+  pageSize = 5,
+}) {
+  const poldaNames = officialPoldaNames(polda);
+  const polresName = !polres || polres === 'all' ? '' : String(polres).trim();
+  const baseParams = [start, end];
+  const scope = hudScopeSql(poldaNames, polresName, baseParams.length + 1);
+  const params = baseParams.concat(scope.params);
+  const whereParts = [
+    `x.is_delete::text = '0'`,
+    `x.is_valid = 1`,
+    `x.tanggal_kejadian BETWEEN $1::date AND $2::date`,
+    `(${scope.sql})`,
+  ];
+
+  const cleanTingkat = String(tingkat || '').trim().toLowerCase();
+  if (cleanTingkat && cleanTingkat !== 'all') {
+    params.push(cleanTingkat);
+    whereParts.push(`x.tingkat_kecelakaan = $${params.length}`);
+  }
+
+  const q = String(search || '').trim();
+  if (q) {
+    params.push(`%${q}%`);
+    const qIdx = params.length;
+    whereParts.push(`(
+      coalesce(x.no_laka, '') ILIKE $${qIdx}
+      OR coalesce(x.nama_jalan, '') ILIKE $${qIdx}
+      OR coalesce(x.polres::text, '') ILIKE $${qIdx}
+      OR coalesce(x.polda::text, '') ILIKE $${qIdx}
+      OR coalesce(x.tipe_kecelakaan, '') ILIKE $${qIdx}
+    )`);
+  }
+
+  const baseWhere = whereParts.join(' AND ');
+  const safeSize = Math.min(100, Math.max(5, Number(pageSize) || 5));
+  const safePage = Math.max(1, Number(page) || 1);
+  const offset = (safePage - 1) * safeSize;
+
+  const limitIdx = params.length + 1;
+  const offsetIdx = params.length + 2;
+  const pagedParams = params.concat([safeSize, offset]);
+
+  const [summaryRes, idsRes] = await Promise.all([
+    safeQuery(
+      `SELECT count(*)::int AS total,
+              coalesce(sum(x.jumlah_md), 0)::bigint AS md,
+              coalesce(sum(x.jumlah_lb), 0)::bigint AS lb,
+              coalesce(sum(x.jumlah_lr), 0)::bigint AS lr,
+              coalesce(sum(coalesce(x.kerugian_material_kendaraan, 0) + coalesce(x.kerugian_material_non_kendaraan, 0)), 0)::bigint AS kermat
+         FROM tbl_import_data_kecelakaan_irsms x
+        WHERE ${baseWhere}`,
+      params
+    ),
+    safeQuery(
+      `SELECT x.rowid::bigint AS rowid
+         FROM tbl_import_data_kecelakaan_irsms x
+        WHERE ${baseWhere}
+        ORDER BY x.tanggal_kejadian DESC, x.rowid DESC
+        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      pagedParams
+    ),
+  ]);
+
+  const sumRow = summaryRes.rows[0] || {};
+  const rowids = idsRes.rows.map((r) => Number(r.rowid)).filter((id) => Number.isFinite(id) && id > 0);
+  const total = Number(sumRow.total) || 0;
+  const totalPages = Math.max(1, Math.ceil(total / safeSize));
+
+  let items = [];
+  if (rowids.length) {
+    const latSql = coordExpr('x', 'koordinat_gps_lintang');
+    const lngSql = coordExpr('x', 'koordinat_gps_bujur');
+    const joinRes = await safeQuery(
+      `SELECT x.rowid::bigint AS id,
+              coalesce(nullif(btrim(x.no_laka), ''), '') AS no_laka,
+              coalesce(nullif(btrim(x.polda::text), ''), '') AS polda,
+              coalesce(nullif(btrim(x.polres::text), ''), '') AS polres,
+              to_char(x.tanggal_kejadian, 'YYYY-MM-DD') AS tanggal_kejadian,
+              coalesce(to_char(x.waktu_kejadian, 'HH24:MI'), '') AS waktu_kejadian,
+              coalesce(nullif(btrim(x.tingkat_kecelakaan), ''), '') AS tingkat_kecelakaan,
+              coalesce(x.jumlah_md, 0)::int AS jumlah_md,
+              coalesce(x.jumlah_lb, 0)::int AS jumlah_lb,
+              coalesce(x.jumlah_lr, 0)::int AS jumlah_lr,
+              coalesce(nullif(btrim(x.nama_jalan), ''), '') AS nama_jalan,
+              coalesce(nullif(btrim(x.tipe_kecelakaan), ''), '') AS tipe_kecelakaan,
+              coalesce(nullif(btrim(x.cuaca), ''), '') AS cuaca,
+              coalesce(nullif(btrim(x.kondisi_cahaya), ''), '') AS kondisi_cahaya,
+              coalesce(nullif(btrim(x.kecelakaan_menonjol), ''), '') AS kecelakaan_menonjol,
+              coalesce(nullif(btrim(x.fungsi_jalan), ''), '') AS fungsi_jalan,
+              coalesce(nullif(btrim(x.kelas_jalan), ''), '') AS kelas_jalan,
+              coalesce(nullif(btrim(x.tipe_jalan), ''), '') AS tipe_jalan,
+              coalesce(nullif(btrim(x.status_jalan), ''), '') AS status_jalan,
+              coalesce(nullif(btrim(x.kondisi_permukaan_jalan), ''), '') AS kondisi_permukaan_jalan,
+              coalesce(nullif(btrim(x.bentuk_geometri), ''), '') AS bentuk_geometri,
+              coalesce(nullif(btrim(x.kemiringan_jalan), ''), '') AS kemiringan_jalan,
+              coalesce(nullif(btrim(x.titik_acuan), ''), '') AS titik_acuan,
+              coalesce(x.batas_kecepatan_lokasi, 0)::int AS batas_kecepatan,
+              coalesce(x.kerugian_material_kendaraan, 0)::bigint AS kermat_kendaraan,
+              coalesce(x.kerugian_material_non_kendaraan, 0)::bigint AS kermat_non_kendaraan,
+              coalesce(nullif(btrim(x.keterangan_kerugian), ''), '') AS keterangan_kerugian,
+              ${latSql} AS lat,
+              ${lngSql} AS lng,
+              k.rowid::bigint AS korban_id,
+              coalesce(nullif(btrim(k.nama), ''), '') AS korban_nama,
+              coalesce(nullif(btrim(k.jenis_korban), ''), '') AS jenis_korban,
+              coalesce(nullif(btrim(k.jenis_kelamin), ''), '') AS korban_jk,
+              k.usia AS korban_usia,
+              coalesce(nullif(btrim(k.pendidikan), ''), '') AS korban_pendidikan,
+              coalesce(nullif(btrim(k.pekerjaan), ''), '') AS korban_pekerjaan,
+              coalesce(nullif(btrim(k.jenis_sim), ''), '') AS korban_sim,
+              coalesce(nullif(btrim(k.jenis_kendaraan), ''), '') AS korban_kendaraan,
+              coalesce(nullif(btrim(k.tipe_kendaraan), ''), '') AS korban_tipe_kendaraan,
+              coalesce(nullif(btrim(k.alamat), ''), '') AS korban_alamat
+         FROM tbl_import_data_kecelakaan_irsms x
+         LEFT JOIN tbl_import_data_detail_korban_kecelakaan_irsms k
+           ON k.no_laka = x.no_laka
+          AND k.is_delete::text = '0'
+          AND k.is_valid = 1
+        WHERE x.rowid = ANY($1::bigint[])
+        ORDER BY x.tanggal_kejadian DESC, x.rowid DESC, k.rowid ASC NULLS LAST`,
+      [rowids]
+    );
+
+    const byId = new Map();
+    joinRes.rows.forEach((r) => {
+      const id = Number(r.id);
+      let acc = byId.get(id);
+      if (!acc) {
+        acc = {
+          id,
+          no_laka: r.no_laka || '—',
+          polda: r.polda || '—',
+          polres: r.polres || '—',
+          tanggal_kejadian: r.tanggal_kejadian || '',
+          waktu_kejadian: r.waktu_kejadian || '',
+          tingkat_kecelakaan: r.tingkat_kecelakaan || '',
+          jumlah_md: Number(r.jumlah_md) || 0,
+          jumlah_lb: Number(r.jumlah_lb) || 0,
+          jumlah_lr: Number(r.jumlah_lr) || 0,
+          nama_jalan: cleanRoadText(r.nama_jalan) || '',
+          tipe_kecelakaan: r.tipe_kecelakaan || '',
+          cuaca: r.cuaca || '',
+          kondisi_cahaya: r.kondisi_cahaya || '',
+          kecelakaan_menonjol: r.kecelakaan_menonjol || '',
+          fungsi_jalan: r.fungsi_jalan || '',
+          kelas_jalan: r.kelas_jalan || '',
+          tipe_jalan: r.tipe_jalan || '',
+          status_jalan: r.status_jalan || '',
+          kondisi_permukaan_jalan: r.kondisi_permukaan_jalan || '',
+          bentuk_geometri: r.bentuk_geometri || '',
+          kemiringan_jalan: r.kemiringan_jalan || '',
+          titik_acuan: r.titik_acuan || '',
+          batas_kecepatan: Number(r.batas_kecepatan) || 0,
+          kermat_kendaraan: Number(r.kermat_kendaraan) || 0,
+          kermat_non_kendaraan: Number(r.kermat_non_kendaraan) || 0,
+          keterangan_kerugian: r.keterangan_kerugian || '',
+          lat: r.lat !== null && r.lat !== undefined ? Number(r.lat) : null,
+          lng: r.lng !== null && r.lng !== undefined ? Number(r.lng) : null,
+          korban: [],
+        };
+        byId.set(id, acc);
+      }
+      if (r.korban_id !== null && r.korban_id !== undefined) {
+        acc.korban.push({
+          id: Number(r.korban_id),
+          nama: r.korban_nama || 'Anonim / Tanpa Nama',
+          jenis_korban: r.jenis_korban || '',
+          jenis_kelamin: r.korban_jk || '',
+          usia: r.korban_usia !== null && r.korban_usia !== undefined ? Number(r.korban_usia) : null,
+          pendidikan: r.korban_pendidikan || '',
+          pekerjaan: r.korban_pekerjaan || '',
+          jenis_sim: r.korban_sim || '',
+          jenis_kendaraan: r.korban_kendaraan || '',
+          tipe_kendaraan: r.korban_tipe_kendaraan || '',
+          alamat: r.korban_alamat || '',
+        });
+      }
+    });
+    items = rowids.map((id) => byId.get(id)).filter(Boolean);
+  }
+
+  return {
+    ok: true,
+    start,
+    end,
+    page: Math.min(safePage, totalPages),
+    pageSize: safeSize,
+    total,
+    totalPages,
+    summary: {
+      total,
+      md: Number(sumRow.md) || 0,
+      lb: Number(sumRow.lb) || 0,
+      lr: Number(sumRow.lr) || 0,
+      kermat: Number(sumRow.kermat) || 0,
+    },
+    items,
+  };
+}
+
+const CROSSTAB_DIMENSIONS = {
+  usia: {
+    label: 'Kelompok Usia',
+    sql: `CASE
+      WHEN k.usia IS NULL THEN 'Tidak Diketahui'
+      WHEN k.usia < 17 THEN '< 17 Tahun'
+      WHEN k.usia BETWEEN 17 AND 19 THEN '17–19 Tahun'
+      WHEN k.usia BETWEEN 20 AND 25 THEN '20–25 Tahun'
+      WHEN k.usia BETWEEN 26 AND 35 THEN '26–35 Tahun'
+      WHEN k.usia BETWEEN 36 AND 50 THEN '36–50 Tahun'
+      ELSE '> 50 Tahun'
+    END`,
+    order: ['< 17 Tahun', '17–19 Tahun', '20–25 Tahun', '26–35 Tahun', '36–50 Tahun', '> 50 Tahun', 'Tidak Diketahui'],
+  },
+  jenis_kelamin: {
+    label: 'Jenis Kelamin',
+    sql: `coalesce(nullif(nullif(btrim(k.jenis_kelamin), ''), '-'), 'Tidak Diketahui')`,
+    order: ['Laki-laki', 'Perempuan', 'Tidak Diketahui'],
+  },
+  jenis_kendaraan: {
+    label: 'Jenis Kendaraan',
+    sql: `coalesce(nullif(nullif(btrim(k.jenis_kendaraan), ''), '-'), 'Tidak Diketahui')`,
+    order: [
+      'SEPEDA MOTOR (R2 + R3)',
+      'MOBIL PENUMPANG',
+      'ANGKUTAN BARANG',
+      'ANGKUTAN ORANG (BUS)',
+      'TIDAK BERMOTOR',
+      'TIDAK TERIDENTIFIKASI (TABRAK LARI)',
+      'KERETA API',
+      'RANSUS',
+      'Tidak Diketahui',
+    ],
+  },
+  tipe_kecelakaan: {
+    label: 'Pola / Tipe Kejadian',
+    sql: `coalesce(nullif(nullif(btrim(x.tipe_kecelakaan), ''), '-'), 'Tidak Diketahui')`,
+  },
+  tingkat_kecelakaan: {
+    label: 'Tingkat Kecelakaan',
+    sql: `CASE lower(btrim(coalesce(x.tingkat_kecelakaan, '')))
+      WHEN 'berat' THEN 'Berat'
+      WHEN 'sedang' THEN 'Sedang'
+      WHEN 'ringan' THEN 'Ringan'
+      ELSE 'Tidak Diketahui'
+    END`,
+    order: ['Berat', 'Sedang', 'Ringan', 'Tidak Diketahui'],
+  },
+  jenis_sim: {
+    label: 'Kepemilikan SIM',
+    sql: `coalesce(nullif(nullif(btrim(k.jenis_sim), ''), '-'), 'Tidak Diketahui')`,
+  },
+  cuaca: {
+    label: 'Kondisi Cuaca',
+    sql: `coalesce(nullif(nullif(btrim(x.cuaca), ''), '-'), 'Tidak Diketahui')`,
+  },
+  waktu: {
+    label: 'Rentang Waktu Kejadian',
+    sql: `CASE
+      WHEN x.waktu_kejadian IS NULL THEN 'Tidak Diketahui'
+      WHEN EXTRACT(HOUR FROM x.waktu_kejadian) BETWEEN 0 AND 5 THEN 'Dini Hari (00–05)'
+      WHEN EXTRACT(HOUR FROM x.waktu_kejadian) BETWEEN 6 AND 11 THEN 'Pagi (06–11)'
+      WHEN EXTRACT(HOUR FROM x.waktu_kejadian) BETWEEN 12 AND 17 THEN 'Siang/Sore (12–17)'
+      ELSE 'Malam (18–23)'
+    END`,
+    order: ['Pagi (06–11)', 'Siang/Sore (12–17)', 'Malam (18–23)', 'Dini Hari (00–05)', 'Tidak Diketahui'],
+  },
+};
+
+function sortCrosstabLabels(entries, dimMeta) {
+  const order = (dimMeta && dimMeta.order) || null;
+  return entries.slice().sort((a, b) => {
+    if (order) {
+      const ia = order.indexOf(a.key);
+      const ib = order.indexOf(b.key);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+    }
+    return b.laka - a.laka || String(a.key).localeCompare(String(b.key), 'id');
+  });
+}
+
+async function loadIrsmsAccidentCrosstab({
+  start,
+  end,
+  polda = 'all',
+  polres = 'all',
+  tingkat = 'all',
+  rowDim = 'usia',
+  colDim = 'jenis_kelamin',
+  ageMin = '',
+  ageMax = '',
+  gender = 'all',
+  vehicle = 'all',
+  sim = 'all',
+  pola = '',
+}) {
+  const rowKey = CROSSTAB_DIMENSIONS[rowDim] ? rowDim : 'usia';
+  const colKey = CROSSTAB_DIMENSIONS[colDim] ? colDim : 'jenis_kelamin';
+  const rowMeta = CROSSTAB_DIMENSIONS[rowKey];
+  const colMeta = CROSSTAB_DIMENSIONS[colKey];
+
+  const poldaNames = officialPoldaNames(polda);
+  const polresName = !polres || polres === 'all' ? '' : String(polres).trim();
+  const baseParams = [start, end];
+  const scope = hudScopeSql(poldaNames, polresName, baseParams.length + 1);
+  const params = baseParams.concat(scope.params);
+  const whereParts = [
+    `x.is_delete::text = '0'`,
+    `x.is_valid = 1`,
+    `x.tanggal_kejadian BETWEEN $1::date AND $2::date`,
+    `(${scope.sql})`,
+  ];
+
+  const cleanTingkat = String(tingkat || '').trim().toLowerCase();
+  if (cleanTingkat && cleanTingkat !== 'all') {
+    params.push(cleanTingkat);
+    whereParts.push(`x.tingkat_kecelakaan = $${params.length}`);
+  }
+
+  const minAgeNum = ageMin !== '' && ageMin !== null && ageMin !== undefined ? Number(ageMin) : NaN;
+  const maxAgeNum = ageMax !== '' && ageMax !== null && ageMax !== undefined ? Number(ageMax) : NaN;
+  if (Number.isFinite(minAgeNum) && minAgeNum >= 0) {
+    params.push(Math.floor(minAgeNum));
+    whereParts.push(`k.usia >= $${params.length}`);
+  }
+  if (Number.isFinite(maxAgeNum) && maxAgeNum >= 0) {
+    params.push(Math.floor(maxAgeNum));
+    whereParts.push(`k.usia <= $${params.length}`);
+  }
+
+  const cleanGender = String(gender || '').trim();
+  if (cleanGender && cleanGender !== 'all') {
+    if (/^tidak\s+diketahui$/i.test(cleanGender)) {
+      whereParts.push(`(k.rowid IS NOT NULL AND (k.jenis_kelamin IS NULL OR btrim(k.jenis_kelamin) IN ('', '-', 'Tidak Diketahui')))`);
+    } else {
+      params.push(cleanGender);
+      whereParts.push(`k.jenis_kelamin = $${params.length}`);
+    }
+  }
+
+  const cleanVehicle = String(vehicle || '').trim();
+  if (cleanVehicle && cleanVehicle !== 'all') {
+    if (/^mobil$/i.test(cleanVehicle)) {
+      whereParts.push(`k.jenis_kendaraan ILIKE '%MOBIL%'`);
+    } else if (/^tidak\s+diketahui$/i.test(cleanVehicle)) {
+      whereParts.push(`(k.rowid IS NOT NULL AND (k.jenis_kendaraan IS NULL OR btrim(k.jenis_kendaraan) IN ('', '-')))`);
+    } else {
+      params.push(cleanVehicle);
+      whereParts.push(`k.jenis_kendaraan = $${params.length}`);
+    }
+  }
+
+  const cleanSim = String(sim || '').trim();
+  if (cleanSim && cleanSim !== 'all') {
+    params.push(`%${cleanSim}%`);
+    whereParts.push(`k.jenis_sim ILIKE $${params.length}`);
+  }
+
+  const cleanPola = String(pola || '').trim();
+  if (cleanPola && cleanPola !== 'all') {
+    params.push(cleanPola);
+    whereParts.push(`x.tipe_kecelakaan = $${params.length}`);
+  }
+
+  const baseFromWhere = `
+    FROM tbl_import_data_kecelakaan_irsms x
+    LEFT JOIN tbl_import_data_detail_korban_kecelakaan_irsms k
+      ON k.no_laka = x.no_laka
+     AND k.is_delete::text = '0'
+     AND k.is_valid = 1
+   WHERE ${whereParts.join(' AND ')}`;
+
+  const cellsSql = `
+    SELECT (${rowMeta.sql}) AS dim_row,
+           (${colMeta.sql}) AS dim_col,
+           count(DISTINCT x.rowid)::int AS total_laka,
+           count(k.rowid)::int AS total_korban
+    ${baseFromWhere}
+    GROUP BY 1, 2`;
+
+  const rowSql = `
+    SELECT (${rowMeta.sql}) AS dim_row,
+           count(DISTINCT x.rowid)::int AS total_laka,
+           count(k.rowid)::int AS total_korban
+    ${baseFromWhere}
+    GROUP BY 1`;
+
+  const colSql = `
+    SELECT (${colMeta.sql}) AS dim_col,
+           count(DISTINCT x.rowid)::int AS total_laka,
+           count(k.rowid)::int AS total_korban
+    ${baseFromWhere}
+    GROUP BY 1`;
+
+  const grandSql = `
+    SELECT count(DISTINCT x.rowid)::int AS total_laka,
+           count(k.rowid)::int AS total_korban
+    ${baseFromWhere}`;
+
+  const [cellsRes, grandRes] = await Promise.all([
+    safeQuery(cellsSql, params),
+    safeQuery(grandSql, params),
+  ]);
+  const [rowRes, colRes] = await Promise.all([
+    safeQuery(rowSql, params),
+    safeQuery(colSql, params),
+  ]);
+
+  const gRow = grandRes.rows[0] || {};
+  const grandTotal = {
+    laka: Number(gRow.total_laka) || 0,
+    korban: Number(gRow.total_korban) || 0,
+  };
+
+  const rowTotalsRaw = rowRes.rows.map((r) => ({
+    key: String(r.dim_row || 'Tidak Diketahui'),
+    laka: Number(r.total_laka) || 0,
+    korban: Number(r.total_korban) || 0,
+  }));
+  const colTotalsRaw = colRes.rows.map((r) => ({
+    key: String(r.dim_col || 'Tidak Diketahui'),
+    laka: Number(r.total_laka) || 0,
+    korban: Number(r.total_korban) || 0,
+  }));
+  const cellMap = new Map();
+  cellsRes.rows.forEach((r) => {
+    const rk = String(r.dim_row || 'Tidak Diketahui');
+    const ck = String(r.dim_col || 'Tidak Diketahui');
+    cellMap.set(`${rk}|||${ck}`, {
+      laka: Number(r.total_laka) || 0,
+      korban: Number(r.total_korban) || 0,
+    });
+  });
+
+  const sortedColsAll = sortCrosstabLabels(colTotalsRaw, colMeta);
+  const MAX_COLS = 8;
+  let cols = sortedColsAll;
+  let colOverflowKeys = null;
+  if (sortedColsAll.length > MAX_COLS) {
+    const head = sortedColsAll.slice(0, MAX_COLS - 1);
+    const tail = sortedColsAll.slice(MAX_COLS - 1);
+    colOverflowKeys = new Set(tail.map((c) => c.key));
+    const tailSum = tail.reduce((acc, c) => ({ laka: acc.laka + c.laka, korban: acc.korban + c.korban }), { laka: 0, korban: 0 });
+    cols = head.concat([{ key: 'Lainnya', laka: tailSum.laka, korban: tailSum.korban, isOther: true }]);
+  }
+
+  const sortedRowsAll = sortCrosstabLabels(rowTotalsRaw, rowMeta).slice(0, 30);
+  const rows = sortedRowsAll.map((rt) => {
+    const cells = {};
+    cols.forEach((c) => {
+      if (c.isOther && colOverflowKeys) {
+        let laka = 0;
+        let korban = 0;
+        colOverflowKeys.forEach((ok) => {
+          const hit = cellMap.get(`${rt.key}|||${ok}`);
+          if (hit) {
+            laka += hit.laka;
+            korban += hit.korban;
+          }
+        });
+        cells[c.key] = { laka, korban };
+      } else {
+        cells[c.key] = cellMap.get(`${rt.key}|||${c.key}`) || { laka: 0, korban: 0 };
+      }
+    });
+    return {
+      key: rt.key,
+      totalLaka: rt.laka,
+      totalKorban: rt.korban,
+      cells,
+    };
+  });
+
+  return {
+    ok: true,
+    start,
+    end,
+    rowDim: rowKey,
+    rowLabel: rowMeta.label,
+    colDim: colKey,
+    colLabel: colMeta.label,
+    grandTotal,
+    cols,
+    rows,
+  };
+}
+
+async function loadIrsmsPolaOptions() {
+  const res = await safeQuery(
+    `SELECT tipe_kecelakaan AS val, count(*)::int AS cnt
+       FROM tbl_import_data_kecelakaan_irsms
+      WHERE is_delete::text = '0'
+        AND is_valid = 1
+        AND tanggal_kejadian >= '2025-01-01'::date
+        AND tipe_kecelakaan IS NOT NULL
+        AND btrim(tipe_kecelakaan) NOT IN ('', '-')
+      GROUP BY 1
+      ORDER BY 2 DESC
+      LIMIT 60`
+  );
+  return {
+    ok: true,
+    items: res.rows.map((r) => ({ value: r.val, count: Number(r.cnt) || 0 })),
+  };
+}
+
 module.exports = {
   loadSourceSummary,
   loadSourceDetail,
@@ -1537,6 +2080,9 @@ module.exports = {
   loadMapHudPins,
   loadMapLakaPins,
   loadMapLakaPinDetail,
+  loadIrsmsAccidentDetails,
+  loadIrsmsAccidentCrosstab,
+  loadIrsmsPolaOptions,
   loadWilayahCatalog,
   resolveRoadNameFromCoords,
   cleanRoadText,
