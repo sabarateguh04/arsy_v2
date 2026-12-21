@@ -612,6 +612,29 @@
       });
     })();
 
+    const CT_ANATOMY_META = [
+      { key: "pendidikan", label: "Pendidikan", defaultLabel: "Semua Pendidikan", icon: "fa-graduation-cap", toneClass: "border-purple-200 bg-purple-50/80 text-purple-900" },
+      { key: "pekerjaan", label: "Pekerjaan", defaultLabel: "Semua Pekerjaan", icon: "fa-briefcase", toneClass: "border-fuchsia-200 bg-fuchsia-50/80 text-fuchsia-900" },
+      { key: "fungsi_jalan", label: "Fungsi Jalan", defaultLabel: "Semua Fungsi Jalan", icon: "fa-road", toneClass: "border-emerald-200 bg-emerald-50/80 text-emerald-900" },
+      { key: "kelas_jalan", label: "Kelas Jalan", defaultLabel: "Semua Kelas Jalan", icon: "fa-layer-group", toneClass: "border-emerald-200 bg-emerald-50/80 text-emerald-900" },
+      { key: "tipe_jalan", label: "Tipe Jalan", defaultLabel: "Semua Tipe Jalan", icon: "fa-arrows-left-right", toneClass: "border-teal-200 bg-teal-50/80 text-teal-900" },
+      { key: "kemiringan_jalan", label: "Kemiringan", defaultLabel: "Semua Kemiringan", icon: "fa-mountain", toneClass: "border-cyan-200 bg-cyan-50/80 text-cyan-900" },
+      { key: "status_jalan", label: "Status Jalan", defaultLabel: "Semua Status Jalan", icon: "fa-landmark", toneClass: "border-sky-200 bg-sky-50/80 text-sky-900" },
+      { key: "bentuk_geometri", label: "Geometri", defaultLabel: "Semua Geometri", icon: "fa-draw-polygon", toneClass: "border-blue-200 bg-blue-50/80 text-blue-900" },
+      { key: "kondisi_permukaan_jalan", label: "Permukaan", defaultLabel: "Semua Permukaan", icon: "fa-grip-lines", toneClass: "border-slate-300 bg-slate-100/80 text-slate-800" },
+      { key: "cuaca", label: "Cuaca", defaultLabel: "Semua Cuaca", icon: "fa-cloud-rain", toneClass: "border-sky-200 bg-sky-50/80 text-sky-900" },
+      { key: "kecelakaan_menonjol", label: "Menonjol", defaultLabel: "Semua", icon: "fa-star", toneClass: "border-amber-200 bg-amber-50/80 text-amber-900" },
+      { key: "kondisi_cahaya", label: "Cahaya", defaultLabel: "Semua Cahaya", icon: "fa-sun", toneClass: "border-yellow-200 bg-yellow-50/80 text-yellow-900" },
+      { key: "titik_acuan", label: "Titik Acuan", defaultLabel: "Semua Titik Acuan", icon: "fa-map-pin", toneClass: "border-rose-200 bg-rose-50/80 text-rose-900" },
+      { key: "arah_lokasi_kecelakaan", label: "Arah Lokasi", defaultLabel: "Semua Arah", icon: "fa-compass", toneClass: "border-indigo-200 bg-indigo-50/80 text-indigo-900" }
+    ];
+
+    function ctEmptyAnatomyState() {
+      const state = {};
+      CT_ANATOMY_META.forEach((m) => { state[m.key] = "all"; });
+      return state;
+    }
+
     const crosstabState = {
       hasActivated: false,
       dateStart: "",
@@ -630,26 +653,63 @@
       sim: "all",
       pola: "all",
       polaLoaded: false,
+      anatomy: ctEmptyAnatomyState(),
+      anatomyOptionsLoaded: false,
+      anatomyOptionsPromise: null,
       lastPayload: null,
       abortCtrl: null
     };
 
+    function updateCrosstabAnatomyBadge() {
+      const badge = document.getElementById("ctAnatomyActiveBadge");
+      if (!badge) return;
+      const count = CT_ANATOMY_META.reduce((acc, m) => {
+        const val = crosstabState.anatomy && crosstabState.anatomy[m.key];
+        return acc + (val && val !== "all" ? 1 : 0);
+      }, 0);
+      badge.textContent = String(count);
+      badge.classList.toggle("hidden", count === 0);
+    }
+
     async function ensureCrosstabPolaOptions() {
-      const sel = document.getElementById("ctPola");
-      if (!sel || crosstabState.polaLoaded) return;
-      try {
-        const res = await fetch("/api/kompulir/laka-pola", { credentials: "same-origin" });
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.items) && data.items.length) {
-          const prev = crosstabState.pola || "all";
-          sel.innerHTML = `<option value="all">Semua Pola</option>`
-            + data.items.map((p) => `<option value="${esc(p.value)}">${esc(p.value)}</option>`).join("");
-          sel.value = Array.from(sel.options).some((o) => o.value === prev) ? prev : "all";
-          crosstabState.polaLoaded = true;
+      if (crosstabState.anatomyOptionsLoaded) return;
+      if (crosstabState.anatomyOptionsPromise) return crosstabState.anatomyOptionsPromise;
+      crosstabState.anatomyOptionsPromise = (async () => {
+        try {
+          const res = await fetch("/api/kompulir/laka-anatomy-options", { credentials: "same-origin" });
+          const data = await res.json();
+          if (!data || !data.ok || !data.options) return;
+          const opts = data.options;
+
+          const polaSel = document.getElementById("ctPola");
+          const polaItems = Array.isArray(opts.tipe_kecelakaan) ? opts.tipe_kecelakaan : [];
+          if (polaSel && polaItems.length) {
+            const prev = crosstabState.pola || "all";
+            polaSel.innerHTML = `<option value="all">Semua Pola</option>`
+              + polaItems.map((p) => `<option value="${esc(p.value)}">${esc(p.value)}</option>`).join("");
+            polaSel.value = Array.from(polaSel.options).some((o) => o.value === prev) ? prev : "all";
+            crosstabState.polaLoaded = true;
+          }
+
+          CT_ANATOMY_META.forEach((meta) => {
+            const sel = document.querySelector(`[data-ct-anatomy="${meta.key}"]`);
+            if (!sel) return;
+            const prev = (crosstabState.anatomy && crosstabState.anatomy[meta.key]) || "all";
+            const items = Array.isArray(opts[meta.key]) ? opts[meta.key] : [];
+            sel.innerHTML = `<option value="all">${esc(meta.defaultLabel)}</option>`
+              + items.map((item) => `<option value="${esc(item.value)}">${esc(item.value)}</option>`).join("")
+              + `<option value="__null__">Tidak Diketahui / Kosong</option>`;
+            sel.value = Array.from(sel.options).some((o) => o.value === prev) ? prev : "all";
+          });
+
+          crosstabState.anatomyOptionsLoaded = true;
+        } catch (_err) {
+          /* abaikan, gunakan daftar fallback bawaan HTML */
+        } finally {
+          crosstabState.anatomyOptionsPromise = null;
         }
-      } catch (_err) {
-        /* abaikan, gunakan daftar fallback bawaan HTML */
-      }
+      })();
+      return crosstabState.anatomyOptionsPromise;
     }
 
     function ctDefaultPresetDates() {
@@ -751,6 +811,7 @@
       crosstabState.vehicle = "all";
       crosstabState.sim = "all";
       crosstabState.pola = "all";
+      crosstabState.anatomy = ctEmptyAnatomyState();
       if (level === "nasional") {
         crosstabState.polda = "all";
         crosstabState.polres = "all";
@@ -817,6 +878,14 @@
       setVal("ctVehicle", crosstabState.vehicle);
       setVal("ctSim", crosstabState.sim);
       setVal("ctPola", crosstabState.pola);
+      CT_ANATOMY_META.forEach((meta) => {
+        const sel = document.querySelector(`[data-ct-anatomy="${meta.key}"]`);
+        if (sel) {
+          const nextVal = (crosstabState.anatomy && crosstabState.anatomy[meta.key]) || "all";
+          sel.value = Array.from(sel.options).some((o) => o.value === nextVal) ? nextVal : "all";
+        }
+      });
+      updateCrosstabAnatomyBadge();
       const customWrap = document.getElementById("ctCustomAgeWrap");
       if (customWrap) customWrap.classList.toggle("hidden", crosstabState.agePreset !== "custom");
     }
@@ -882,6 +951,13 @@
       if (crosstabState.pola && crosstabState.pola !== "all") {
         chips.push(ctFilterChip("fa-road-circle-exclamation", "Pola", crosstabState.pola, "border-orange-200 bg-orange-50/80 text-orange-900"));
       }
+      CT_ANATOMY_META.forEach((meta) => {
+        const val = crosstabState.anatomy && crosstabState.anatomy[meta.key];
+        if (val && val !== "all") {
+          const displayVal = val === "__null__" ? "Tidak Diketahui" : val;
+          chips.push(ctFilterChip(meta.icon, meta.label, displayVal, meta.toneClass));
+        }
+      });
       return chips.join("");
     }
 
@@ -1081,6 +1157,12 @@
         sim: crosstabState.sim,
         pola: crosstabState.pola
       });
+      CT_ANATOMY_META.forEach((meta) => {
+        const val = crosstabState.anatomy && crosstabState.anatomy[meta.key];
+        if (val && val !== "all") {
+          params.set(meta.key, val);
+        }
+      });
 
       try {
         const res = await fetch(`/api/kompulir/laka-crosstab?${params.toString()}`, {
@@ -1231,6 +1313,29 @@
       });
       document.getElementById("ctPola")?.addEventListener("change", (e) => {
         crosstabState.pola = e.target.value || "all";
+        if (crosstabState.hasActivated) paintAccidentCrosstab();
+      });
+      document.getElementById("ctAnatomyToggle")?.addEventListener("click", () => {
+        const panel = document.getElementById("ctAnatomyPanel");
+        const btn = document.getElementById("ctAnatomyToggle");
+        const chev = document.getElementById("ctAnatomyChevron");
+        if (!panel) return;
+        const willOpen = panel.classList.contains("hidden");
+        panel.classList.toggle("hidden", !willOpen);
+        if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        if (chev) chev.classList.toggle("rotate-180", willOpen);
+        if (willOpen && !crosstabState.anatomyOptionsLoaded) {
+          ensureCrosstabPolaOptions();
+        }
+      });
+      document.getElementById("ctAnatomyPanel")?.addEventListener("change", (e) => {
+        const target = e.target;
+        if (!target || !target.matches || !target.matches("[data-ct-anatomy]")) return;
+        const key = target.getAttribute("data-ct-anatomy");
+        if (!key) return;
+        if (!crosstabState.anatomy) crosstabState.anatomy = ctEmptyAnatomyState();
+        crosstabState.anatomy[key] = target.value || "all";
+        updateCrosstabAnatomyBadge();
         if (crosstabState.hasActivated) paintAccidentCrosstab();
       });
       document.getElementById("ctResetBtn")?.addEventListener("click", () => {

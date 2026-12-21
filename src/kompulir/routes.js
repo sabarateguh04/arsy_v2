@@ -2,7 +2,7 @@ const express = require('express');
 const users = require('../users');
 const { query, ensureInfo, mapDbError } = require('./db');
 const { CATEGORIES, LEVELS, isVisibleCategory, kompulirScopeSql } = require('./categories');
-const { loadSourceSummary, loadSourceDetail, loadPeriodRows, loadMapHudSummary, loadMapHudPins, loadMapLakaPins, loadMapLakaPinDetail, loadIrsmsAccidentDetails, loadIrsmsAccidentCrosstab, loadIrsmsPolaOptions, loadWilayahCatalog, resolveRoadNameFromCoords, SOURCES } = require('./sources');
+const { loadSourceSummary, loadSourceDetail, loadPeriodRows, loadMapHudSummary, loadMapHudPins, loadMapLakaPins, loadMapLakaPinDetail, loadIrsmsAccidentDetails, loadIrsmsAccidentCrosstab, loadIrsmsPolaOptions, loadIrsmsAnatomyOptions, ANATOMY_FILTER_FIELDS, loadWilayahCatalog, resolveRoadNameFromCoords, SOURCES } = require('./sources');
 const { PERIODS, periodOf, filtersFor } = require('./periode');
 
 const router = express.Router();
@@ -578,8 +578,17 @@ router.get('/kompulir/laka-crosstab', asyncRoute(async (req, res) => {
     }
   }
 
+  const anatomyKeys = Object.keys(ANATOMY_FILTER_FIELDS);
+  const anatomy = {};
+  anatomyKeys.forEach((key) => {
+    const raw = req.query[key];
+    const val = raw !== undefined && raw !== null ? String(raw) : 'all';
+    anatomy[key] = val.trim() ? val : 'all';
+  });
+  const anatomyCacheKey = anatomyKeys.map((k) => `${k}=${anatomy[k]}`).join('&');
+
   const { polda, polres, scopeLevel } = await resolveAccidentScope(req);
-  const cacheKey = `laka-crosstab|${range.start}|${range.end}|${polda}|${polres}|${tingkat}|${rowDim}|${colDim}|${ageMin}|${ageMax}|${gender}|${vehicle}|${sim}|${pola}`;
+  const cacheKey = `laka-crosstab|${range.start}|${range.end}|${polda}|${polres}|${tingkat}|${rowDim}|${colDim}|${ageMin}|${ageMax}|${gender}|${vehicle}|${sim}|${pola}|${anatomyCacheKey}`;
   const payload = await cachedSource(cacheKey, () => loadIrsmsAccidentCrosstab({
     start: range.start,
     end: range.end,
@@ -594,6 +603,7 @@ router.get('/kompulir/laka-crosstab', asyncRoute(async (req, res) => {
     vehicle,
     sim,
     pola,
+    anatomy,
   }));
 
   res.json({
@@ -615,6 +625,11 @@ router.get('/kompulir/laka-crosstab', asyncRoute(async (req, res) => {
 
 router.get('/kompulir/laka-pola', asyncRoute(async (_req, res) => {
   const payload = await cachedSource('laka-pola-options', loadIrsmsPolaOptions);
+  res.json(payload);
+}));
+
+router.get('/kompulir/laka-anatomy-options', asyncRoute(async (_req, res) => {
+  const payload = await loadIrsmsAnatomyOptions();
   res.json(payload);
 }));
 
