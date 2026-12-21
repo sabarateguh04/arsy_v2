@@ -287,27 +287,65 @@
                       <label class="min-w-0">
                         <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Baris (Vertikal)</span>
                         <select id="ctRowDim" class="mt-0.5 h-8 w-full rounded-lg border border-indigo-200/80 bg-white px-2 text-xs font-semibold text-[#0b1f4a] outline-none transition focus:border-brand-blue">
-                          <option value="usia" selected>Kelompok Usia</option>
-                          <option value="jenis_kelamin">Jenis Kelamin</option>
-                          <option value="jenis_kendaraan">Jenis Kendaraan</option>
-                          <option value="tipe_kecelakaan">Pola Kejadian</option>
-                          <option value="tingkat_kecelakaan">Tingkat Laka</option>
-                          <option value="jenis_sim">Kepemilikan SIM</option>
-                          <option value="cuaca">Kondisi Cuaca</option>
-                          <option value="waktu">Waktu Kejadian</option>
+                          <optgroup label="Profil Korban">
+                            <option value="usia" selected>Kelompok Usia</option>
+                            <option value="jenis_kelamin">Jenis Kelamin</option>
+                            <option value="jenis_kendaraan">Jenis Kendaraan</option>
+                            <option value="jenis_sim">Kepemilikan SIM</option>
+                            <option value="pendidikan">Pendidikan</option>
+                            <option value="pekerjaan">Pekerjaan</option>
+                          </optgroup>
+                          <optgroup label="Anatomi Kejadian &amp; Lingkungan">
+                            <option value="tipe_kecelakaan">Pola Kejadian</option>
+                            <option value="tingkat_kecelakaan">Tingkat Kecelakaan</option>
+                            <option value="kecelakaan_menonjol">Kecelakaan Menonjol</option>
+                            <option value="cuaca">Kondisi Cuaca</option>
+                            <option value="kondisi_cahaya">Kondisi Cahaya</option>
+                            <option value="waktu">Rentang Waktu Kejadian</option>
+                            <option value="titik_acuan">Titik Acuan</option>
+                            <option value="arah_lokasi_kecelakaan">Arah Lokasi Kecelakaan</option>
+                          </optgroup>
+                          <optgroup label="Anatomi Jalan">
+                            <option value="fungsi_jalan">Fungsi Jalan</option>
+                            <option value="kelas_jalan">Kelas Jalan</option>
+                            <option value="tipe_jalan">Tipe Jalan</option>
+                            <option value="kemiringan_jalan">Kemiringan Jalan</option>
+                            <option value="status_jalan">Status Jalan</option>
+                            <option value="bentuk_geometri">Bentuk Geometri</option>
+                            <option value="kondisi_permukaan_jalan">Kondisi Permukaan Jalan</option>
+                          </optgroup>
                         </select>
                       </label>
                       <label class="min-w-0">
                         <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Kolom (Horizontal)</span>
                         <select id="ctColDim" class="mt-0.5 h-8 w-full rounded-lg border border-indigo-200/80 bg-white px-2 text-xs font-semibold text-[#0b1f4a] outline-none transition focus:border-brand-blue">
-                          <option value="jenis_kelamin" selected>Jenis Kelamin</option>
-                          <option value="jenis_kendaraan">Jenis Kendaraan</option>
-                          <option value="usia">Kelompok Usia</option>
-                          <option value="tingkat_kecelakaan">Tingkat Laka</option>
-                          <option value="tipe_kecelakaan">Pola Kejadian</option>
-                          <option value="jenis_sim">Kepemilikan SIM</option>
-                          <option value="cuaca">Kondisi Cuaca</option>
-                          <option value="waktu">Waktu Kejadian</option>
+                          <optgroup label="Profil Korban">
+                            <option value="usia">Kelompok Usia</option>
+                            <option value="jenis_kelamin" selected>Jenis Kelamin</option>
+                            <option value="jenis_kendaraan">Jenis Kendaraan</option>
+                            <option value="jenis_sim">Kepemilikan SIM</option>
+                            <option value="pendidikan">Pendidikan</option>
+                            <option value="pekerjaan">Pekerjaan</option>
+                          </optgroup>
+                          <optgroup label="Anatomi Kejadian &amp; Lingkungan">
+                            <option value="tipe_kecelakaan">Pola Kejadian</option>
+                            <option value="tingkat_kecelakaan">Tingkat Kecelakaan</option>
+                            <option value="kecelakaan_menonjol">Kecelakaan Menonjol</option>
+                            <option value="cuaca">Kondisi Cuaca</option>
+                            <option value="kondisi_cahaya">Kondisi Cahaya</option>
+                            <option value="waktu">Rentang Waktu Kejadian</option>
+                            <option value="titik_acuan">Titik Acuan</option>
+                            <option value="arah_lokasi_kecelakaan">Arah Lokasi Kecelakaan</option>
+                          </optgroup>
+                          <optgroup label="Anatomi Jalan">
+                            <option value="fungsi_jalan">Fungsi Jalan</option>
+                            <option value="kelas_jalan">Kelas Jalan</option>
+                            <option value="tipe_jalan">Tipe Jalan</option>
+                            <option value="kemiringan_jalan">Kemiringan Jalan</option>
+                            <option value="status_jalan">Status Jalan</option>
+                            <option value="bentuk_geometri">Bentuk Geometri</option>
+                            <option value="kondisi_permukaan_jalan">Kondisi Permukaan Jalan</option>
+                          </optgroup>
                         </select>
                       </label>
                       <label class="min-w-0">
@@ -323,10 +361,18 @@
                   </div>
 
                   <div class="rounded-xl border border-slate-200/80 bg-white p-2.5 xl:col-span-8">
-                    <p class="mb-2 flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0b1f4a]">
-                      <span class="grid h-4 w-4 place-items-center rounded-full bg-[#f97316] text-[9px] text-white">3</span>
-                      Filter Spesifik Korban &amp; Pola Kejadian (Opsional)
-                    </p>
+                    <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <p class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0b1f4a]">
+                        <span class="grid h-4 w-4 place-items-center rounded-full bg-[#f97316] text-[9px] text-white">3</span>
+                        Filter Spesifik Korban &amp; Pola Kejadian (Opsional)
+                      </p>
+                      <button type="button" id="ctAnatomyToggle" aria-expanded="false" class="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50/70 px-2.5 py-1 text-[10.5px] font-bold text-orange-800 transition hover:bg-orange-100">
+                        <i class="fa-solid fa-sliders text-[9.5px]"></i>
+                        <span>Filter Anatomi Laka (14)</span>
+                        <span id="ctAnatomyActiveBadge" class="hidden rounded-full bg-[#f97316] px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none text-white">0</span>
+                        <i id="ctAnatomyChevron" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+                      </button>
+                    </div>
                     <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-5">
                       <label class="min-w-0">
                         <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Filter Usia</span>
@@ -398,6 +444,102 @@
                         </select>
                       </label>
                     </div>
+                  </div>
+                </div>
+
+                <div id="ctAnatomyPanel" class="hidden rounded-xl border border-orange-200/70 bg-white p-3 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-orange-900">
+                      <i class="fa-solid fa-sliders text-[#f97316]"></i>
+                      Filter Anatomi Laka &amp; Profil Korban (14 Parameter IRSMS)
+                    </p>
+                    <span class="text-[10.5px] text-slate-500">Pilih nilai untuk menyaring hasil tabulasi silang</span>
+                  </div>
+                  <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-5">
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Pendidikan</span>
+                      <select data-ct-anatomy="pendidikan" id="ctAna_pendidikan" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Pendidikan</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Pekerjaan</span>
+                      <select data-ct-anatomy="pekerjaan" id="ctAna_pekerjaan" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Pekerjaan</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Fungsi Jalan</span>
+                      <select data-ct-anatomy="fungsi_jalan" id="ctAna_fungsi_jalan" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Fungsi Jalan</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Kelas Jalan</span>
+                      <select data-ct-anatomy="kelas_jalan" id="ctAna_kelas_jalan" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Kelas Jalan</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Tipe Jalan</span>
+                      <select data-ct-anatomy="tipe_jalan" id="ctAna_tipe_jalan" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Tipe Jalan</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Kemiringan Jalan</span>
+                      <select data-ct-anatomy="kemiringan_jalan" id="ctAna_kemiringan_jalan" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Kemiringan</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Status Jalan</span>
+                      <select data-ct-anatomy="status_jalan" id="ctAna_status_jalan" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Status Jalan</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Bentuk Geometri</span>
+                      <select data-ct-anatomy="bentuk_geometri" id="ctAna_bentuk_geometri" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Geometri</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Kondisi Permukaan Jalan</span>
+                      <select data-ct-anatomy="kondisi_permukaan_jalan" id="ctAna_kondisi_permukaan_jalan" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Permukaan</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Cuaca</span>
+                      <select data-ct-anatomy="cuaca" id="ctAna_cuaca" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Cuaca</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Kecelakaan Menonjol</span>
+                      <select data-ct-anatomy="kecelakaan_menonjol" id="ctAna_kecelakaan_menonjol" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Kondisi Cahaya</span>
+                      <select data-ct-anatomy="kondisi_cahaya" id="ctAna_kondisi_cahaya" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Cahaya</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Titik Acuan</span>
+                      <select data-ct-anatomy="titik_acuan" id="ctAna_titik_acuan" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Titik Acuan</option>
+                      </select>
+                    </label>
+                    <label class="min-w-0">
+                      <span class="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500">Arah Lokasi Kecelakaan</span>
+                      <select data-ct-anatomy="arah_lokasi_kecelakaan" id="ctAna_arah_lokasi_kecelakaan" class="mt-0.5 h-8 w-full min-w-0 max-w-full truncate rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs font-medium text-slate-800 outline-none transition focus:border-brand-blue focus:bg-white">
+                        <option value="all" selected>Semua Arah</option>
+                      </select>
+                    </label>
                   </div>
                 </div>
 

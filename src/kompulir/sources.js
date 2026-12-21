@@ -1831,6 +1831,76 @@ const CROSSTAB_DIMENSIONS = {
     END`,
     order: ['Pagi (06–11)', 'Siang/Sore (12–17)', 'Malam (18–23)', 'Dini Hari (00–05)', 'Tidak Diketahui'],
   },
+  pendidikan: {
+    label: 'Pendidikan',
+    sql: `coalesce(nullif(nullif(btrim(k.pendidikan), ''), '-'), 'Tidak Diketahui')`,
+  },
+  pekerjaan: {
+    label: 'Pekerjaan',
+    sql: `coalesce(nullif(nullif(btrim(k.pekerjaan), ''), '-'), 'Tidak Diketahui')`,
+  },
+  fungsi_jalan: {
+    label: 'Fungsi Jalan',
+    sql: `coalesce(nullif(nullif(btrim(x.fungsi_jalan), ''), '-'), 'Tidak Diketahui')`,
+  },
+  kelas_jalan: {
+    label: 'Kelas Jalan',
+    sql: `coalesce(nullif(nullif(btrim(x.kelas_jalan), ''), '-'), 'Tidak Diketahui')`,
+  },
+  tipe_jalan: {
+    label: 'Tipe Jalan',
+    sql: `coalesce(nullif(nullif(btrim(x.tipe_jalan), ''), '-'), 'Tidak Diketahui')`,
+  },
+  kemiringan_jalan: {
+    label: 'Kemiringan Jalan',
+    sql: `coalesce(nullif(nullif(btrim(x.kemiringan_jalan), ''), '-'), 'Tidak Diketahui')`,
+  },
+  status_jalan: {
+    label: 'Status Jalan',
+    sql: `coalesce(nullif(nullif(btrim(x.status_jalan), ''), '-'), 'Tidak Diketahui')`,
+  },
+  bentuk_geometri: {
+    label: 'Bentuk Geometri',
+    sql: `coalesce(nullif(nullif(btrim(x.bentuk_geometri), ''), '-'), 'Tidak Diketahui')`,
+  },
+  kondisi_permukaan_jalan: {
+    label: 'Kondisi Permukaan Jalan',
+    sql: `coalesce(nullif(nullif(btrim(x.kondisi_permukaan_jalan), ''), '-'), 'Tidak Diketahui')`,
+  },
+  kecelakaan_menonjol: {
+    label: 'Kecelakaan Menonjol',
+    sql: `coalesce(nullif(nullif(btrim(x.kecelakaan_menonjol), ''), '-'), 'Tidak Diketahui')`,
+    order: ['Ya', 'Tidak', 'Tidak Diketahui'],
+  },
+  kondisi_cahaya: {
+    label: 'Kondisi Cahaya',
+    sql: `coalesce(nullif(nullif(btrim(x.kondisi_cahaya), ''), '-'), 'Tidak Diketahui')`,
+  },
+  titik_acuan: {
+    label: 'Titik Acuan',
+    sql: `coalesce(nullif(nullif(btrim(x.titik_acuan), ''), '-'), 'Tidak Diketahui')`,
+  },
+  arah_lokasi_kecelakaan: {
+    label: 'Arah Lokasi Kecelakaan',
+    sql: `coalesce(nullif(nullif(btrim(x.arah_lokasi_kecelakaan), ''), '-'), 'Tidak Diketahui')`,
+  },
+};
+
+const ANATOMY_FILTER_FIELDS = {
+  pendidikan: { alias: 'k', col: 'pendidikan' },
+  pekerjaan: { alias: 'k', col: 'pekerjaan' },
+  fungsi_jalan: { alias: 'x', col: 'fungsi_jalan' },
+  kelas_jalan: { alias: 'x', col: 'kelas_jalan' },
+  tipe_jalan: { alias: 'x', col: 'tipe_jalan' },
+  kemiringan_jalan: { alias: 'x', col: 'kemiringan_jalan' },
+  status_jalan: { alias: 'x', col: 'status_jalan' },
+  bentuk_geometri: { alias: 'x', col: 'bentuk_geometri' },
+  kondisi_permukaan_jalan: { alias: 'x', col: 'kondisi_permukaan_jalan' },
+  cuaca: { alias: 'x', col: 'cuaca' },
+  kecelakaan_menonjol: { alias: 'x', col: 'kecelakaan_menonjol' },
+  kondisi_cahaya: { alias: 'x', col: 'kondisi_cahaya' },
+  titik_acuan: { alias: 'x', col: 'titik_acuan' },
+  arah_lokasi_kecelakaan: { alias: 'x', col: 'arah_lokasi_kecelakaan' },
 };
 
 function sortCrosstabLabels(entries, dimMeta) {
@@ -1861,6 +1931,7 @@ async function loadIrsmsAccidentCrosstab({
   vehicle = 'all',
   sim = 'all',
   pola = '',
+  anatomy = {},
 }) {
   const rowKey = CROSSTAB_DIMENSIONS[rowDim] ? rowDim : 'usia';
   const colKey = CROSSTAB_DIMENSIONS[colDim] ? colDim : 'jenis_kelamin';
@@ -1929,6 +2000,23 @@ async function loadIrsmsAccidentCrosstab({
     params.push(cleanPola);
     whereParts.push(`x.tipe_kecelakaan = $${params.length}`);
   }
+
+  Object.entries(ANATOMY_FILTER_FIELDS).forEach(([key, meta]) => {
+    const raw = anatomy && anatomy[key] !== undefined && anatomy[key] !== null
+      ? String(anatomy[key])
+      : '';
+    if (!raw.trim() || raw.trim() === 'all') return;
+    if (raw === '__null__') {
+      if (meta.alias === 'k') {
+        whereParts.push(`(k.rowid IS NOT NULL AND (k.${meta.col} IS NULL OR btrim(k.${meta.col}::text) IN ('', '-')))`);
+      } else {
+        whereParts.push(`(x.${meta.col} IS NULL OR btrim(x.${meta.col}::text) IN ('', '-'))`);
+      }
+      return;
+    }
+    params.push(raw);
+    whereParts.push(`${meta.alias}.${meta.col} = $${params.length}`);
+  });
 
   const baseFromWhere = `
     FROM tbl_import_data_kecelakaan_irsms x
@@ -2072,6 +2160,88 @@ async function loadIrsmsPolaOptions() {
   };
 }
 
+let anatomyOptCache = null;
+let anatomyOptInflight = null;
+const ANATOMY_OPT_CACHE_MS = 10 * 60 * 1000;
+
+async function loadIrsmsAnatomyOptions() {
+  const now = Date.now();
+  if (anatomyOptCache && now - anatomyOptCache.at < ANATOMY_OPT_CACHE_MS) {
+    return anatomyOptCache.payload;
+  }
+  if (anatomyOptInflight) return anatomyOptInflight;
+
+  const accFields = [
+    'tipe_kecelakaan',
+    'fungsi_jalan',
+    'kelas_jalan',
+    'tipe_jalan',
+    'kemiringan_jalan',
+    'status_jalan',
+    'bentuk_geometri',
+    'kondisi_permukaan_jalan',
+    'cuaca',
+    'kecelakaan_menonjol',
+    'kondisi_cahaya',
+    'titik_acuan',
+    'arah_lokasi_kecelakaan',
+  ];
+  const korFields = ['pendidikan', 'pekerjaan'];
+
+  const accSql = `
+    SELECT v.field, v.val, count(*)::int AS cnt
+      FROM tbl_import_data_kecelakaan_irsms x
+      CROSS JOIN LATERAL (VALUES
+        ${accFields.map((f) => `('${f}', x.${f})`).join(',\n        ')}
+      ) AS v(field, val)
+     WHERE x.is_delete::text = '0'
+       AND x.is_valid = 1
+       AND x.tanggal_kejadian >= '2026-01-01'::date
+       AND v.val IS NOT NULL
+       AND btrim(v.val::text) NOT IN ('', '-')
+     GROUP BY 1, 2`;
+
+  const korSql = `
+    SELECT v.field, v.val, count(*)::int AS cnt
+      FROM tbl_import_data_detail_korban_kecelakaan_irsms k
+      CROSS JOIN LATERAL (VALUES
+        ${korFields.map((f) => `('${f}', k.${f})`).join(',\n        ')}
+      ) AS v(field, val)
+     WHERE k.is_delete::text = '0'
+       AND k.is_valid = 1
+       AND v.val IS NOT NULL
+       AND btrim(v.val::text) NOT IN ('', '-')
+     GROUP BY 1, 2`;
+
+  anatomyOptInflight = Promise.all([
+    safeQuery(accSql),
+    safeQuery(korSql),
+  ]).then(([accRes, korRes]) => {
+    const options = {};
+    accFields.concat(korFields).forEach((f) => {
+      options[f] = [];
+    });
+    accRes.rows.concat(korRes.rows).forEach((r) => {
+      if (!options[r.field]) options[r.field] = [];
+      options[r.field].push({
+        value: String(r.val),
+        count: Number(r.cnt) || 0,
+      });
+    });
+    Object.keys(options).forEach((f) => {
+      options[f].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'id'));
+      options[f] = options[f].slice(0, 60);
+    });
+    const payload = { ok: true, options };
+    anatomyOptCache = { at: Date.now(), payload };
+    return payload;
+  }).finally(() => {
+    anatomyOptInflight = null;
+  });
+
+  return anatomyOptInflight;
+}
+
 module.exports = {
   loadSourceSummary,
   loadSourceDetail,
@@ -2083,6 +2253,8 @@ module.exports = {
   loadIrsmsAccidentDetails,
   loadIrsmsAccidentCrosstab,
   loadIrsmsPolaOptions,
+  loadIrsmsAnatomyOptions,
+  ANATOMY_FILTER_FIELDS,
   loadWilayahCatalog,
   resolveRoadNameFromCoords,
   cleanRoadText,
