@@ -12,9 +12,11 @@ migrate()
     console.error("Impor laporan JSON dilewati: " + error.message);
   }))
   .then(() => {
-    app.listen(port, () => {
+    const server = app.listen(port, () => {
       console.log("ARSY berjalan di http://localhost:" + port);
     });
+    server.requestTimeout = 310000; // 5 menit + 10 detik buffer (Alesha AI)
+    server.headersTimeout = 315000;
   })
   .catch((error) => {
     const conf = dbSettings();

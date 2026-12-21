@@ -864,6 +864,9 @@ router.delete("/strategic-objects/:id", async (req, res) => {
 });
 
 router.post("/ai-chat/send", async (req, res) => {
+  const ALESHA_TIMEOUT_MS = 300000; // 5 menit
+  if (typeof req.setTimeout === "function") req.setTimeout(ALESHA_TIMEOUT_MS + 10000);
+  if (typeof res.setTimeout === "function") res.setTimeout(ALESHA_TIMEOUT_MS + 10000);
   try {
     const user = await users.currentPublicUser(req);
     if (!user) {
@@ -912,7 +915,7 @@ router.post("/ai-chat/send", async (req, res) => {
     };
     const base = String(process.env.ALESHA_API_URL || "https://alesha-be.djalu.co.id").replace(/\/+$/, "");
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 60000);
+    const timer = setTimeout(() => controller.abort(), ALESHA_TIMEOUT_MS);
     let response;
     try {
       response = await fetch(base + "/api/chat/arsy", {
@@ -926,7 +929,7 @@ router.post("/ai-chat/send", async (req, res) => {
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok || data.success === false) {
-      res.status(502).json({ error: data.message || "Alesha belum bisa menjawab." });
+      res.status(response.status === 504 ? 504 : 502).json({ error: data.message || "Alesha belum bisa menjawab." });
       return;
     }
     res.json({
@@ -935,6 +938,10 @@ router.post("/ai-chat/send", async (req, res) => {
       source: data.source || null
     });
   } catch (error) {
+    if (error && error.name === "AbortError") {
+      res.status(504).json({ error: "Waktu tunggu respons Alesha habis (5 menit). Silakan coba lagi." });
+      return;
+    }
     res.status(502).json({ error: "Alesha belum terhubung." });
   }
 });

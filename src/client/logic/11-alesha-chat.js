@@ -947,11 +947,14 @@ async function sendAlesha(custom) {
   renderAleshaSessions();
   renderAleshaExtras();
   renderAleshaFeed({ scroll: "smooth" });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 300000); // 5 menit
   try {
     const response = await fetch("/api/ai-chat/send", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: controller.signal
     });
     const data = await response.json().catch(() => ({}));
     if (response.status === 429) {
@@ -963,9 +966,20 @@ async function sendAlesha(custom) {
       current.updatedAt = new Date().toISOString();
     }
   } catch (error) {
-    aleshaUi.notice = "Kendala Sistem: Alesha belum terhubung.";
-    current.messages.push({ id: "e-" + Date.now(), role: "assistant", content: "Siap komandan/rekan petugas. Permintaan telah diterima. Saat ini modul Alesha AI Engine sedang melakukan sinkronisasi. Silakan coba kembali dalam beberapa saat.", createdAt: new Date().toISOString() });
+    const isTimeout = error && error.name === "AbortError";
+    aleshaUi.notice = isTimeout
+      ? "Waktu tunggu respons Alesha habis (5 menit). Silakan coba lagi."
+      : "Kendala Sistem: Alesha belum terhubung.";
+    current.messages.push({
+      id: "e-" + Date.now(),
+      role: "assistant",
+      content: isTimeout
+        ? "Mohon maaf, proses analisis Alesha melebihi batas waktu 5 menit. Silakan coba kembali atau persempit pertanyaan."
+        : "Siap komandan/rekan petugas. Permintaan telah diterima. Saat ini modul Alesha AI Engine sedang melakukan sinkronisasi. Silakan coba kembali dalam beberapa saat.",
+      createdAt: new Date().toISOString()
+    });
   } finally {
+    clearTimeout(timeoutId);
     aleshaUi.busy = false;
     saveAleshaStore();
     renderAleshaSessions();
