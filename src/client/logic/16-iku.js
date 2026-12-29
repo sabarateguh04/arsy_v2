@@ -358,11 +358,11 @@
         const deg = Math.round(-78 + Math.max(0, Math.min(1, rsiPct)) * 156);
         needle.setAttribute("transform", "rotate(" + deg + " 90 92)");
       }
-      const rsiRankSource = (rsiData && Array.isArray(rsiData.all_polda_ranking) && rsiData.all_polda_ranking.length)
-        ? rsiData.all_polda_ranking
-        : ((rsiData && Array.isArray(rsiData.ranking) && rsiData.ranking.length) ? rsiData.ranking : []);
+      const rsiRankSource = (rsiData && Array.isArray(rsiData.ranking) && rsiData.ranking.length)
+        ? rsiData.ranking
+        : ((rsiData && Array.isArray(rsiData.all_polda_ranking) && rsiData.all_polda_ranking.length) ? rsiData.all_polda_ranking : []);
       const rsiRankRows = rsiRankSource.length
-        ? rsiRankSource.map((r) => ({ polda: r.polda, val: Number(r.rsi), text: fmtDecimalId(r.rsi, 2), max: 5.0 }))
+        ? rsiRankSource.slice(0, 5).map((r) => ({ polda: r.polda, val: Number(r.rsi), text: fmtDecimalId(r.rsi, 2), max: 5.0 }))
         : d.rankings.rsi;
       renderIkuRankingList("ikuRankRsi", rsiRankRows);
       if (polres !== "all") {
@@ -370,7 +370,7 @@
       } else if (polda !== "all") {
         setEl("ikuRankRsiSub", "Filter Peta: " + displayPoldaName(polda));
       } else {
-        setEl("ikuRankRsiSub", "Seluruh Polda (" + rsiRankRows.length + " Wilayah · Nilai Tertinggi)");
+        setEl("ikuRankRsiSub", "Top 5 (Nilai Tertinggi)");
       }
 
       // Card 2: Edukasi Budaya Keselamatan / Publikasi Media (live SM-Connect 5 Smart City DB)
@@ -640,18 +640,18 @@
         html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-chart-line\"></i><span><strong>Sumber Grafik:</strong> Seri historis <code>trend</code> dari SM-Connect (<code>iku-rsi</code>) — DB Algoritma.</span></div>";
       } else if (topic === "rsi-rank") {
         kicker = "IKU 1 · Peringkat Wilayah";
-        title = "Cara Pemeringkatan RSI Seluruh Polda";
+        title = "Cara Pemeringkatan Top 5 RSI per Polda";
         html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Apa yang Ditampilkan Tabel Ini?</p>"
-          + "<p>Menampilkan <strong>seluruh Polda</strong> sesuai filter peta ARSY yang diurutkan berdasarkan skor RSI tertinggi (paling selamat) pada periode terpilih.</p></div>";
+          + "<p>Grafik/daftar peringkat menampilkan <strong>Top 5 Polda dengan skor RSI tertinggi</strong>, sementara nilai keseluruhan kartu RSI dihitung dari <strong>seluruh Polda</strong> sesuai filter Peta ARSY.</p></div>";
         html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Kriteria Pengurutan</p>"
-          + "<pre class=\"iku-help-formula\">Urutan = DESC(RSI Polda) → RSI tertinggi di peringkat #1\n"
+          + "<pre class=\"iku-help-formula\">Urutan = DESC(RSI Polda) → RSI tertinggi di peringkat #1 (tampil Top 5)\n"
           + "Filter = Mengikuti filter Tahun, Bulan, Polda, dan Polres di Peta ARSY</pre></div>";
         if (rsiRank.length) {
-          const pairs = rsiRank.map((r, i) => [
+          const pairs = rsiRank.slice(0, 5).map((r, i) => [
             "#" + (i + 1) + " " + String(r.polda || "-"),
             "RSI " + fmtDecimalId(r.rsi, 2) + " (MD: " + fmtIntId(r.jumlah_md) + ")"
           ]);
-          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Rincian Seluruh Polda (" + esc(periodText) + " · " + rsiRank.length + " Wilayah)</p>"
+          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Rincian Top 5 Polda (" + esc(periodText) + ")</p>"
             + kvGridHtml(pairs) + "</div>";
         }
         html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-ranking-star\"></i><span><strong>Sumber Peringkat:</strong> Agregasi per Polda dari SM-Connect (<code>iku-rsi</code>) — DB Algoritma.</span></div>";
