@@ -8097,7 +8097,7 @@
       font-weight: 800;
       color: #64748b;
     }
-    .iku-rank-rows { display: flex; flex-direction: column; gap: 0.36rem; }
+    .iku-rank-rows { display: flex; flex-direction: column; gap: 0.36rem; max-height: 270px; overflow-y: auto; padding-right: 0.25rem; }
     .iku-rank-row {
       display: grid;
       grid-template-columns: 1.5rem minmax(0, 1.15fr) 3.4rem minmax(0, 1fr);

@@ -291,6 +291,8 @@
       const selMonth = document.getElementById("ikuMonthSelect");
       const year = Number((selYear && selYear.value) || 2026);
       const month = (selMonth && selMonth.value) || "all";
+      const polda = (document.getElementById("mapPolda") || {}).value || "all";
+      const polres = (document.getElementById("mapPolres") || {}).value || "all";
       const d = ikuDatasetFor(year);
       const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
 
@@ -299,10 +301,10 @@
       let rsiData = null;
       let pubData = null;
       let intData = null;
-      const needLoad = !ikuClientCache.has(ikuCacheKey(year, month, "all"));
+      const needLoad = !ikuClientCache.has(ikuCacheKey(year, month, polda, polres));
       if (needLoad) setIkuPageLoading(true);
       try {
-        const live = await fetchIkuFromApi(year, month, "all");
+        const live = await fetchIkuFromApi(year, month, polda, polres);
         if (seq !== ikuPageSeq) return;
         lastPageIkuLive = live;
         rsiData = live && live.rsi;
@@ -356,10 +358,20 @@
         const deg = Math.round(-78 + Math.max(0, Math.min(1, rsiPct)) * 156);
         needle.setAttribute("transform", "rotate(" + deg + " 90 92)");
       }
-      const rsiRankRows = (rsiData && Array.isArray(rsiData.ranking) && rsiData.ranking.length)
-        ? rsiData.ranking.map((r) => ({ polda: r.polda, val: Number(r.rsi), text: fmtDecimalId(r.rsi, 2), max: 5.0 }))
+      const rsiRankSource = (rsiData && Array.isArray(rsiData.all_polda_ranking) && rsiData.all_polda_ranking.length)
+        ? rsiData.all_polda_ranking
+        : ((rsiData && Array.isArray(rsiData.ranking) && rsiData.ranking.length) ? rsiData.ranking : []);
+      const rsiRankRows = rsiRankSource.length
+        ? rsiRankSource.map((r) => ({ polda: r.polda, val: Number(r.rsi), text: fmtDecimalId(r.rsi, 2), max: 5.0 }))
         : d.rankings.rsi;
       renderIkuRankingList("ikuRankRsi", rsiRankRows);
+      if (polres !== "all") {
+        setEl("ikuRankRsiSub", "Filter Peta: " + displayPolresName(polres));
+      } else if (polda !== "all") {
+        setEl("ikuRankRsiSub", "Filter Peta: " + displayPoldaName(polda));
+      } else {
+        setEl("ikuRankRsiSub", "Seluruh Polda (" + rsiRankRows.length + " Wilayah · Nilai Tertinggi)");
+      }
 
       // Card 2: Edukasi Budaya Keselamatan / Publikasi Media (live SM-Connect 5 Smart City DB)
       const pubSum = pubData && pubData.summary;
@@ -571,7 +583,9 @@
         : "Menampilkan estimasi sementara saat worker LSE belum menyelesaikan crawl pada periode/wilayah ini.";
 
       const rsiTrend = live && live.rsi && live.rsi.trend;
-      const rsiRank = (live && live.rsi && Array.isArray(live.rsi.ranking)) ? live.rsi.ranking : [];
+      const rsiRank = (live && live.rsi && Array.isArray(live.rsi.all_polda_ranking) && live.rsi.all_polda_ranking.length)
+        ? live.rsi.all_polda_ranking
+        : ((live && live.rsi && Array.isArray(live.rsi.ranking)) ? live.rsi.ranking : []);
       const pubTrend = live && live.publikasi && live.publikasi.trend;
       const pubRank = (live && live.publikasi && Array.isArray(live.publikasi.ranking)) ? live.publikasi.ranking : [];
       const intTrend = intData && intData.trend;
@@ -626,18 +640,18 @@
         html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-chart-line\"></i><span><strong>Sumber Grafik:</strong> Seri historis <code>trend</code> dari SM-Connect (<code>iku-rsi</code>) — DB Algoritma.</span></div>";
       } else if (topic === "rsi-rank") {
         kicker = "IKU 1 · Peringkat Wilayah";
-        title = "Cara Pemeringkatan Top 5 RSI per Polda";
+        title = "Cara Pemeringkatan RSI Seluruh Polda";
         html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Apa yang Ditampilkan Tabel Ini?</p>"
-          + "<p>Menampilkan <strong>5 Polda dengan skor RSI tertinggi</strong> (paling selamat) pada periode terpilih. Pemeringkatan hanya menyertakan Polda yang memiliki data lengkap IRSMS, Penduduk, dan Ranmor ERI pada periode tersebut.</p></div>";
+          + "<p>Menampilkan <strong>seluruh Polda</strong> sesuai filter peta ARSY yang diurutkan berdasarkan skor RSI tertinggi (paling selamat) pada periode terpilih.</p></div>";
         html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Kriteria Pengurutan</p>"
           + "<pre class=\"iku-help-formula\">Urutan = DESC(RSI Polda) → RSI tertinggi di peringkat #1\n"
-          + "Syarat = Populasi ≥ 100.000, Ranmor ≥ 10.000, dan ada catatan IRSMS valid</pre></div>";
+          + "Filter = Mengikuti filter Tahun, Bulan, Polda, dan Polres di Peta ARSY</pre></div>";
         if (rsiRank.length) {
-          const pairs = rsiRank.slice(0, 5).map((r, i) => [
+          const pairs = rsiRank.map((r, i) => [
             "#" + (i + 1) + " " + String(r.polda || "-"),
             "RSI " + fmtDecimalId(r.rsi, 2) + " (MD: " + fmtIntId(r.jumlah_md) + ")"
           ]);
-          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Rincian Top 5 Polda (" + esc(periodText) + ")</p>"
+          html += "<div class=\"iku-help-sec\"><p class=\"iku-help-sec-title\">Rincian Seluruh Polda (" + esc(periodText) + " · " + rsiRank.length + " Wilayah)</p>"
             + kvGridHtml(pairs) + "</div>";
         }
         html += "<div class=\"iku-help-source\"><i class=\"fa-solid fa-ranking-star\"></i><span><strong>Sumber Peringkat:</strong> Agregasi per Polda dari SM-Connect (<code>iku-rsi</code>) — DB Algoritma.</span></div>";
@@ -821,7 +835,13 @@
         const el = document.getElementById(id);
         if (el && el.dataset.ikuBound !== "1") {
           el.dataset.ikuBound = "1";
-          el.addEventListener("change", () => { paintIkuMapCard(); });
+          el.addEventListener("change", () => {
+            paintIkuMapCard();
+            const viewIku = document.getElementById("viewIku");
+            if (viewIku && !viewIku.classList.contains("hidden-section")) {
+              paintIkuPage();
+            }
+          });
         }
       });
       const detailBtn = document.getElementById("mapIkuDetailBtn");
