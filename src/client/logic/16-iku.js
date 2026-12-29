@@ -227,6 +227,10 @@
           setEl("mapIkuRsiVal", rsiText);
           setEl("mapIkuRsiDelta", rsiSum.delta_text || d.rsi.delta);
           setEl("mapIkuTargetRsi", fmtDecimalId(rsiSum.target_val || d.rsi.val, 2));
+        } else {
+          setEl("mapIkuRsiVal", "-");
+          setEl("mapIkuRsiDelta", (live && live.errors && live.errors.rsi) ? "Gagal memuat RSI" : "Data RSI belum tersedia");
+          setEl("mapIkuTargetRsi", d.rsi.valText);
         }
 
         const pubSum = live && live.publikasi && live.publikasi.summary;
@@ -235,6 +239,10 @@
           setEl("mapIkuEduVal", eduText);
           setEl("mapIkuEduDelta", pubSum.delta_text || d.edu.delta);
           setEl("mapIkuTargetEdu", fmtDecimalId(pubSum.target_pct || d.edu.val, 0) + "%");
+        } else {
+          setEl("mapIkuEduVal", "-");
+          setEl("mapIkuEduDelta", (live && live.errors && live.errors.publikasi) ? "Gagal memuat Publikasi" : "Data Publikasi belum tersedia");
+          setEl("mapIkuTargetEdu", d.edu.valText);
         }
 
         const intData = live && live.interaksi;
